@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Plus } from 'lucide-react';
+import { fbs } from 'fbtee';
+import { ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
-import ProductForm from '@/components/product-form';
 import {
 	Select,
 	SelectContent,
@@ -10,18 +10,13 @@ import {
 	SelectValue,
 } from '@/components/select';
 import { Button } from '@/components/ui/button';
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import {
 	useDiaperProduct,
 	useFrecencySortedDiaperProductIds,
-	useUpsertDiaperProduct,
 } from '@/hooks/use-diaper-products';
+import { useUpsertDiaperPurchase } from '@/hooks/use-diaper-purchases';
+import { LogPurchaseDialog } from './log-purchase-dialog';
 
 interface DiaperProductSelectItemProps {
 	currentProductId: string | undefined;
@@ -62,8 +57,8 @@ export function DiaperProductSelect({
 	onChange,
 	value,
 }: DiaperProductSelectProps): ReactNode {
-	const [isAddingProduct, setIsAddingProduct] = useState(false);
-	const upsertProduct = useUpsertDiaperProduct();
+	const [isLoggingPurchase, setIsLoggingPurchase] = useState(false);
+	const upsertPurchase = useUpsertDiaperPurchase();
 	const sortedProductIds = useFrecencySortedDiaperProductIds();
 	const selectedProduct = useDiaperProduct(
 		value.length > 0 ? value : undefined,
@@ -109,43 +104,30 @@ export function DiaperProductSelect({
 						</Select>
 					</div>
 					<Button
-						onClick={() => setIsAddingProduct(true)}
+						aria-label={fbs(
+							'Log purchase',
+							'Accessible label for the button that opens the log diaper purchase dialog',
+						)}
+						onClick={() => setIsLoggingPurchase(true)}
 						size="icon"
 						type="button"
 						variant="outline"
 					>
-						<Plus className="h-4 w-4" />
+						<ShoppingCart className="h-4 w-4" />
 					</Button>
 				</div>
 			</div>
 
-			{isAddingProduct && (
-				<Dialog
-					onOpenChange={(open) => {
-						if (!open) {
-							setIsAddingProduct(false);
-						}
+			{isLoggingPurchase && (
+				<LogPurchaseDialog
+					initialProductId={value || undefined}
+					onClose={() => setIsLoggingPurchase(false)}
+					onSave={(purchase) => {
+						upsertPurchase(purchase);
+						onChange(purchase.diaperProductId);
+						setIsLoggingPurchase(false);
 					}}
-					open={true}
-				>
-					<DialogContent className="sm:max-w-[425px]">
-						<DialogHeader>
-							<DialogTitle>
-								<fbt desc="Title for the quick-add product dialog">
-									Add Product
-								</fbt>
-							</DialogTitle>
-						</DialogHeader>
-						<ProductForm
-							onCancel={() => setIsAddingProduct(false)}
-							onSave={(product) => {
-								upsertProduct(product);
-								onChange(product.id);
-								setIsAddingProduct(false);
-							}}
-						/>
-					</DialogContent>
-				</Dialog>
+				/>
 			)}
 		</>
 	);

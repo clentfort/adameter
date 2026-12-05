@@ -17,7 +17,11 @@ import {
 } from '@/test-utils/tinybase-test-wrapper';
 import DiaperForm from './diaper-form';
 
-const mockUpsert = vi.fn();
+const mockUpsertPurchase = vi.fn();
+
+vi.mock('@/hooks/use-diaper-purchases', () => ({
+	useUpsertDiaperPurchase: () => mockUpsertPurchase,
+}));
 
 vi.mock('@/hooks/use-diaper-changes', () => ({
 	useDiaperChangesSnapshot: () => [],
@@ -40,13 +44,17 @@ vi.mock('@/hooks/use-diaper-products', () => ({
 			? { id: productId, isReusable: false, name: `Product ${productId}` }
 			: undefined;
 	},
+	useDiaperProductsSnapshot: () => [
+		{ id: '1', isReusable: false, name: 'Product 1' },
+		{ id: '2', isReusable: true, name: 'Product 2' },
+		{ archived: true, id: 'archived-id', isReusable: false, name: 'Archived' },
+	],
 	useFrecencySortedDiaperProductIds: () => [
 		'1',
 		'2',
 		'archived-id',
 		'non-existent',
 	],
-	useUpsertDiaperProduct: () => mockUpsert,
 }));
 
 describe('DiaperForm', () => {
@@ -179,16 +187,12 @@ describe('DiaperForm', () => {
 		expect(savedChange.temperature).toBe(38.5);
 	});
 
-	it('opens and closes the add product dialog', async () => {
+	it('opens and closes the log purchase dialog', async () => {
 		render(<DiaperForm {...baseProps} />);
 
-		const plusButton = document
-			.querySelector('.lucide-plus')
-			?.closest('button');
-		expect(plusButton).toBeTruthy();
-		fireEvent.click(plusButton!);
+		fireEvent.click(screen.getByRole('button', { name: /log purchase/i }));
 
-		const dialog = await screen.findByRole('dialog', { name: /add product/i });
+		const dialog = await screen.findByRole('dialog', { name: /log purchase/i });
 		expect(dialog).toBeInTheDocument();
 
 		const cancelButton = within(dialog).getByRole('button', {
@@ -197,37 +201,51 @@ describe('DiaperForm', () => {
 		fireEvent.click(cancelButton);
 
 		await waitFor(() => {
-			expect(screen.queryByText(/add product/i)).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole('dialog', { name: /log purchase/i }),
+			).not.toBeInTheDocument();
 		});
 	});
 
-	it('allows adding a new product and selects it', async () => {
+	it('logs a purchase for a disposable product and selects it', async () => {
 		const user = userEvent.setup();
 		render(<DiaperForm {...baseProps} />);
 
-		const plusButton = document
-			.querySelector('.lucide-plus')
-			?.closest('button');
-		expect(plusButton).toBeTruthy();
-		await user.click(plusButton!);
+		await user.click(screen.getByRole('button', { name: /log purchase/i }));
 
-		const dialog = await screen.findByRole('dialog', { name: /add product/i });
-		expect(dialog).toBeInTheDocument();
-
-		const nameInput = within(dialog).getByLabelText(/product name/i);
-		await user.type(nameInput, 'New Diaper');
+		const dialog = await screen.findByRole('dialog', { name: /log purchase/i });
+		expect(
+			within(dialog).getByRole('link', { name: /missing a product/i }),
+		).toHaveAttribute('href', '/settings/diapers');
 
 		const saveButton = within(dialog).getByRole('button', { name: /save/i });
+		await user.type(within(dialog).getByLabelText(/number of diapers/i), '44');
+		await user.type(within(dialog).getByLabelText(/total price/i), '11');
+		// No product selected yet.
+		expect(saveButton).toBeDisabled();
+
+		await user.click(
+			within(dialog).getByLabelText(/product/i, { selector: 'button' }),
+		);
+		const options = await screen.findAllByRole('option');
+		// Only active disposable products can be bought.
+		expect(options.map((option) => option.textContent)).toEqual(['Product 1']);
+		await user.click(options[0]);
 		await user.click(saveButton);
 
 		await waitFor(() => {
-			expect(mockUpsert).toHaveBeenCalledWith(
-				expect.objectContaining({ name: 'New Diaper' }),
+			expect(mockUpsertPurchase).toHaveBeenCalledWith(
+				expect.objectContaining({
+					diaperCount: 44,
+					diaperProductId: '1',
+					totalPrice: 11,
+				}),
 			);
 		});
-
 		await waitFor(() => {
-			expect(screen.queryByText(/add product/i)).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole('dialog', { name: /log purchase/i }),
+			).not.toBeInTheDocument();
 		});
 	});
 
@@ -382,17 +400,13 @@ describe('DiaperForm', () => {
 			cleanup();
 		}
 
-		// 4. Test closing the add product dialog via onOpenChange(false)
+		// 4. Test closing the log purchase dialog via onOpenChange(false)
 		{
 			render(<DiaperForm {...baseProps} />);
-			const plusButton = document
-				.querySelector('.lucide-plus')
-				?.closest('button');
-			expect(plusButton).toBeTruthy();
-			await user.click(plusButton!);
+			await user.click(screen.getByRole('button', { name: /log purchase/i }));
 
 			const dialog = await screen.findByRole('dialog', {
-				name: /add product/i,
+				name: /log purchase/i,
 			});
 			expect(dialog).toBeInTheDocument();
 
@@ -400,7 +414,9 @@ describe('DiaperForm', () => {
 			fireEvent.keyDown(dialog, { code: 'Escape', key: 'Escape' });
 
 			await waitFor(() => {
-				expect(screen.queryByText(/add product/i)).not.toBeInTheDocument();
+				expect(
+					screen.queryByRole('dialog', { name: /log purchase/i }),
+				).not.toBeInTheDocument();
 			});
 		}
 	});

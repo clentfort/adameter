@@ -5173,6 +5173,258 @@
           "variations": []
         }
       ]
+    },
+    "GPieN4MzqH7y8IE3sSsgZQ==": {
+      "description": "Text shown when no purchases are logged for a disposable diaper product",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Keine Käufe erfasst",
+          "variations": {}
+        }
+      ]
+    },
+    "KBI891pikjBg8TjbLkrQug==": {
+      "description": "Average cost per diaper calculated from purchases, shown in the product list",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Ø pro Stück: {average}",
+          "variations": {}
+        }
+      ]
+    },
+    "BHhpI/mEn6t5ZIVJa1jPtQ==": {
+      "description": "Accessible label for the button that opens the purchases of a diaper product",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Käufe",
+          "variations": {}
+        }
+      ]
+    },
+    "hHcNvJArpesTaipcm3GKsg==": {
+      "description": "Title for the purchases of a diaper product",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Käufe: {productName}",
+          "variations": {}
+        }
+      ]
+    },
+    "drjWpNjfjE1sZZciN/2M9w==": {
+      "description": "Title for adding a diaper purchase",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kauf hinzufügen",
+          "variations": {}
+        }
+      ]
+    },
+    "BCkq8riVkji+zp/83THDSg==": {
+      "description": "Title for editing a diaper purchase",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kauf bearbeiten",
+          "variations": {}
+        }
+      ]
+    },
+    "nHi+Bq31P3kdFAgpw9IaGg==": {
+      "description": "Label for diaper purchase date input",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kaufdatum",
+          "variations": {}
+        }
+      ]
+    },
+    "kf3yx3fTAk3AwfEuAgbLJg==": {
+      "description": "Label for number of diapers bought in a purchase",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Anzahl Windeln",
+          "variations": {}
+        }
+      ]
+    },
+    "/pARDD/oc8HOoRK+iIBYnw==": {
+      "description": "Placeholder for diaper count input",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "z. B. 132",
+          "variations": {}
+        }
+      ]
+    },
+    "N/XRRaYdPZqu3tNBTeeBVg==": {
+      "description": "Label for total price paid for a diaper purchase",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Gesamtpreis",
+          "variations": {}
+        }
+      ]
+    },
+    "bvmsehgxHrqJyADuc88bTg==": {
+      "description": "Placeholder for diaper purchase notes",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "z. B. im Angebot, Größe 4",
+          "variations": {}
+        }
+      ]
+    },
+    "W7tia06etmi3bsa474HtMw==": {
+      "description": "Shown when a diaper product has no purchases yet",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Erfasse deine Windelkäufe, um die durchschnittlichen Kosten pro Windel zu berechnen.",
+          "variations": {}
+        }
+      ]
+    },
+    "7xSSPUMAs9Xjlk+j/27yDw==": {
+      "description": "Average cost per diaper calculated from purchases",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Durchschnittliche Kosten pro Windel: {average}",
+          "variations": {}
+        }
+      ]
+    },
+    "DN8cid7pJJmtHoFBiMBsAQ==": {
+      "description": "Button to log a new diaper purchase",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kauf hinzufügen",
+          "variations": {}
+        }
+      ]
+    },
+    "e3zXDb4LFpY7uaQ4M6Q4kg==": {
+      "description": "Badge for a diaper purchase estimated from a former manual cost",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Geschätzt",
+          "variations": {}
+        }
+      ]
+    },
+    "b9nj7peERjCBzUQ+Xh+qRA==": {
+      "description": "Summary of a diaper purchase",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "{count} Windeln für {total} ({perDiaper} pro Stück)",
+          "variations": {}
+        }
+      ]
+    },
+    "qePnHIMwXmHeLLlNIbQicw==": {
+      "description": "Accessible label for the delete diaper purchase button",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kauf löschen",
+          "variations": {}
+        }
+      ]
+    },
+    "e2cYDukx/zgeinKf0hZLvA==": {
+      "description": "Accessible label for the button that opens the log diaper purchase dialog",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kauf erfassen",
+          "variations": {}
+        }
+      ]
+    },
+    "Czra5jBv/NmeDWyolCrk2w==": {
+      "description": "Link from the log purchase dialog to the diaper product settings",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Produkt fehlt? Lege es in den Einstellungen an.",
+          "variations": {}
+        }
+      ]
+    },
+    "Y2DaT/bGAerXqbpExOhG3w==": {
+      "description": "Title for the dialog to log a diaper purchase from the diaper entry form",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kauf erfassen",
+          "variations": {}
+        }
+      ]
+    },
+    "2sSJ3HKMVoOZmpiP11WFzw==": {
+      "description": "Shown in the log purchase dialog when there are no disposable diaper products",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Es gibt noch keine Einwegwindel-Produkte.",
+          "variations": {}
+        }
+      ]
     }
   }
 }

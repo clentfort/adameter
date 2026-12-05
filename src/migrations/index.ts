@@ -17,6 +17,7 @@ import { renameEventDescriptionToNotesMigration } from './2026-03-24-rename-even
 import { assignColorsToDiaperProductsMigration } from './2026-03-25-assign-colors-to-diaper-products';
 import { multiBabySupportMigration } from './2026-04-01-multi-baby-support';
 import { consolidateDuplicateProfilesMigration } from './2026-06-05-consolidate-duplicate-profiles';
+import { diaperCostsToPurchasesMigration } from './2026-12-05-diaper-costs-to-purchases';
 
 /**
  * Ordered migration list (oldest -> newest).
@@ -33,6 +34,7 @@ export const migrations: readonly Migration[] = [
 	assignColorsToDiaperProductsMigration,
 	multiBabySupportMigration,
 	consolidateDuplicateProfilesMigration,
+	diaperCostsToPurchasesMigration,
 ];
 
 export function runMigrations(

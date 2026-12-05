@@ -24,6 +24,8 @@ const ASSIGN_COLORS_MIGRATION_ID =
 const MULTI_BABY_SUPPORT_MIGRATION_ID = '2026-04-01-multi-baby-support';
 const CONSOLIDATE_DUPLICATE_PROFILES_MIGRATION_ID =
 	'2026-06-05-consolidate-duplicate-profiles';
+const DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID =
+	'2026-12-05-diaper-costs-to-purchases';
 
 describe('runMigrations', () => {
 	it('keeps manifest ids in sync with registered migrations', () => {
@@ -51,6 +53,7 @@ describe('runMigrations', () => {
 			ASSIGN_COLORS_MIGRATION_ID,
 			MULTI_BABY_SUPPORT_MIGRATION_ID,
 			CONSOLIDATE_DUPLICATE_PROFILES_MIGRATION_ID,
+			DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 		]);
 		expect(result.hasChanges).toBe(true);
 		expect(result.skippedMigrationIds).toEqual([]);
@@ -101,6 +104,7 @@ describe('runMigrations', () => {
 			ASSIGN_COLORS_MIGRATION_ID,
 			MULTI_BABY_SUPPORT_MIGRATION_ID,
 			CONSOLIDATE_DUPLICATE_PROFILES_MIGRATION_ID,
+			DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 		]);
 		expect(store.getCell(TABLE_IDS.DIAPER_CHANGES, 'd1', 'notes')).toBe(
 			'Legacy notes',
