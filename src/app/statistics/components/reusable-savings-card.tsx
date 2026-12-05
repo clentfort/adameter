@@ -1,6 +1,7 @@
 'use client';
 
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
+import { cn } from 'cn';
 import { format } from 'date-fns';
 import { Info } from 'lucide-react';
 import { useMemo } from 'react';
@@ -21,7 +22,6 @@ import {
 } from '@/components/ui/popover';
 import { useLanguage } from '@/contexts/i18n-context';
 import { useCurrency } from '@/hooks/use-currency';
-import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/utils/format-currency';
 import { calculateReusableSavingsMetrics } from '../utils/reusable-savings';
 

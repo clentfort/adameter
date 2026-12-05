@@ -1,6 +1,6 @@
 import type React from 'react';
+import { cn } from 'cn';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
 
 interface StatsCardProps {
 	children: React.ReactNode;

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
+import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
 
 export type MatrixField =
 	'containsUrine' | 'containsStool' | 'pottyUrine' | 'pottyStool';

@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { cn } from 'cn';
 import { EllipsisVertical, MapPin, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { cn } from '@/lib/utils';
 import { LocationMap } from './location-map';
 import { Button } from './ui/button';
 import {

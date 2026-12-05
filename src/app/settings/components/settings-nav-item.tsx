@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from 'react';
+import { cn } from 'cn';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
 
 export function SettingsNavItem({
 	href,
