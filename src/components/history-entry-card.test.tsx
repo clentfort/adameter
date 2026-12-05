@@ -40,7 +40,7 @@ describe('HistoryEntryCard', () => {
 		expect(card.style.borderLeftColor).toBe('rgb(255, 0, 0)');
 		expect(card.style.borderLeftWidth).toBe('4px');
 		expect(card.style.borderBottomColor).toBe(
-			'color-mix(in srgb, rgb(255, 0, 0) 30%, transparent)',
+			'color-mix(in srgb, rgb(255, 0, 0) 30%, transparent 70%)',
 		);
 	});
 

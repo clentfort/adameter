@@ -48,9 +48,10 @@ describe('HistoryFilterIndicator', () => {
 		).toBeInTheDocument();
 		const container2 = screen.getByText(/Viewing filtered timeframe/)
 			.parentElement?.parentElement;
-		expect(container2).toHaveStyle({
-			'border-left-color': 'var(--color-primary)',
-		});
+		expect(container2).toHaveAttribute(
+			'style',
+			expect.stringContaining('border-left-color: var(--color-primary)'),
+		);
 	});
 
 	it('returns null when isVisible is false', () => {
