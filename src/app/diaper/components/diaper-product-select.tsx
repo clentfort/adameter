@@ -2,6 +2,13 @@ import type { ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import ProductForm from '@/components/product-form';
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/select';
 import { Button } from '@/components/ui/button';
 import {
 	Dialog,
@@ -10,13 +17,6 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select';
 import {
 	useDiaperProduct,
 	useFrecencySortedDiaperProductIds,

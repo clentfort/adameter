@@ -4,16 +4,16 @@ import type { Profile, ProfileFormValues, Sex } from '@/types/profile';
 import { fbs } from 'fbtee';
 import { Check } from 'lucide-react';
 import { useMemo } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from '@/components/ui/select';
+} from '@/components/select';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useEntityForm } from '@/hooks/use-entity-form';
 import { profileFormSchema } from '@/types/profile';
 
