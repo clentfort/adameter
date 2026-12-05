@@ -56,7 +56,7 @@ describe('HeatMapTooltip', () => {
 		// clamped to -50.
 		const pin = container.querySelector('.origin-center');
 		expect((pin as HTMLElement).style.transform).toContain(
-			'translateX(calc(-50% + -50px))',
+			'translateX(calc(-50% - 50px))',
 		);
 	});
 
