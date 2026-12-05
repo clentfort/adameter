@@ -1,6 +1,6 @@
 'use client';
 
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,7 +26,7 @@ export function ProfileSwitcher() {
 		<DropdownMenu>
 			<DropdownMenuTrigger>
 				<Button
-					aria-label={fbt('Switch Child', 'Label for child switcher button')}
+					aria-label={fbs('Switch Child', 'Label for child switcher button')}
 					className="relative h-10 w-10 rounded-full"
 					size="icon"
 					variant="outline"

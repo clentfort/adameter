@@ -3,7 +3,7 @@ import type {
 	TeethingFormValues,
 	Tooth,
 } from '@/types/teething';
-import { fbt } from 'fbtee';
+import { fbs, fbt } from 'fbtee';
 import { useMemo } from 'react';
 import { DateTimeInputs } from '@/components/form/date-time-inputs';
 import { EntityFormDialog } from '@/components/form/entity-form-dialog';
@@ -93,7 +93,7 @@ export default function TeethingForm({
 					</Label>
 					<Textarea
 						id="notes"
-						placeholder={fbt(
+						placeholder={fbs(
 							'Additional information',
 							'Placeholder for a text input for notes',
 						)}

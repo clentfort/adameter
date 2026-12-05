@@ -4,7 +4,7 @@ import type {
 	GrowthFormValues,
 	GrowthMeasurement,
 } from '@/types/growth';
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { nanoid } from 'nanoid';
 import { useMemo } from 'react';
 import { DateTimeInputs } from '@/components/form/date-time-inputs';
@@ -119,8 +119,8 @@ export default function MeasurementForm({
 							id="weight"
 							placeholder={
 								isImperial
-									? fbt('e.g. 7.7', 'Placeholder for a weight input in pounds')
-									: fbt('e.g. 3500', 'Placeholder for a weight input in grams')
+									? fbs('e.g. 7.7', 'Placeholder for a weight input in pounds')
+									: fbs('e.g. 3500', 'Placeholder for a weight input in grams')
 							}
 							step={isImperial ? '0.1' : undefined}
 							type="number"
@@ -143,8 +143,8 @@ export default function MeasurementForm({
 							id="height"
 							placeholder={
 								isImperial
-									? fbt('e.g. 19.7', 'Placeholder for a height input in inches')
-									: fbt(
+									? fbs('e.g. 19.7', 'Placeholder for a height input in inches')
+									: fbs(
 											'e.g. 50',
 											'Placeholder for a height input in centimeters',
 										)
@@ -170,11 +170,11 @@ export default function MeasurementForm({
 							id="headCircumference"
 							placeholder={
 								isImperial
-									? fbt(
+									? fbs(
 											'e.g. 13.8',
 											'Placeholder for a head circumference input in inches',
 										)
-									: fbt(
+									: fbs(
 											'e.g. 35',
 											'Placeholder for a head circumference input in centimeters',
 										)
@@ -217,7 +217,7 @@ export default function MeasurementForm({
 					</Label>
 					<Textarea
 						id="notes"
-						placeholder={fbt(
+						placeholder={fbs(
 							'Additional information',
 							'Placeholder for a text input for notes',
 						)}

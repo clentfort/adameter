@@ -6,7 +6,7 @@ import {
 	isYesterday,
 	parseISO,
 } from 'date-fns';
-import { fbt } from 'fbtee';
+import { fbs, fbt } from 'fbtee';
 
 /**
  * Formats a date key (yyyy-MM-dd) for display in history section headers.
@@ -20,7 +20,7 @@ export function formatSectionDate(dateKey: string): string {
 	}
 
 	if (isToday(date)) {
-		return fbt('Today', 'Label for today in history section').toString();
+		return fbs('Today', 'Label for today in history section');
 	}
 	if (isYesterday(date)) {
 		return fbt(

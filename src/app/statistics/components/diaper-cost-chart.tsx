@@ -2,7 +2,7 @@
 
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
 import { eachDayOfInterval, format } from 'date-fns';
-import { fbt } from 'fbtee';
+import { fbs, fbt } from 'fbtee';
 import { useMemo } from 'react';
 import { bucketByDay } from '@/app/statistics/utils/bucket-by-day';
 import { resolveChartStartDate } from '@/app/statistics/utils/resolve-chart-start-date';
@@ -120,7 +120,7 @@ export default function DiaperCostChart({
 			datasets.push({
 				backgroundColor: '#94a3b8', // slate-400
 				data: secondaryData,
-				label: fbt(
+				label: fbs(
 					'Daily Cost (Prev)',
 					'Label for comparison daily cost in chart',
 				),

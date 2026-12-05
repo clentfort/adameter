@@ -5,7 +5,7 @@ import type {
 	DiaperProductFormData,
 	DiaperProductFormValues,
 } from '@/types/diaper';
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { nanoid } from 'nanoid';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
@@ -82,7 +82,7 @@ export default function ProductForm({
 				</Label>
 				<Input
 					id="product-name"
-					placeholder={fbt(
+					placeholder={fbs(
 						'e.g. Pampers Size 1',
 						'Placeholder for product name',
 					)}
@@ -147,7 +147,7 @@ export default function ProductForm({
 				</Label>
 				<Textarea
 					id="product-notes"
-					placeholder={fbt(
+					placeholder={fbs(
 						'e.g. skin compatibility, fit, etc.',
 						'Placeholder for product notes',
 					)}
