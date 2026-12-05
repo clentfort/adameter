@@ -1,5 +1,5 @@
 import { formatDistanceToNow } from 'date-fns';
-import { fbt } from 'fbtee';
+import { fbs, fbt } from 'fbtee';
 import { ReactNode, useContext, useEffect, useState } from 'react';
 import { I18nContext } from '@/contexts/i18n-context';
 import HeaderIndicator from './header-indicator';
@@ -23,7 +23,7 @@ export default function TimeSince({
 		const updateTimeSince = () => {
 			if (!lastChange) {
 				setTimeSince(
-					fbt(
+					fbs(
 						'No data yet',
 						'Placeholder value indicating that no data has been recorded',
 					),

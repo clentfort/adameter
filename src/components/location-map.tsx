@@ -1,6 +1,6 @@
 'use client';
 
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef } from 'react';
@@ -91,8 +91,9 @@ export function LocationMap({
 		>
 			<div className="relative w-full h-48 bg-muted/20 overflow-hidden">
 				<div
-					aria-label={String(
-						fbt('Location map', 'Aria label for non-interactive map tile view'),
+					aria-label={fbs(
+						'Location map',
+						'Aria label for non-interactive map tile view',
 					)}
 					className={cn(
 						'w-full h-full pointer-events-none select-none transition-all',

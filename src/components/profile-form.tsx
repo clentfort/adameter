@@ -1,7 +1,7 @@
 'use client';
 
 import type { Profile, ProfileFormValues, Sex } from '@/types/profile';
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { Check } from 'lucide-react';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
@@ -102,7 +102,7 @@ export default function ProfileForm({
 					</Label>
 					<Input
 						id="name"
-						placeholder={fbt('Name', 'Placeholder for child name input')}
+						placeholder={fbs('Name', 'Placeholder for child name input')}
 						type="text"
 						{...register('name')}
 					/>

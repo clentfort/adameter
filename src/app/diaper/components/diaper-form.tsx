@@ -5,7 +5,7 @@ import type {
 	DiaperFormValues,
 } from '@/types/diaper';
 import type { MatrixField } from './diaper-contents-matrix';
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { nanoid } from 'nanoid';
 import { useMemo } from 'react';
 import { DateTimeInputs } from '@/components/form/date-time-inputs';
@@ -217,11 +217,11 @@ export default function DiaperForm({
 							id="edit-temperature"
 							placeholder={
 								isImperial
-									? fbt(
+									? fbs(
 											'e.g. 99.0',
 											'Placeholder text for an input to set the body temperature in degree Fahrenheit',
 										)
-									: fbt(
+									: fbs(
 											'e.g. 37.2',
 											'Placeholder text for an input to set the body temperature in degree Celsius',
 										)
@@ -251,7 +251,7 @@ export default function DiaperForm({
 						</Label>
 						<Textarea
 							id="edit-notes"
-							placeholder={fbt(
+							placeholder={fbs(
 								'e.g. redness, rash, etc.',
 								'Placeholder text for a textbox to note any notes',
 							)}

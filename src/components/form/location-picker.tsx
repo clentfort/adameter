@@ -1,4 +1,4 @@
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { Loader2, MapPin, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -27,11 +27,9 @@ export function LocationPicker({
 	const handleGetLocation = () => {
 		if (typeof window === 'undefined' || !('geolocation' in navigator)) {
 			setError(
-				String(
-					fbt(
-						'Geolocation is not supported by your device or browser.',
-						'Error message when geolocation is not supported',
-					),
+				fbs(
+					'Geolocation is not supported by your device or browser.',
+					'Error message when geolocation is not supported',
 				),
 			);
 			return;
@@ -49,32 +47,24 @@ export function LocationPicker({
 			},
 			(err) => {
 				setIsLoading(false);
-				let message = String(
-					fbt(
-						'Unable to retrieve your location.',
-						'Generic error message for failed geolocation request',
-					),
+				let message = fbs(
+					'Unable to retrieve your location.',
+					'Generic error message for failed geolocation request',
 				);
 				if (err.code === err.PERMISSION_DENIED) {
-					message = String(
-						fbt(
-							'Location access was denied.',
-							'Error message when geolocation permission is denied',
-						),
+					message = fbs(
+						'Location access was denied.',
+						'Error message when geolocation permission is denied',
 					);
 				} else if (err.code === err.POSITION_UNAVAILABLE) {
-					message = String(
-						fbt(
-							'Location information is unavailable.',
-							'Error message when location position is unavailable',
-						),
+					message = fbs(
+						'Location information is unavailable.',
+						'Error message when location position is unavailable',
 					);
 				} else if (err.code === err.TIMEOUT) {
-					message = String(
-						fbt(
-							'Location request timed out.',
-							'Error message when location request times out',
-						),
+					message = fbs(
+						'Location request timed out.',
+						'Error message when location request times out',
 					);
 				}
 				setError(message);

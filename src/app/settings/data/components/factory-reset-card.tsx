@@ -1,6 +1,6 @@
 'use client';
 
-import { fbt } from 'fbtee';
+import { fbs, fbt } from 'fbtee';
 import { useContext, useState } from 'react';
 import { useStore } from 'tinybase/ui-react';
 import {
@@ -132,7 +132,7 @@ export function FactoryResetCard() {
 								disabled={
 									isBusy ||
 									resetConfirmationInput.toLowerCase() !==
-										fbt('delete', 'Confirmation word for reset').toString()
+										fbs('delete', 'Confirmation word for reset')
 								}
 								onClick={handleFactoryReset}
 							>

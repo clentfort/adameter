@@ -1,6 +1,6 @@
 import type { FeedingSession } from '@/types/feeding';
 import { format, parse } from 'date-fns';
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
 	Card,
@@ -194,14 +194,14 @@ export default function HeatMap({ className, sessions = [] }: HeatMapProps) {
 								const level = getIntensityLevel(interval.count, maxCount);
 								const label =
 									interval.count === 1
-										? fbt(
-												fbt.param('time', interval.time) + ': 1 Feeding',
+										? fbs(
+												fbs.param('time', interval.time) + ': 1 Feeding',
 												'Singular label for a heat map interval',
 											)
-										: fbt(
-												fbt.param('time', interval.time) +
+										: fbs(
+												fbs.param('time', interval.time) +
 													': ' +
-													fbt.param('count', interval.count) +
+													fbs.param('count', interval.count) +
 													' Feedings',
 												'Plural label for a heat map interval',
 											);

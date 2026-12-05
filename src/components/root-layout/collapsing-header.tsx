@@ -1,4 +1,4 @@
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { Settings } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -83,7 +83,7 @@ export function CollapsingHeader() {
 						<ProfileSwitcher />
 						<Link href="/settings">
 							<Button
-								aria-label={fbt('Settings', 'Label for the settings button')}
+								aria-label={fbs('Settings', 'Label for the settings button')}
 								data-testid="settings-button"
 								size="icon"
 								variant="outline"

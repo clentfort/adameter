@@ -3,7 +3,7 @@
 import type { DiaperChange } from '@/types/diaper';
 import type { DateRange } from '@/utils/get-range-dates';
 import { eachDayOfInterval, format } from 'date-fns';
-import { fbt } from 'fbtee';
+import { fbs, fbt } from 'fbtee';
 import { useMemo } from 'react';
 import { bucketByDay } from '@/app/statistics/utils/bucket-by-day';
 import { resolveChartStartDate } from '@/app/statistics/utils/resolve-chart-start-date';
@@ -100,7 +100,7 @@ export default function DiaperPottyActivityChart({
 					borderColor: segmentBorderColor,
 					borderWidth: 1,
 					data: secondaryDiaperData,
-					label: fbt('Diaper (Prev)', 'Label for comparison diaper count'),
+					label: fbs('Diaper (Prev)', 'Label for comparison diaper count'),
 					stack: 'comparison',
 				},
 				{
@@ -108,7 +108,7 @@ export default function DiaperPottyActivityChart({
 					borderColor: segmentBorderColor,
 					borderWidth: 1,
 					data: secondaryPottyData,
-					label: fbt('Potty (Prev)', 'Label for comparison potty count'),
+					label: fbs('Potty (Prev)', 'Label for comparison potty count'),
 					stack: 'comparison',
 				},
 			);
@@ -120,7 +120,7 @@ export default function DiaperPottyActivityChart({
 				borderColor: segmentBorderColor,
 				borderWidth: 1,
 				data: primaryDiaperUrineData,
-				label: fbt('Diaper Pee', 'Label for diaper urine count in chart'),
+				label: fbs('Diaper Pee', 'Label for diaper urine count in chart'),
 				stack: 'primary',
 			},
 			{
@@ -128,7 +128,7 @@ export default function DiaperPottyActivityChart({
 				borderColor: segmentBorderColor,
 				borderWidth: 1,
 				data: primaryPottyUrineData,
-				label: fbt('Potty Pee', 'Label for potty urine count in chart'),
+				label: fbs('Potty Pee', 'Label for potty urine count in chart'),
 				stack: 'primary',
 			},
 			{
@@ -136,7 +136,7 @@ export default function DiaperPottyActivityChart({
 				borderColor: segmentBorderColor,
 				borderWidth: 1,
 				data: primaryDiaperStoolData,
-				label: fbt('Diaper Poo', 'Label for diaper stool count in chart'),
+				label: fbs('Diaper Poo', 'Label for diaper stool count in chart'),
 				stack: 'primary',
 			},
 			{
@@ -144,7 +144,7 @@ export default function DiaperPottyActivityChart({
 				borderColor: segmentBorderColor,
 				borderWidth: 1,
 				data: primaryPottyStoolData,
-				label: fbt('Potty Poo', 'Label for potty stool count in chart'),
+				label: fbs('Potty Poo', 'Label for potty stool count in chart'),
 				stack: 'primary',
 			},
 		);

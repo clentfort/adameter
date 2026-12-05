@@ -4,7 +4,7 @@ import type {
 	FeedingSession,
 	FeedingSessionFormData,
 } from '@/types/feeding';
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { nanoid } from 'nanoid';
 import { useMemo } from 'react';
 import { DateTimeInputs } from '@/components/form/date-time-inputs';
@@ -189,7 +189,7 @@ export default function FeedingForm({
 					</Label>
 					<Textarea
 						id="edit-notes"
-						placeholder={fbt(
+						placeholder={fbs(
 							'e.g. good latch, sleepy, etc.',
 							'Placeholder text for a textbox to note any notes during feeding',
 						)}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Event, EventFormData, EventFormValues } from '@/types/event';
-import { fbt } from 'fbtee';
+import { fbs } from 'fbtee';
 import { nanoid } from 'nanoid';
 import { useMemo } from 'react';
 import { DateTimeInputs } from '@/components/form/date-time-inputs';
@@ -120,7 +120,7 @@ export default function EventForm({
 					</Label>
 					<Input
 						id="title"
-						placeholder={fbt(
+						placeholder={fbs(
 							'e.g. Birth, Vaccination, Illness',
 							'Placeholder for event title input',
 						)}
@@ -136,7 +136,7 @@ export default function EventForm({
 					</Label>
 					<Textarea
 						id="notes"
-						placeholder={fbt(
+						placeholder={fbs(
 							'Additional details about the event',
 							'Placeholder for event description input',
 						)}

@@ -2,7 +2,7 @@
 
 import type { GrowthMeasurement } from '@/types/growth';
 import type { Tooth } from '@/types/teething';
-import { fbt } from 'fbtee';
+import { fbs, fbt } from 'fbtee';
 import { useState } from 'react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
@@ -80,7 +80,7 @@ function GrowthHistoryEntry({
 			<div className="flex flex-wrap gap-x-2 gap-y-1 text-sm items-center">
 				{measurement.weight && (
 					<div className="flex items-center gap-1">
-						<span title={fbt('Weight', 'Weight tooltip').toString()}>⚖️</span>
+						<span title={fbs('Weight', 'Weight tooltip')}>⚖️</span>
 						<span>{formatWeight(measurement.weight)}</span>
 					</div>
 				)}
@@ -90,7 +90,7 @@ function GrowthHistoryEntry({
 					)}
 				{measurement.height && (
 					<div className="flex items-center gap-1">
-						<span title={fbt('Height', 'Height tooltip').toString()}>📏</span>
+						<span title={fbs('Height', 'Height tooltip')}>📏</span>
 						<span>{formatLength(measurement.height)}</span>
 					</div>
 				)}
