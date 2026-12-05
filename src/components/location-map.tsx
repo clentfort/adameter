@@ -1,11 +1,11 @@
 'use client';
 
+import { cn } from 'cn';
 import { fbs } from 'fbtee';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/contexts/i18n-context';
-import { cn } from '@/lib/utils';
 import 'leaflet/dist/leaflet.css';
 
 interface LocationMapProps {

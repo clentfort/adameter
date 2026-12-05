@@ -1,7 +1,7 @@
 import type { Tooth } from '@/types/teething';
+import { cn } from 'cn';
 import { useState } from 'react';
 import { useTeethSnapshot, useUpsertTooth } from '@/hooks/use-teething';
-import { cn } from '@/lib/utils';
 import TeethingForm from './teething-form';
 
 const UPPER_RIGHT = [55, 54, 53, 52, 51];

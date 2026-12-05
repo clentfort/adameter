@@ -1,5 +1,5 @@
+import { cn } from 'cn';
 import ReactMarkdown from 'react-markdown';
-import { cn } from '@/lib/utils';
 
 export interface MarkdownProps {
 	children: string;

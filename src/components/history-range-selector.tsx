@@ -1,10 +1,10 @@
 'use client';
 
+import { cn } from 'cn';
 import { parseISO } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { getDefaultHistoryRange } from '@/hooks/use-history-range';
-import { cn } from '@/lib/utils';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import { Button, buttonVariants } from './ui/button';
 import { Input } from './ui/input';

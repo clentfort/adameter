@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { fbt } from 'fbtee';
 import { useState } from 'react';
 import { useCell, useStore } from 'tinybase/ui-react';
@@ -16,7 +17,6 @@ import { useTimeFormat } from '@/hooks/use-time-format';
 import { useDiaperChangesByDate } from '@/hooks/use-tinybase-indexes';
 import { useUnitSystem } from '@/hooks/use-unit-system';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
-import { cn } from '@/lib/utils';
 import { formatEntryTime } from '@/utils/format-history-date';
 import { celsiusToFahrenheit } from '@/utils/unit-conversions';
 import { isAbnormalTemperature } from '../utils/is-abnormal-temperature';

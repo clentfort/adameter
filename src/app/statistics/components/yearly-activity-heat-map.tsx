@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import {
 	differenceInCalendarWeeks,
 	eachDayOfInterval,
@@ -11,7 +12,6 @@ import {
 	subYears,
 } from 'date-fns';
 import { useMemo } from 'react';
-import { cn } from '@/lib/utils';
 
 interface YearlyActivityHeatMapProps {
 	className?: string;

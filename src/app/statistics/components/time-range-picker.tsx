@@ -1,15 +1,15 @@
 import type { CSSProperties, Dispatch, JSX, SetStateAction } from 'react';
 import type { DateRange, TimeRange } from '@/utils/get-range-dates';
 import { format } from 'date-fns';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from '@/components/ui/select';
+} from '@/components/select';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface CustomRange {
 	from: string;

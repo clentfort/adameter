@@ -47,6 +47,7 @@ const eslintConfig = defineConfig([
 		'test-results/**',
 		'dist/**',
 		'**/dist/**',
+		'.wrangler/**',
 		'src/components/ui',
 	]),
 ]);
