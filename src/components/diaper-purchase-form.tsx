@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type {
 	DiaperPurchase,
 	DiaperPurchaseFormData,
@@ -20,7 +21,10 @@ interface DiaperPurchaseFormProps {
 	initialData?: DiaperPurchase;
 	onCancel: () => void;
 	onSave: (purchase: DiaperPurchase) => void;
-	productId: string;
+	/** Rendered above the purchase fields, e.g. to pick the product. */
+	productField?: ReactNode;
+	/** Saving is disabled until a product is set. */
+	productId: string | undefined;
 }
 
 function getDefaultValues(
@@ -38,6 +42,7 @@ export default function DiaperPurchaseForm({
 	initialData,
 	onCancel,
 	onSave,
+	productField,
 	productId,
 }: DiaperPurchaseFormProps) {
 	const defaultValues = useMemo(
@@ -56,6 +61,8 @@ export default function DiaperPurchaseForm({
 	>(diaperPurchaseFormToDataSchema, defaultValues);
 
 	const handleSave = (parsedValues: DiaperPurchaseFormData) => {
+		if (!productId) return;
+
 		onSave({
 			...initialData,
 			...parsedValues,
@@ -68,6 +75,8 @@ export default function DiaperPurchaseForm({
 
 	return (
 		<form className="space-y-4 pt-4" onSubmit={handleSubmit(handleSave)}>
+			{productField}
+
 			<div className="space-y-2">
 				<Label htmlFor="purchase-date">
 					<fbt desc="Label for diaper purchase date input">Purchase Date</fbt>
@@ -135,7 +144,7 @@ export default function DiaperPurchaseForm({
 				<Button onClick={onCancel} type="button" variant="outline">
 					<fbt common>Cancel</fbt>
 				</Button>
-				<Button disabled={!isValid} type="submit">
+				<Button disabled={!isValid || !productId} type="submit">
 					<fbt common>Save</fbt>
 				</Button>
 			</div>

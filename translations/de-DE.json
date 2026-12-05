@@ -5377,6 +5377,54 @@
           "variations": {}
         }
       ]
+    },
+    "e2cYDukx/zgeinKf0hZLvA==": {
+      "description": "Accessible label for the button that opens the log diaper purchase dialog",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kauf erfassen",
+          "variations": {}
+        }
+      ]
+    },
+    "Czra5jBv/NmeDWyolCrk2w==": {
+      "description": "Link from the log purchase dialog to the diaper product settings",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Produkt fehlt? Lege es in den Einstellungen an.",
+          "variations": {}
+        }
+      ]
+    },
+    "Y2DaT/bGAerXqbpExOhG3w==": {
+      "description": "Title for the dialog to log a diaper purchase from the diaper entry form",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Kauf erfassen",
+          "variations": {}
+        }
+      ]
+    },
+    "2sSJ3HKMVoOZmpiP11WFzw==": {
+      "description": "Shown in the log purchase dialog when there are no disposable diaper products",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Es gibt noch keine Einwegwindel-Produkte.",
+          "variations": {}
+        }
+      ]
     }
   }
 }

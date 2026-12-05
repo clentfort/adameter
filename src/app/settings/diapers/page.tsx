@@ -4,6 +4,7 @@ import type { DiaperProduct } from '@/types/diaper';
 import { fbs, fbt } from 'fbtee';
 import { Archive, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import DiaperPurchaseForm from '@/components/diaper-purchase-form';
 import ProductForm from '@/components/product-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,7 +25,6 @@ import {
 import { getPurchaseAverages } from '@/utils/diaper-purchase-averages';
 import { formatCurrency } from '@/utils/format-currency';
 import { SettingsHeader } from '../components/settings-header';
-import DiaperPurchaseForm from './components/diaper-purchase-form';
 import DiaperPurchaseList from './components/diaper-purchase-list';
 
 type EditorState =
