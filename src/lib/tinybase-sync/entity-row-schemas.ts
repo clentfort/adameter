@@ -1,4 +1,5 @@
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
+import type { DiaperPurchase } from '@/types/diaper-purchase';
 import type { Event } from '@/types/event';
 import type { FeedingSession } from '@/types/feeding';
 import type { GrowthMeasurement } from '@/types/growth';
@@ -8,6 +9,7 @@ import {
 	diaperChangeDataSchema,
 	diaperProductDataSchema,
 } from '@/types/diaper';
+import { diaperPurchaseDataSchema } from '@/types/diaper-purchase';
 import { eventDataSchema } from '@/types/event';
 import { feedingSessionDataSchema } from '@/types/feeding';
 import { growthMeasurementDataSchema } from '@/types/growth';
@@ -70,6 +72,12 @@ export function sanitizeDiaperChangeForStore(
 	return sanitizeRowWithSchema({ ...change }, diaperChangeDataSchema);
 }
 
+export function sanitizeDiaperPurchaseForStore(
+	purchase: DiaperPurchase,
+): SanitizedRow | null {
+	return sanitizeRowWithSchema({ ...purchase }, diaperPurchaseDataSchema);
+}
+
 export function sanitizeEventForStore(event: Event): SanitizedRow | null {
 	return sanitizeRowWithSchema({ ...event }, eventDataSchema);
 }
@@ -104,6 +112,10 @@ export function sanitizeImportedRow(
 
 	if (tableId === TABLE_IDS.DIAPER_CHANGES) {
 		return sanitizeRowWithSchema(row, diaperChangeDataSchema);
+	}
+
+	if (tableId === TABLE_IDS.DIAPER_PURCHASES) {
+		return sanitizeRowWithSchema(row, diaperPurchaseDataSchema);
 	}
 
 	if (tableId === TABLE_IDS.EVENTS) {

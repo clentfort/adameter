@@ -65,7 +65,10 @@ export default function ProductForm({
 			color:
 				parsedValues.color ||
 				PRODUCT_COLORS[Math.floor(Math.random() * PRODUCT_COLORS.length)],
-			costPerDiaper: parsedValues.costPerDiaper,
+			// Disposable costs come from logged purchases.
+			costPerDiaper: parsedValues.isReusable
+				? parsedValues.costPerDiaper
+				: undefined,
 			id: initialData?.id ?? nanoid(),
 			isReusable: parsedValues.isReusable,
 			name: parsedValues.name,
@@ -91,19 +94,6 @@ export default function ProductForm({
 				/>
 			</div>
 
-			<div className="space-y-2">
-				<Label htmlFor="product-cost">
-					<fbt desc="Label for cost per diaper input">Cost per Diaper</fbt>
-				</Label>
-				<Input
-					id="product-cost"
-					placeholder="0.00"
-					step="0.01"
-					type="number"
-					{...register('costPerDiaper')}
-				/>
-			</div>
-
 			<div className="flex items-center space-x-2">
 				<Switch
 					checked={isReusable}
@@ -114,6 +104,7 @@ export default function ProductForm({
 							shouldValidate: true,
 						});
 						if (!checked) {
+							setValue('costPerDiaper', '', { shouldValidate: true });
 							setValue('upfrontCost', '', { shouldValidate: true });
 						}
 					}}
@@ -122,6 +113,21 @@ export default function ProductForm({
 					<fbt desc="Label for reusable diaper switch">Reusable Diaper</fbt>
 				</Label>
 			</div>
+
+			{isReusable && (
+				<div className="space-y-2">
+					<Label htmlFor="product-cost">
+						<fbt desc="Label for cost per diaper input">Cost per Diaper</fbt>
+					</Label>
+					<Input
+						id="product-cost"
+						placeholder="0.00"
+						step="0.01"
+						type="number"
+						{...register('costPerDiaper')}
+					/>
+				</div>
+			)}
 
 			{isReusable && (
 				<div className="space-y-2">

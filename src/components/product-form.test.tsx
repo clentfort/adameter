@@ -25,15 +25,18 @@ describe('ProductForm', () => {
 		const nameInput = screen.getByLabelText(/product name/i);
 		await user.type(nameInput, 'Test Diaper');
 
-		// Fill in cost per diaper
-		const costInput = screen.getByLabelText(/cost per diaper/i);
-		await user.type(costInput, '0.50');
+		// Cost per diaper is only entered manually for reusables
+		expect(screen.queryByLabelText(/cost per diaper/i)).not.toBeInTheDocument();
 
 		// Toggle reusable
 		const reusableSwitch = screen.getByRole('switch', {
 			name: /reusable diaper/i,
 		});
 		await user.click(reusableSwitch);
+
+		// Fill in cost per diaper
+		const costInput = screen.getByLabelText(/cost per diaper/i);
+		await user.type(costInput, '0.50');
 
 		// Fill in upfront cost (only appears when reusable is checked)
 		const upfrontCostInput = screen.getByLabelText(/upfront cost/i);
@@ -80,7 +83,7 @@ describe('ProductForm', () => {
 		});
 
 		expect(screen.getByDisplayValue('Old Name')).toBeInTheDocument();
-		expect(screen.getByDisplayValue('0.25')).toBeInTheDocument();
+		expect(screen.queryByDisplayValue('0.25')).not.toBeInTheDocument();
 		expect(screen.getByDisplayValue('Old Notes')).toBeInTheDocument();
 
 		// Change name and save
@@ -91,6 +94,7 @@ describe('ProductForm', () => {
 		expect(onSave).toHaveBeenCalledWith(
 			expect.objectContaining({
 				color: '#ff0000',
+				costPerDiaper: undefined,
 				id: 'existing-id',
 				isReusable: false,
 				name: 'New Name',
@@ -102,8 +106,9 @@ describe('ProductForm', () => {
 		await user.click(cancelButton);
 		expect(onCancel).toHaveBeenCalled();
 
-		// 4. Test toggling reusable OFF clears upfront cost
+		// 4. Test toggling reusable OFF clears manual costs
 		await user.click(reusableSwitch); // Toggle reusable ON
+		await user.type(screen.getByLabelText(/cost per diaper/i), '0.1');
 		const updatedUpfrontCostInput = screen.getByLabelText(/upfront cost/i);
 		await user.type(updatedUpfrontCostInput, '10');
 		await user.click(reusableSwitch); // Toggle reusable OFF
@@ -111,6 +116,7 @@ describe('ProductForm', () => {
 
 		expect(onSave).toHaveBeenLastCalledWith(
 			expect.objectContaining({
+				costPerDiaper: undefined,
 				isReusable: false,
 				upfrontCost: undefined,
 			}),

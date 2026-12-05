@@ -8,9 +8,14 @@ import { useMemo, useState, useTransition } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDiaperChangesSnapshot } from '@/hooks/use-diaper-changes';
 import { useDiaperProductsSnapshot } from '@/hooks/use-diaper-products';
+import { useDiaperPurchasesSnapshot } from '@/hooks/use-diaper-purchases';
 import { useFeedingSessionsSnapshot } from '@/hooks/use-feeding-sessions';
 import { useGrowthMeasurementsSnapshot } from '@/hooks/use-growth-measurements';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
+import {
+	getPurchaseAverages,
+	withPurchaseCostPerDiaper,
+} from '@/utils/diaper-purchase-averages';
 import { getRangeDates } from '@/utils/get-range-dates';
 import AvgDiaperChangesStats from './components/avg-diaper-changes-stats';
 import DeferredSection from './components/deferred-section';
@@ -38,7 +43,16 @@ import { getDisposableChanges } from './utils/diaper-savings';
 
 export default function StatisticsPage(): JSX.Element {
 	const diaperChanges = useDiaperChangesSnapshot();
-	const diaperProducts = useDiaperProductsSnapshot();
+	const storedDiaperProducts = useDiaperProductsSnapshot();
+	const diaperPurchases = useDiaperPurchasesSnapshot();
+	const diaperProducts = useMemo(
+		() =>
+			withPurchaseCostPerDiaper(
+				storedDiaperProducts,
+				getPurchaseAverages(diaperPurchases),
+			),
+		[storedDiaperProducts, diaperPurchases],
+	);
 	const measurements = useGrowthMeasurementsSnapshot();
 	const sessions = useFeedingSessionsSnapshot();
 

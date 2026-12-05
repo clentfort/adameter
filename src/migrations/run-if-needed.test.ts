@@ -18,6 +18,8 @@ const ASSIGN_COLORS_MIGRATION_ID =
 const MULTI_BABY_SUPPORT_MIGRATION_ID = '2026-04-01-multi-baby-support';
 const CONSOLIDATE_DUPLICATE_PROFILES_MIGRATION_ID =
 	'2026-06-05-consolidate-duplicate-profiles';
+const DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID =
+	'2026-12-05-diaper-costs-to-purchases';
 
 describe('runMigrationsIfNeeded', () => {
 	it('does not mark migrations as applied on an empty fresh device', async () => {
@@ -72,6 +74,7 @@ describe('runMigrationsIfNeeded', () => {
 			ASSIGN_COLORS_MIGRATION_ID,
 			MULTI_BABY_SUPPORT_MIGRATION_ID,
 			CONSOLIDATE_DUPLICATE_PROFILES_MIGRATION_ID,
+			DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 		]) {
 			store.setRow(INTERNAL_TABLE_IDS.MIGRATIONS, id, {
 				appliedAt: Date.now(),
@@ -93,6 +96,7 @@ describe('runMigrationsIfNeeded', () => {
 			ASSIGN_COLORS_MIGRATION_ID,
 			MULTI_BABY_SUPPORT_MIGRATION_ID,
 			CONSOLIDATE_DUPLICATE_PROFILES_MIGRATION_ID,
+			DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 		]) {
 			store.setRow(INTERNAL_TABLE_IDS.MIGRATIONS, id, {
 				appliedAt: Date.now(),
@@ -134,6 +138,7 @@ describe('runMigrationsIfNeeded', () => {
 			ASSIGN_COLORS_MIGRATION_ID,
 			MULTI_BABY_SUPPORT_MIGRATION_ID,
 			CONSOLIDATE_DUPLICATE_PROFILES_MIGRATION_ID,
+			DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 		]);
 		expect(store.getCell(TABLE_IDS.DIAPER_CHANGES, 'd1', 'notes')).toBe(
 			'Legacy note',
@@ -178,6 +183,12 @@ describe('runMigrationsIfNeeded', () => {
 			store.hasRow(
 				INTERNAL_TABLE_IDS.MIGRATIONS,
 				CONSOLIDATE_DUPLICATE_PROFILES_MIGRATION_ID,
+			),
+		).toBe(true);
+		expect(
+			store.hasRow(
+				INTERNAL_TABLE_IDS.MIGRATIONS,
+				DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 			),
 		).toBe(true);
 	});
