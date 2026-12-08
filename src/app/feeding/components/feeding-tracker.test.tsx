@@ -1,4 +1,4 @@
-import type { BreastFeedingSession, FeedingSession } from '@/types/feeding';
+import type { BreastFeedingSession } from '@/types/feeding';
 import {
 	act,
 	cleanup,
@@ -7,258 +7,168 @@ import {
 	screen,
 	waitFor,
 } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STORE_VALUE_FEEDING_IN_PROGRESS } from '@/lib/tinybase-sync/constants';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import {
 	createTestStore,
 	TinyBaseTestWrapper,
 } from '@/test-utils/tinybase-test-wrapper';
 import BreastfeedingTracker from './feeding-tracker';
 
-describe('BreastfeedingTracker', () => {
-	const mockOnSaveSession = vi.fn();
+const TIMER_ROW_ID = 'feeding:ada';
 
-	beforeEach(() => {
-		vi.clearAllMocks();
+function createStoreWithChild() {
+	const store = createTestStore();
+	store.setRow(TABLE_IDS.PROFILES, 'ada', {
+		name: 'Ada',
+		trackDiapers: true,
+		trackFeeding: true,
 	});
+	return store;
+}
 
+function setRunningTimer(
+	store: ReturnType<typeof createTestStore>,
+	breast: 'left' | 'right',
+	startTime: string,
+) {
+	store.setRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID, {
+		breast,
+		profileId: 'ada',
+		sessionId: 'session-1',
+		startTime,
+		type: 'breast',
+	});
+}
+
+function renderTracker(
+	store: ReturnType<typeof createTestStore>,
+	resumableSession?: BreastFeedingSession,
+) {
+	return render(
+		<TinyBaseTestWrapper store={store}>
+			<BreastfeedingTracker
+				nextBreast="left"
+				resumableSession={resumableSession}
+			/>
+		</TinyBaseTestWrapper>,
+	);
+}
+
+describe('BreastfeedingTracker', () => {
 	afterEach(() => {
 		cleanup();
+		vi.useRealTimers();
 	});
 
-	it('renders start feeding buttons when no session is in progress', () => {
-		const store = createTestStore();
-		render(
-			<TinyBaseTestWrapper store={store}>
-				<BreastfeedingTracker
-					nextBreast="left"
-					onSaveSession={mockOnSaveSession}
-				/>
-			</TinyBaseTestWrapper>,
-		);
+	it('renders start buttons when no timer is running', () => {
+		renderTracker(createStoreWithChild());
 
 		expect(screen.getByText('Left Breast')).toBeInTheDocument();
 		expect(screen.getByText('Right Breast')).toBeInTheDocument();
 		expect(screen.getByText('Next')).toBeInTheDocument();
 	});
 
-	it('pre-generates the session ID and sets feedingInProgress when starting feeding', () => {
-		const store = createTestStore();
-		render(
-			<TinyBaseTestWrapper store={store}>
-				<BreastfeedingTracker
-					nextBreast="left"
-					onSaveSession={mockOnSaveSession}
-				/>
-			</TinyBaseTestWrapper>,
-		);
+	it('starts a timer for the selected child', () => {
+		const store = createStoreWithChild();
+		renderTracker(store);
 
 		fireEvent.click(screen.getByText('Left Breast'));
 
-		const rawVal = store.getValue(STORE_VALUE_FEEDING_IN_PROGRESS) as string;
-		expect(rawVal).toBeDefined();
-
-		const parsed = JSON.parse(rawVal);
-		expect(parsed.breast).toBe('left');
-		expect(parsed.id).toMatch(/^[\w-]{21}$/);
-	});
-
-	it('ends feeding session using the pre-generated ID', () => {
-		const store = createTestStore();
-		const pregenId = 'pregenerated-session-id';
-
-		store.setValue(
-			STORE_VALUE_FEEDING_IN_PROGRESS,
-			JSON.stringify({
-				breast: 'left',
-				id: pregenId,
-				startTime: new Date(Date.now() - 60_000).toISOString(),
-			}),
-		);
-
-		render(
-			<TinyBaseTestWrapper store={store}>
-				<BreastfeedingTracker
-					nextBreast="left"
-					onSaveSession={mockOnSaveSession}
-				/>
-			</TinyBaseTestWrapper>,
-		);
-
-		expect(screen.getByText('End Feeding')).toBeInTheDocument();
-
-		fireEvent.click(screen.getByText('End Feeding'));
-
-		expect(mockOnSaveSession).toHaveBeenCalledTimes(1);
-		const createdSession: BreastFeedingSession =
-			mockOnSaveSession.mock.calls[0][0];
-		expect(createdSession.id).toBe(pregenId);
-		expect(createdSession.breast).toBe('left');
-
-		expect(store.hasValue(STORE_VALUE_FEEDING_IN_PROGRESS)).toBe(false);
-	});
-
-	it('generates an ID when ending a legacy session without one', () => {
-		const store = createTestStore();
-		store.setValue(
-			STORE_VALUE_FEEDING_IN_PROGRESS,
-			JSON.stringify({
-				breast: 'left',
-				startTime: new Date(Date.now() - 60_000).toISOString(),
-			}),
-		);
-
-		render(
-			<TinyBaseTestWrapper store={store}>
-				<BreastfeedingTracker
-					nextBreast="left"
-					onSaveSession={mockOnSaveSession}
-				/>
-			</TinyBaseTestWrapper>,
-		);
-
-		fireEvent.click(screen.getByText('End Feeding'));
-
-		const savedSession: FeedingSession = mockOnSaveSession.mock.calls[0][0];
-		expect(savedSession.id).toMatch(/^[\w-]{21}$/);
-	});
-
-	it('saves a manual entry with the pre-generated ID', async () => {
-		const store = createTestStore();
-		const sessionId = 'session-running-123';
-
-		store.setValue(
-			STORE_VALUE_FEEDING_IN_PROGRESS,
-			JSON.stringify({
-				breast: 'right',
-				id: sessionId,
-				startTime: new Date(Date.now() - 120_000).toISOString(),
-			}),
-		);
-
-		render(
-			<TinyBaseTestWrapper store={store}>
-				<BreastfeedingTracker
-					nextBreast="right"
-					onSaveSession={mockOnSaveSession}
-				/>
-			</TinyBaseTestWrapper>,
-		);
-
-		fireEvent.click(screen.getByText('Enter Time Manually'));
-
-		expect(screen.getByText('Add Feeding Entry')).toBeInTheDocument();
-
-		fireEvent.click(screen.getByTestId('save-button'));
-
-		await waitFor(() => expect(mockOnSaveSession).toHaveBeenCalledTimes(1));
-		const createdSession: BreastFeedingSession =
-			mockOnSaveSession.mock.calls[0][0];
-		expect(createdSession.id).toBe(sessionId);
-		expect(createdSession.breast).toBe('right');
-	});
-
-	it('returns to the start buttons when the session is ended on another device', () => {
-		const store = createTestStore();
-		store.setValue(
-			STORE_VALUE_FEEDING_IN_PROGRESS,
-			JSON.stringify({
-				breast: 'left',
-				id: 'session-ended-elsewhere',
-				startTime: new Date(Date.now() - 60_000).toISOString(),
-			}),
-		);
-
-		render(
-			<TinyBaseTestWrapper store={store}>
-				<BreastfeedingTracker
-					nextBreast="left"
-					onSaveSession={mockOnSaveSession}
-				/>
-			</TinyBaseTestWrapper>,
-		);
-
-		expect(screen.getByText('End Feeding')).toBeInTheDocument();
-
-		act(() => {
-			store.delValue(STORE_VALUE_FEEDING_IN_PROGRESS);
-		});
-
-		expect(screen.queryByText('End Feeding')).not.toBeInTheDocument();
-		expect(screen.getByText('Left Breast')).toBeInTheDocument();
-		expect(mockOnSaveSession).not.toHaveBeenCalled();
-	});
-
-	it('keeps the original session id when resuming', () => {
-		const store = createTestStore();
-		const resumableSession: FeedingSession = {
+		const row = store.getRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID);
+		expect(row).toMatchObject({
 			breast: 'left',
-			endTime: new Date(Date.now() - 300_000).toISOString(),
-			id: 'resumable-id-1',
+			profileId: 'ada',
+			type: 'breast',
+		});
+		expect(row.sessionId).toMatch(/^[\w-]{21}$/);
+		expect(screen.getByTestId('feeding-timer')).toBeInTheDocument();
+	});
+
+	it('saves the session and clears the timer on stop', () => {
+		const store = createStoreWithChild();
+		const startTime = new Date(Date.now() - 60_000).toISOString();
+		setRunningTimer(store, 'left', startTime);
+		renderTracker(store);
+
+		fireEvent.click(screen.getByText('End Feeding'));
+
+		expect(store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID)).toBe(false);
+		expect(store.getRow(TABLE_IDS.FEEDING_SESSIONS, 'session-1')).toMatchObject(
+			{ breast: 'left', profileId: 'ada', startTime, type: 'breast' },
+		);
+		expect(screen.getByText('Next')).toBeInTheDocument();
+	});
+
+	it('continues the saved session when resuming', () => {
+		const store = createStoreWithChild();
+		const session: BreastFeedingSession = {
+			breast: 'right',
+			endTime: new Date(Date.now() - 60_000).toISOString(),
+			id: 'earlier-session',
 			startTime: new Date(Date.now() - 600_000).toISOString(),
 			type: 'breast',
 		};
+		renderTracker(store, session);
 
-		render(
-			<TinyBaseTestWrapper store={store}>
-				<BreastfeedingTracker
-					nextBreast="left"
-					onSaveSession={mockOnSaveSession}
-					resumableSession={resumableSession}
-				/>
-			</TinyBaseTestWrapper>,
+		fireEvent.click(screen.getByText('Right Breast'));
+
+		expect(store.getRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID)).toMatchObject(
+			{
+				breast: 'right',
+				sessionId: 'earlier-session',
+				startTime: session.startTime,
+			},
 		);
-
-		expect(screen.getByText('Resume')).toBeInTheDocument();
-
-		fireEvent.click(screen.getByText('Left Breast'));
-
-		const rawVal = store.getValue(STORE_VALUE_FEEDING_IN_PROGRESS) as string;
-		expect(JSON.parse(rawVal).id).toBe('resumable-id-1');
-
-		fireEvent.click(screen.getByText('End Feeding'));
-
-		expect(mockOnSaveSession).toHaveBeenCalledTimes(1);
-		const updatedSession: FeedingSession = mockOnSaveSession.mock.calls[0][0];
-		expect(updatedSession.id).toBe('resumable-id-1');
 	});
 
-	it('handles right breast in-progress session, timer updates, and closing manual session dialog', async () => {
-		vi.useFakeTimers();
-		const store = createTestStore();
-		const startTime = new Date(Date.now() - 5000).toISOString();
+	it('keeps the timer running until a manual entry is saved', async () => {
+		const store = createStoreWithChild();
+		setRunningTimer(store, 'right', new Date().toISOString());
+		renderTracker(store);
 
-		store.setValue(
-			STORE_VALUE_FEEDING_IN_PROGRESS,
-			JSON.stringify({
-				breast: 'right',
-				id: 'right-breast-session-id',
-				startTime,
-			}),
+		fireEvent.click(screen.getByText('Enter Time Manually'));
+		expect(store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID)).toBe(true);
+
+		fireEvent.change(screen.getByLabelText(/minutes/i), {
+			target: { value: '12' },
+		});
+		fireEvent.click(screen.getByTestId('save-button'));
+
+		await waitFor(() =>
+			expect(store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID)).toBe(false),
 		);
+		const saved = store.getRow(TABLE_IDS.FEEDING_SESSIONS, 'session-1');
+		expect(
+			new Date(String(saved.endTime)).getTime() -
+				new Date(String(saved.startTime)).getTime(),
+		).toBe(12 * 60 * 1000);
+	});
 
-		const { unmount } = render(
-			<TinyBaseTestWrapper store={store}>
-				<BreastfeedingTracker
-					nextBreast="left"
-					onSaveSession={mockOnSaveSession}
-				/>
-			</TinyBaseTestWrapper>,
-		);
+	it('returns to the start buttons when another device stops the timer', () => {
+		const store = createStoreWithChild();
+		setRunningTimer(store, 'left', new Date().toISOString());
+		renderTracker(store);
+		expect(screen.getByText('End Feeding')).toBeInTheDocument();
 
-		expect(screen.getByText('Right Breast')).toBeInTheDocument();
+		act(() => {
+			store.delRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID);
+		});
 
+		expect(screen.queryByText('End Feeding')).toBeNull();
+	});
+
+	it('updates the elapsed time every second', () => {
+		vi.useFakeTimers({ now: new Date('2026-12-08T07:00:00.000Z') });
+		const store = createStoreWithChild();
+		setRunningTimer(store, 'left', '2026-12-08T06:59:00.000Z');
+		renderTracker(store);
+
+		const before = screen.getByTestId('feeding-timer').textContent;
 		act(() => {
 			vi.advanceTimersByTime(2000);
 		});
 
-		fireEvent.click(screen.getByText('Enter Time Manually'));
-		expect(screen.getByText('Add Feeding Entry')).toBeInTheDocument();
-
-		fireEvent.click(screen.getByText('Cancel'));
-		expect(screen.queryByText('Add Feeding Entry')).not.toBeInTheDocument();
-
-		unmount();
-		vi.useRealTimers();
+		expect(screen.getByTestId('feeding-timer').textContent).not.toBe(before);
 	});
 });

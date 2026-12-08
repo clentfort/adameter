@@ -18,4 +18,5 @@ export const MIGRATION_IDS = [
 	'2026-12-05-diaper-costs-to-purchases',
 	'2026-12-08-per-child-feature-toggles',
 	'2026-12-08-feeding-session-type',
+	'2026-12-08-feeding-timer-to-active-sessions',
 ] as const;
