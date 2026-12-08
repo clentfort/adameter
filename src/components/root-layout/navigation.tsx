@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import type { ProfileFeature } from '@/hooks/use-profile-features';
 import { fbt } from 'fbtee';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -8,16 +10,25 @@ import {
 	NavigationMenuList,
 	navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
-import { useShowFeeding } from '@/hooks/use-show-feeding';
+import { useProfileFeatures } from '@/hooks/use-profile-features';
 import '@/i18n';
 
-const pages = [
+interface Page {
+	feature?: ProfileFeature;
+	icon: string;
+	label: () => ReactNode;
+	path: string;
+}
+
+const pages: Page[] = [
 	{
+		feature: 'feeding',
 		icon: '🍼',
 		label: () => fbt('Feeding', 'Title of the Feeding tab'),
 		path: '/feeding',
 	},
 	{
+		feature: 'diapers',
 		icon: '👶',
 		label: () => fbt('Diaper', 'Title of the Diaper tab'),
 		path: '/diaper',
@@ -41,14 +52,11 @@ const pages = [
 
 export default function Navigation() {
 	const pathname = usePathname();
-	const [showFeeding] = useShowFeeding();
+	const features = useProfileFeatures();
 
-	const visiblePages = pages.filter((page) => {
-		if (page.path === '/feeding' && showFeeding === false) {
-			return false;
-		}
-		return true;
-	});
+	const visiblePages = pages.filter(
+		(page) => !page.feature || features[page.feature],
+	);
 
 	return (
 		<div

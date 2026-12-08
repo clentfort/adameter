@@ -16,4 +16,5 @@ export const MIGRATION_IDS = [
 	'2026-04-01-multi-baby-support',
 	'2026-06-05-consolidate-duplicate-profiles',
 	'2026-12-05-diaper-costs-to-purchases',
+	'2026-12-08-per-child-feature-toggles',
 ] as const;

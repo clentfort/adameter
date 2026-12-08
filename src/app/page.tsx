@@ -3,23 +3,15 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { SplashScreen } from '@/components/splash-screen';
-import { useShowFeeding } from '@/hooks/use-show-feeding';
+import { getStartPath, useProfileFeatures } from '@/hooks/use-profile-features';
 
 export default function HomePage() {
-	const [showFeeding] = useShowFeeding();
+	const startPath = getStartPath(useProfileFeatures());
 	const router = useRouter();
 
 	useEffect(() => {
-		if (showFeeding === undefined) {
-			return;
-		}
-
-		if (showFeeding) {
-			router.replace('/feeding');
-		} else {
-			router.replace('/diaper');
-		}
-	}, [showFeeding, router]);
+		router.replace(startPath);
+	}, [startPath, router]);
 
 	return <SplashScreen />;
 }

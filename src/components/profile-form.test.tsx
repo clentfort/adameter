@@ -52,6 +52,8 @@ describe('ProfileForm', () => {
 			id: 'p1',
 			name: 'John',
 			sex: 'boy' as const,
+			trackDiapers: true,
+			trackFeeding: true,
 		};
 
 		render(

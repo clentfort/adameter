@@ -31,7 +31,12 @@ describe('useProfile', () => {
 			),
 		});
 
-		const profile = { id: 'p1', name: 'Baby Ada' };
+		const profile = {
+			id: 'p1',
+			name: 'Baby Ada',
+			trackDiapers: true,
+			trackFeeding: true,
+		};
 
 		act(() => {
 			upsertHook.current(profile);

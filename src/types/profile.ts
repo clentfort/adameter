@@ -19,6 +19,8 @@ export const profileDataSchema = z.object({
 	name: z.string().optional(),
 	optedOut: z.boolean().optional(),
 	sex: z.enum(['boy', 'girl']).optional(),
+	trackDiapers: z.boolean().default(true), // Whether diaper changes are tracked for this child.
+	trackFeeding: z.boolean().default(true), // Whether feedings are tracked for this child.
 });
 
 export const profileSchema = baseEntitySchema.extend(profileDataSchema.shape);
