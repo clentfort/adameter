@@ -19,6 +19,7 @@ import { multiBabySupportMigration } from './2026-04-01-multi-baby-support';
 import { consolidateDuplicateProfilesMigration } from './2026-06-05-consolidate-duplicate-profiles';
 import { diaperCostsToPurchasesMigration } from './2026-12-05-diaper-costs-to-purchases';
 import { feedingSessionTypeMigration } from './2026-12-08-feeding-session-type';
+import { feedingTimerToActiveSessionsMigration } from './2026-12-08-feeding-timer-to-active-sessions';
 import { perChildFeatureTogglesMigration } from './2026-12-08-per-child-feature-toggles';
 
 /**
@@ -39,6 +40,7 @@ export const migrations: readonly Migration[] = [
 	diaperCostsToPurchasesMigration,
 	perChildFeatureTogglesMigration,
 	feedingSessionTypeMigration,
+	feedingTimerToActiveSessionsMigration,
 ];
 
 export function runMigrations(

@@ -24,7 +24,6 @@ export default function Feedings() {
 			<div className="w-full">
 				<BreastfeedingTracker
 					nextBreast={nextBreast}
-					onSaveSession={upsertFeedingSession}
 					resumableSession={resumableSession}
 				/>
 

@@ -1,7 +1,6 @@
 import { createStore } from 'tinybase';
 import { describe, expect, it } from 'vitest';
 import {
-	STORE_VALUE_FEEDING_IN_PROGRESS,
 	STORE_VALUE_PROFILE,
 	STORE_VALUE_SELECTED_PROFILE_ID,
 	TABLE_IDS,
@@ -23,9 +22,11 @@ describe('isStoreDataEmpty', () => {
 		expect(isStoreDataEmpty(store)).toBe(false);
 	});
 
-	it('should return false when store has feeding in progress value', () => {
+	it('should return false when a timer is running', () => {
 		const store = createStore();
-		store.setValue(STORE_VALUE_FEEDING_IN_PROGRESS, '2025-01-01T00:00:00.000Z');
+		store.setRow(TABLE_IDS.ACTIVE_SESSIONS, 'feeding:ada', {
+			startTime: '2025-01-01T00:00:00.000Z',
+		});
 		expect(isStoreDataEmpty(store)).toBe(false);
 	});
 

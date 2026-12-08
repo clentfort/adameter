@@ -23,6 +23,8 @@ const DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID =
 const PER_CHILD_FEATURE_TOGGLES_MIGRATION_ID =
 	'2026-12-08-per-child-feature-toggles';
 const FEEDING_SESSION_TYPE_MIGRATION_ID = '2026-12-08-feeding-session-type';
+const FEEDING_TIMER_TO_ACTIVE_SESSIONS_MIGRATION_ID =
+	'2026-12-08-feeding-timer-to-active-sessions';
 
 describe('runMigrationsIfNeeded', () => {
 	it('does not mark migrations as applied on an empty fresh device', async () => {
@@ -80,6 +82,7 @@ describe('runMigrationsIfNeeded', () => {
 			DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 			PER_CHILD_FEATURE_TOGGLES_MIGRATION_ID,
 			FEEDING_SESSION_TYPE_MIGRATION_ID,
+			FEEDING_TIMER_TO_ACTIVE_SESSIONS_MIGRATION_ID,
 		]) {
 			store.setRow(INTERNAL_TABLE_IDS.MIGRATIONS, id, {
 				appliedAt: Date.now(),
@@ -104,6 +107,7 @@ describe('runMigrationsIfNeeded', () => {
 			DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 			PER_CHILD_FEATURE_TOGGLES_MIGRATION_ID,
 			FEEDING_SESSION_TYPE_MIGRATION_ID,
+			FEEDING_TIMER_TO_ACTIVE_SESSIONS_MIGRATION_ID,
 		]) {
 			store.setRow(INTERNAL_TABLE_IDS.MIGRATIONS, id, {
 				appliedAt: Date.now(),
@@ -148,6 +152,7 @@ describe('runMigrationsIfNeeded', () => {
 			DIAPER_COSTS_TO_PURCHASES_MIGRATION_ID,
 			PER_CHILD_FEATURE_TOGGLES_MIGRATION_ID,
 			FEEDING_SESSION_TYPE_MIGRATION_ID,
+			FEEDING_TIMER_TO_ACTIVE_SESSIONS_MIGRATION_ID,
 		]);
 		expect(store.getCell(TABLE_IDS.DIAPER_CHANGES, 'd1', 'notes')).toBe(
 			'Legacy note',
@@ -210,6 +215,12 @@ describe('runMigrationsIfNeeded', () => {
 			store.hasRow(
 				INTERNAL_TABLE_IDS.MIGRATIONS,
 				FEEDING_SESSION_TYPE_MIGRATION_ID,
+			),
+		).toBe(true);
+		expect(
+			store.hasRow(
+				INTERNAL_TABLE_IDS.MIGRATIONS,
+				FEEDING_TIMER_TO_ACTIVE_SESSIONS_MIGRATION_ID,
 			),
 		).toBe(true);
 	});

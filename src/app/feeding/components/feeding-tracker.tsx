@@ -1,116 +1,73 @@
 import type { BreastFeedingSession, FeedingSession } from '@/types/feeding';
-import type { FeedingInProgress } from '@/types/feeding-in-progress';
 import { Duration, format, intervalToDuration } from 'date-fns';
 import { nanoid } from 'nanoid';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useFeedingInProgress } from '@/hooks/use-feeding-in-progress';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { formatDurationShort } from '@/utils/format-duration-short';
+import { useFeedingTimer } from '../hooks/use-feeding-timer';
+import { toFeedingSession } from '../state/feeding-timer';
 import FeedingForm from './feeding-form';
 
 interface BreastfeedingTrackerProps {
 	nextBreast: 'left' | 'right';
-	onSaveSession: (session: FeedingSession) => void;
 	resumableSession?: BreastFeedingSession;
 }
 
-// Legacy in-progress values may lack an id, so one is generated on save.
-function toFeedingSession({
-	breast,
-	id,
-	startTime,
-}: FeedingInProgress): BreastFeedingSession {
-	return {
-		breast,
-		endTime: new Date().toISOString(),
-		id: id ?? nanoid(),
-		startTime,
-		type: 'breast',
-	};
+function useElapsedTime(startTime: string | undefined): Duration {
+	const [elapsedTime, setElapsedTime] = useState<Duration>({ seconds: 0 });
+
+	useEffect(() => {
+		if (!startTime) return;
+
+		const start = new Date(startTime);
+		const update = () =>
+			setElapsedTime(intervalToDuration({ end: new Date(), start }));
+
+		update();
+		const interval = setInterval(update, 1000);
+		return () => clearInterval(interval);
+	}, [startTime]);
+
+	return elapsedTime;
 }
 
 export default function BreastfeedingTracker({
 	nextBreast,
-	onSaveSession,
 	resumableSession,
 }: BreastfeedingTrackerProps) {
-	const [elapsedTime, setElapsedTime] = useState<null | Duration>(null);
 	const [manualSession, setManualSession] = useState<FeedingSession | null>(
 		null,
 	);
-	const timerRef = useRef<NodeJS.Timeout | null>(null);
-	const [feedingInProgress, setFeedingInProgress] = useFeedingInProgress();
+	const [timer, dispatch] = useFeedingTimer();
+	const feedingInProgress =
+		timer.status === 'running' ? timer.feeding : undefined;
+	const elapsedTime = useElapsedTime(
+		feedingInProgress ? feedingInProgress.startTime : undefined,
+	);
 	const [timeFormat] = useTimeFormat();
 
-	// Check for active session on component mount
-	useEffect(() => {
-		if (!feedingInProgress) {
-			return;
-		}
-
-		const parsedStartTime = new Date(feedingInProgress.startTime);
-
-		function updateTimer() {
-			const now = new Date();
-			const elapsed = intervalToDuration({
-				end: now,
-				start: parsedStartTime,
-			});
-			setElapsedTime(elapsed);
-		}
-
-		updateTimer();
-		timerRef.current = setInterval(() => {
-			updateTimer();
-		}, 1000);
-
-		return () => {
-			if (timerRef.current) {
-				clearInterval(timerRef.current);
-			}
-		};
-	}, [feedingInProgress]);
-
 	const startFeeding = (breast: 'left' | 'right') => {
-		setFeedingInProgress({
+		dispatch({
 			breast,
-			id: nanoid(),
+			sessionId: nanoid(),
 			startTime: new Date().toISOString(),
+			type: 'start',
 		});
-		setElapsedTime({ seconds: 0 });
 	};
 
-	const resumeFeeding = (sessionToResume: BreastFeedingSession) => {
-		setFeedingInProgress({
-			breast: sessionToResume.breast,
-			id: sessionToResume.id,
-			startTime: sessionToResume.startTime,
-		});
+	const resumeFeeding = (session: BreastFeedingSession) => {
+		dispatch({ session, type: 'resume' });
 	};
 
 	const endFeeding = () => {
-		if (!feedingInProgress) {
-			return;
-		}
-		onSaveSession(toFeedingSession(feedingInProgress));
-		resetTracker();
+		dispatch({ endTime: new Date().toISOString(), type: 'stop' });
 	};
 
 	const handleManualSave = (session: FeedingSession) => {
-		onSaveSession(session);
+		dispatch({ session, type: 'finish' });
 		setManualSession(null);
-		resetTracker();
-	};
-
-	const resetTracker = () => {
-		setFeedingInProgress(null);
-		setElapsedTime(null);
-
-		if (timerRef.current) {
-			clearInterval(timerRef.current);
-		}
 	};
 
 	return (
@@ -167,7 +124,7 @@ export default function BreastfeedingTracker({
 							</p>
 							<div className="mt-2">
 								<p className="text-3xl font-bold" data-testid="feeding-timer">
-									{formatDurationShort(elapsedTime ?? { seconds: 0 })}
+									{formatDurationShort(elapsedTime)}
 								</p>
 								{feedingInProgress.startTime && (
 									<p className="text-xs text-muted-foreground mt-1">
@@ -203,7 +160,12 @@ export default function BreastfeedingTracker({
 							className="h-16"
 							onClick={() => {
 								if (feedingInProgress) {
-									setManualSession(toFeedingSession(feedingInProgress));
+									setManualSession(
+										toFeedingSession(
+											feedingInProgress,
+											new Date().toISOString(),
+										),
+									);
 								}
 							}}
 							size="lg"

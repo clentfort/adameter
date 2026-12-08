@@ -1,6 +1,5 @@
 import type { Content, Store } from 'tinybase';
 import {
-	STORE_VALUE_FEEDING_IN_PROGRESS,
 	STORE_VALUE_PROFILE,
 	STORE_VALUE_SELECTED_PROFILE_ID,
 	TABLE_IDS,
@@ -13,10 +12,6 @@ export function isStoreDataEmpty(store: Store) {
 		if (store.getRowCount(tableId) > 0) {
 			return false;
 		}
-	}
-
-	if (typeof store.getValue(STORE_VALUE_FEEDING_IN_PROGRESS) === 'string') {
-		return false;
 	}
 
 	if (store.hasValue(STORE_VALUE_PROFILE)) {
