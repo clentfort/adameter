@@ -105,7 +105,7 @@
 		"eslint-plugin-react-hooks": "^7.0.1",
 		"husky": "^9.1.7",
 		"jsdom": "^31.0.0",
-		"lint-staged": "17.6.3",
+		"lint-staged": "17.7.0",
 		"partyserver": "0.5.10",
 		"playwright": "1.65.2",
 		"postcss": "8.5.34",
