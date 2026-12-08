@@ -310,8 +310,8 @@ importers:
         specifier: ^4.4.1
         version: 4.7.1(prettier@3.10.2)(supports-color@11.0.0)
       '@next/eslint-plugin-next':
-        specifier: 16.5.0
-        version: 16.5.0(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))
+        specifier: 16.5.1
+        version: 16.5.1(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))
       '@nkzw/eslint-config':
         specifier: ^3.3.0
         version: 3.3.0(@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.10(supports-color@11.0.0))(eslint-plugin-import@2.32.0)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
