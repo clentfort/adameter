@@ -132,7 +132,11 @@ export default function ChildrenSettingsPage() {
 					<ProfileForm
 						onSave={(data) => {
 							const id = nanoid();
-							upsertProfile({ ...data, id, optedOut: false });
+							upsertProfile({
+								...data,
+								id,
+								optedOut: false,
+							});
 							setSelectedProfileId(id);
 							setIsAdding(false);
 						}}

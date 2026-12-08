@@ -137,6 +137,8 @@ describe('entity row schemas', () => {
 				name: 'Baby name',
 				optedOut: false,
 				sex: 'girl',
+				trackDiapers: true,
+				trackFeeding: false,
 			}),
 		).toEqual({
 			birthday: '2026-03-01',
@@ -144,6 +146,8 @@ describe('entity row schemas', () => {
 			name: 'Baby name',
 			optedOut: false,
 			sex: 'girl',
+			trackDiapers: true,
+			trackFeeding: false,
 		});
 	});
 
@@ -256,6 +260,8 @@ describe('entity row schemas', () => {
 		).toEqual({
 			birthday: '2026-03-01',
 			name: 'Baby name',
+			trackDiapers: true,
+			trackFeeding: true,
 		});
 
 		// Unknown table

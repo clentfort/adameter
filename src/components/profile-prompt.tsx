@@ -64,12 +64,21 @@ export default function ProfilePrompt() {
 				<ProfileForm
 					onOptOut={() => {
 						const id = nanoid();
-						upsertProfile({ id, optedOut: true });
+						upsertProfile({
+							id,
+							optedOut: true,
+							trackDiapers: true,
+							trackFeeding: true,
+						});
 						setSelectedProfileId(id);
 					}}
 					onSave={(data) => {
 						const id = nanoid();
-						upsertProfile({ ...data, id, optedOut: false });
+						upsertProfile({
+							...data,
+							id,
+							optedOut: false,
+						});
 						setSelectedProfileId(id);
 					}}
 				/>

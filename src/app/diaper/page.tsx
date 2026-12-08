@@ -9,12 +9,14 @@ import {
 	useUpsertDiaperChange,
 } from '@/hooks/use-diaper-changes';
 import { useHistoryRangeParams } from '@/hooks/use-history-range';
+import { useRequireProfileFeature } from '@/hooks/use-profile-features';
 import DiaperForm from './components/diaper-form';
 import DiaperHistoryList from './components/diaper-history-list';
 import DiaperTracker from './components/diaper-tracker';
 import { useLastUsedDiaperProduct } from './hooks/use-last-used-diaper-product';
 
 export default function DiaperPage() {
+	useRequireProfileFeature('diapers');
 	const [isAddEntryDialogOpen, setIsAddEntryDialogOpen] = useState(false);
 	const [showConfetti, setShowConfetti] = useState(false);
 

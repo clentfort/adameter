@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useLatestDiaperChangeRecord } from '@/hooks/use-diaper-changes';
 import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
-import { useShowFeeding } from '@/hooks/use-show-feeding';
+import { useProfileFeatures } from '@/hooks/use-profile-features';
 import { ProfileSwitcher } from '../profile-switcher';
 import { Button } from '../ui/button';
 import DiaperStats from './diaper-stats';
@@ -14,7 +14,7 @@ import TimeSince from './time-since';
 export function CollapsingHeader() {
 	const latestFeedingSession = useLatestFeedingSessionRecord();
 	const latestDiaperChange = useLatestDiaperChangeRecord();
-	const [showFeeding] = useShowFeeding();
+	const features = useProfileFeatures();
 
 	return (
 		<div
@@ -105,7 +105,7 @@ export function CollapsingHeader() {
 					transform: `translateY(calc(-20px * var(--header-scroll-progress)))`,
 				}}
 			>
-				{showFeeding !== false && (
+				{features.feeding && (
 					<TimeSince
 						icon="🍼"
 						lastChange={latestFeedingSession?.endTime || null}
@@ -116,13 +116,18 @@ export function CollapsingHeader() {
 					</TimeSince>
 				)}
 
-				<TimeSince icon="👶" lastChange={latestDiaperChange?.timestamp || null}>
-					<fbt desc="A short label indicating when a diaper was last changed">
-						Last Diaper Change
-					</fbt>
-				</TimeSince>
+				{features.diapers && (
+					<TimeSince
+						icon="👶"
+						lastChange={latestDiaperChange?.timestamp || null}
+					>
+						<fbt desc="A short label indicating when a diaper was last changed">
+							Last Diaper Change
+						</fbt>
+					</TimeSince>
+				)}
 
-				{showFeeding === false && <DiaperStats />}
+				{!features.feeding && features.diapers && <DiaperStats />}
 			</div>
 			<div className="px-4">
 				<Navigation />

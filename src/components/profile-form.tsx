@@ -14,18 +14,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { useEntityForm } from '@/hooks/use-entity-form';
 import { profileFormSchema } from '@/types/profile';
 
 interface ProfileFormProps {
 	initialData?: Profile | null;
 	onOptOut?: () => void;
-	onSave: (data: {
-		color: string;
-		dob: string;
-		name: string;
-		sex: Sex;
-	}) => void;
+	onSave: (data: ProfileFormValues) => void;
 }
 
 const COLORS = [
@@ -58,6 +54,8 @@ function getDefaultValues(
 		dob: initialData?.dob ?? '',
 		name: initialData?.name ?? '',
 		sex: initialData?.sex ?? 'boy',
+		trackDiapers: initialData ? initialData.trackDiapers : true,
+		trackFeeding: initialData ? initialData.trackFeeding : true,
 	};
 }
 
@@ -89,6 +87,8 @@ export default function ProfileForm({
 
 	const color = watch('color');
 	const sex = watch('sex');
+	const trackDiapers = watch('trackDiapers');
+	const trackFeeding = watch('trackFeeding');
 
 	return (
 		<form
@@ -165,6 +165,42 @@ export default function ProfileForm({
 								)}
 							</button>
 						))}
+					</div>
+				</div>
+				<div className="space-y-3">
+					<p className="text-sm text-muted-foreground">
+						<fbt desc="Explains the per-child feature switches on the children settings page">
+							Choose what you track for each child. Turning a feature off only
+							hides it; existing entries are kept.
+						</fbt>
+					</p>
+					<div className="flex items-center justify-between">
+						<Label htmlFor="track-feeding">
+							<fbt desc="Label for the switch that turns feeding tracking on or off for a child">
+								Feeding
+							</fbt>
+						</Label>
+						<Switch
+							checked={trackFeeding}
+							id="track-feeding"
+							onCheckedChange={(checked) => {
+								setValue('trackFeeding', checked, { shouldValidate: true });
+							}}
+						/>
+					</div>
+					<div className="flex items-center justify-between">
+						<Label htmlFor="track-diapers">
+							<fbt desc="Label for the switch that turns diaper tracking on or off for a child">
+								Diapers
+							</fbt>
+						</Label>
+						<Switch
+							checked={trackDiapers}
+							id="track-diapers"
+							onCheckedChange={(checked) => {
+								setValue('trackDiapers', checked, { shouldValidate: true });
+							}}
+						/>
 					</div>
 				</div>
 			</div>

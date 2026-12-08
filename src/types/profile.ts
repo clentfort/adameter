@@ -6,6 +6,8 @@ export const profileFormSchema = z.object({
 	dob: z.string().min(1),
 	name: z.string().min(1),
 	sex: z.enum(['boy', 'girl']),
+	trackDiapers: z.boolean(),
+	trackFeeding: z.boolean(),
 });
 
 export type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -19,6 +21,8 @@ export const profileDataSchema = z.object({
 	name: z.string().optional(),
 	optedOut: z.boolean().optional(),
 	sex: z.enum(['boy', 'girl']).optional(),
+	trackDiapers: z.boolean().default(true), // Whether diaper changes are tracked for this child.
+	trackFeeding: z.boolean().default(true), // Whether feedings are tracked for this child.
 });
 
 export const profileSchema = baseEntitySchema.extend(profileDataSchema.shape);

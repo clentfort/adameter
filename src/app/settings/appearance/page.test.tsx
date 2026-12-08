@@ -5,7 +5,6 @@ import {
 	STORE_VALUE_CURRENCY,
 	STORE_VALUE_DEV_MODE,
 	STORE_VALUE_LOCATION_TRACKING,
-	STORE_VALUE_SHOW_FEEDING,
 	STORE_VALUE_TIME_FORMAT,
 	STORE_VALUE_UNIT_SYSTEM,
 } from '@/lib/tinybase-sync/constants';
@@ -60,12 +59,6 @@ describe('AppearanceSettingsPage', () => {
 		});
 		fireEvent.click(butterflySwitch);
 		expect(butterflySwitch).not.toBeChecked();
-
-		const showFeedingSwitch = screen.getByRole('switch', {
-			name: /show feeding/i,
-		});
-		fireEvent.click(showFeedingSwitch);
-		expect(store.getValue(STORE_VALUE_SHOW_FEEDING)).toBe(false);
 
 		const devModeSwitch = screen.getByRole('switch', {
 			name: /dev mode/i,

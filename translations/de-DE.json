@@ -5425,6 +5425,42 @@
           "variations": {}
         }
       ]
+    },
+    "5v83Pk3IXP/DMmXYuLY+Rw==": {
+      "description": "Explains the per-child feature switches on the children settings page",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Wähle aus, was du für jedes Kind erfasst. Ausgeschaltete Funktionen werden nur ausgeblendet, vorhandene Einträge bleiben erhalten.",
+          "variations": {}
+        }
+      ]
+    },
+    "tbHxh9kCEoaZpCvvHuI69A==": {
+      "description": "Label for the switch that turns feeding tracking on or off for a child",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Stillen",
+          "variations": {}
+        }
+      ]
+    },
+    "oliK6ikfZfPaGEFRnojAMA==": {
+      "description": "Label for the switch that turns diaper tracking on or off for a child",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Windeln",
+          "variations": {}
+        }
+      ]
     }
   }
 }

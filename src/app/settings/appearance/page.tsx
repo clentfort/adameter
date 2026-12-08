@@ -17,7 +17,6 @@ import { Currency, useCurrency } from '@/hooks/use-currency';
 import { useDevMode } from '@/hooks/use-dev-mode';
 import { useLocationTracking } from '@/hooks/use-location-tracking';
 import { useShowComparisonCharts } from '@/hooks/use-show-comparison-charts';
-import { useShowFeeding } from '@/hooks/use-show-feeding';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { useUnitSystem } from '@/hooks/use-unit-system';
 import { Locale } from '@/i18n';
@@ -34,7 +33,6 @@ export default function AppearanceSettingsPage() {
 	const [devMode, setDevMode] = useDevMode();
 	const [showComparisonCharts, setShowComparisonCharts] =
 		useShowComparisonCharts();
-	const [showFeeding, setShowFeeding] = useShowFeeding();
 	const [locationTracking, setLocationTracking] = useLocationTracking();
 
 	return (
@@ -144,20 +142,6 @@ export default function AppearanceSettingsPage() {
 									</fbt>
 								}
 								onCheckedChange={setShowComparisonCharts}
-							/>
-
-							<SettingsSwitchRow
-								checked={showFeeding ?? true}
-								description={
-									<fbt desc="Description for show feeding setting">
-										Show breastfeeding and feeding tracking features
-									</fbt>
-								}
-								id="show-feeding"
-								label={
-									<fbt desc="Label for show feeding setting">Show Feeding</fbt>
-								}
-								onCheckedChange={setShowFeeding}
 							/>
 
 							<SettingsSwitchRow
