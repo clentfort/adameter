@@ -14,7 +14,6 @@ describe('feeding schema transforms', () => {
 			}),
 		).toEqual({
 			breast: 'right',
-			durationInSeconds: 600,
 			endTime: '2026-03-07T08:25:00.000Z',
 			locationLatitude: 37.7749,
 			locationLongitude: -122.4194,

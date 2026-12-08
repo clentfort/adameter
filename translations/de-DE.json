@@ -5461,6 +5461,66 @@
           "variations": {}
         }
       ]
+    },
+    "P+NpfbklQcFlSxhm8pLoZw==": {
+      "description": "Label for the total number of bottle feedings",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Fläschchen",
+          "variations": {}
+        }
+      ]
+    },
+    "BZGDRVgwEkkvb6B26dOA3A==": {
+      "description": "Label indicating a feeding was done with a bottle",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Fläschchen",
+          "variations": {}
+        }
+      ]
+    },
+    "5+MzqMdrvlW9G1KVuQXDWA==": {
+      "description": "What a bottle contained: pumped breast milk",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Muttermilch",
+          "variations": {}
+        }
+      ]
+    },
+    "vSDKXFU+24haiywLT3PCwg==": {
+      "description": "What a bottle contained: formula",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Säuglingsnahrung",
+          "variations": {}
+        }
+      ]
+    },
+    "bDtQRkq0H2QYJuwwkGqpJg==": {
+      "description": "What a bottle contained: breast milk mixed with formula",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Muttermilch und Säuglingsnahrung",
+          "variations": {}
+        }
+      ]
     }
   }
 }

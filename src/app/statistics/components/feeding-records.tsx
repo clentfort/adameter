@@ -1,6 +1,10 @@
 import type { FeedingSession } from '@/types/feeding';
 import { format, parseISO } from 'date-fns';
 import { useMemo } from 'react';
+import {
+	getFeedingDurationInSeconds,
+	isBreastFeedingSession,
+} from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import { groupByDay, maxEntry, minEntry } from '../utils/group-by-day';
 import { RecordCard } from './record-card';
@@ -19,7 +23,11 @@ function calculateFeedingStats(
 		() => ({ count: 0, duration: 0 }),
 		(current, session) => ({
 			count: current.count + 1,
-			duration: current.duration + session.durationInSeconds,
+			duration:
+				current.duration +
+				(isBreastFeedingSession(session)
+					? getFeedingDurationInSeconds(session)
+					: 0),
 		}),
 		{ excludeDayKey: todayKey },
 	);
@@ -47,9 +55,7 @@ function calculateFeedingStats(
 	for (let i = 1; i < sortedSessions.length; i++) {
 		const previousSession = sortedSessions[i - 1];
 		const currentSession = sortedSessions[i];
-		const previousEnd =
-			new Date(previousSession.startTime).getTime() +
-			previousSession.durationInSeconds * 1000;
+		const previousEnd = new Date(previousSession.endTime).getTime();
 		const currentStart = new Date(currentSession.startTime).getTime();
 		const gap = (currentStart - previousEnd) / 1000;
 		if (gap > longestGap.duration) {

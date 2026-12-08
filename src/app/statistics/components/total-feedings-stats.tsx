@@ -8,27 +8,54 @@ interface TotalFeedingsStatsProps {
 	sessions: FeedingSession[];
 }
 
-function calculateBreastCounts(
+function countFeedings(
+	sessions: FeedingSession[],
+	kind: 'bottle' | 'left' | 'right',
+) {
+	return sessions.filter((session) =>
+		session.type === 'bottle' ? kind === 'bottle' : session.breast === kind,
+	).length;
+}
+
+function calculateFeedingCounts(
 	sessions: FeedingSession[],
 	comparisonSessions?: FeedingSession[],
 ) {
-	const leftCount = sessions.filter((s) => s.breast === 'left').length;
-	const rightCount = sessions.filter((s) => s.breast === 'right').length;
-	const prevLeftCount = comparisonSessions?.filter(
-		(s) => s.breast === 'left',
-	).length;
-	const prevRightCount = comparisonSessions?.filter(
-		(s) => s.breast === 'right',
-	).length;
-	return { leftCount, prevLeftCount, prevRightCount, rightCount };
+	const leftCount = countFeedings(sessions, 'left');
+	const rightCount = countFeedings(sessions, 'right');
+	const bottleCount = countFeedings(sessions, 'bottle');
+	const prevLeftCount = comparisonSessions
+		? countFeedings(comparisonSessions, 'left')
+		: undefined;
+	const prevRightCount = comparisonSessions
+		? countFeedings(comparisonSessions, 'right')
+		: undefined;
+	const prevBottleCount = comparisonSessions
+		? countFeedings(comparisonSessions, 'bottle')
+		: undefined;
+	return {
+		bottleCount,
+		leftCount,
+		prevBottleCount,
+		prevLeftCount,
+		prevRightCount,
+		rightCount,
+	};
 }
 
 export default function TotalFeedingsStats({
 	comparisonSessions,
 	sessions = [],
 }: TotalFeedingsStatsProps) {
-	const { leftCount, prevLeftCount, prevRightCount, rightCount } = useMemo(
-		() => calculateBreastCounts(sessions, comparisonSessions),
+	const {
+		bottleCount,
+		leftCount,
+		prevBottleCount,
+		prevLeftCount,
+		prevRightCount,
+		rightCount,
+	} = useMemo(
+		() => calculateFeedingCounts(sessions, comparisonSessions),
 		[sessions, comparisonSessions],
 	);
 
@@ -84,6 +111,26 @@ export default function TotalFeedingsStats({
 					</>
 				}
 			/>
+			{(bottleCount > 0 || Boolean(prevBottleCount)) && (
+				<StatBreakdownRow
+					label={
+						<fbt desc="Label for the total number of bottle feedings">
+							Bottle
+						</fbt>
+					}
+					value={
+						<>
+							<span>{bottleCount}</span>
+							{prevBottleCount !== undefined && (
+								<ComparisonValue
+									current={bottleCount}
+									previous={prevBottleCount}
+								/>
+							)}
+						</>
+					}
+				/>
+			)}
 		</StatsCard>
 	);
 }

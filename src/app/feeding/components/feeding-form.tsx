@@ -16,7 +16,10 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { useAutomaticLocation } from '@/hooks/use-automatic-location';
 import { useEntityForm } from '@/hooks/use-entity-form';
-import { feedingSessionFormToDataSchema } from '@/types/feeding';
+import {
+	feedingSessionFormToDataSchema,
+	getFeedingDurationInSeconds,
+} from '@/types/feeding';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import { dateToTimeInputValue } from '@/utils/date-to-time-input-value';
 
@@ -27,14 +30,19 @@ interface FeedingFormProps {
 	title: ReactNode;
 }
 
+const BREAST_BUTTON_CLASS_NAMES = {
+	left: 'bg-left-breast hover:bg-left-breast-dark',
+	right: 'bg-right-breast hover:bg-right-breast-dark',
+} as const;
+
 function getDefaultValues(
 	feeding: FeedingSession | undefined,
 ): FeedingFormValues {
 	return {
-		breast: feeding?.breast ?? 'left',
+		breast: feeding && feeding.type === 'breast' ? feeding.breast : 'left',
 		date: dateToDateInputValue(feeding?.startTime ?? new Date()),
-		duration: feeding?.durationInSeconds
-			? Math.round(feeding.durationInSeconds / 60).toString()
+		duration: feeding
+			? Math.round(getFeedingDurationInSeconds(feeding) / 60).toString()
 			: '',
 		locationLatitude: feeding?.locationLatitude?.toString() ?? '',
 		locationLongitude: feeding?.locationLongitude?.toString() ?? '',
@@ -61,6 +69,7 @@ export default function FeedingForm({
 	const { formState, register, setValue, watch } = form;
 
 	const breast = watch('breast');
+	const isBottle = feeding !== undefined && feeding.type === 'bottle';
 
 	const handleSave = async (parsedValues: FeedingSessionFormData) => {
 		const { latitude, longitude } = await resolveLocation(
@@ -69,19 +78,26 @@ export default function FeedingForm({
 			parsedValues.startTime,
 		);
 
-		const updatedSession: FeedingSession = {
-			...feeding,
-			breast: parsedValues.breast,
-			durationInSeconds: parsedValues.durationInSeconds,
+		const timing = {
 			endTime: parsedValues.endTime,
-			id: feeding?.id ?? nanoid(),
 			locationLatitude: latitude,
 			locationLongitude: longitude,
 			notes: parsedValues.notes,
 			startTime: parsedValues.startTime,
 		};
 
-		onSave(updatedSession);
+		// The type of an entry can't be changed here, so bottles keep theirs.
+		if (feeding && feeding.type === 'bottle') {
+			onSave({ ...feeding, ...timing });
+		} else {
+			onSave({
+				...feeding,
+				...timing,
+				breast: parsedValues.breast,
+				id: feeding?.id ?? nanoid(),
+				type: 'breast',
+			});
+		}
 		onClose();
 	};
 
@@ -93,11 +109,7 @@ export default function FeedingForm({
 						<fbt common>Cancel</fbt>
 					</Button>
 					<Button
-						className={
-							breast === 'left'
-								? 'bg-left-breast hover:bg-left-breast-dark'
-								: 'bg-right-breast hover:bg-right-breast-dark'
-						}
+						className={isBottle ? undefined : BREAST_BUTTON_CLASS_NAMES[breast]}
 						data-testid="save-button"
 						disabled={formState.isSubmitting}
 						type="submit"
@@ -112,49 +124,51 @@ export default function FeedingForm({
 			title={title}
 		>
 			<div className="grid gap-4 py-4">
-				<div className="space-y-2">
-					<Label>
-						<fbt desc="Label for a radio group that allows the user to select which breat was used to feed">
-							Breast
-						</fbt>
-					</Label>
-					<RadioGroup
-						className="flex gap-4"
-						onValueChange={(value) => {
-							setValue('breast', value as 'left' | 'right', {
-								shouldValidate: true,
-							});
-						}}
-						value={breast}
-					>
-						<div className="flex items-center space-x-2">
-							<RadioGroupItem
-								className="text-left-breast border-left-breast"
-								data-testid="left-breast-radio"
-								id="edit-left"
-								value="left"
-							/>
-							<Label className="text-left-breast-dark" htmlFor="edit-left">
-								<fbt desc="Label for a radio button that indicates the left breast was used to feed">
-									Left Breast
-								</fbt>
-							</Label>
-						</div>
-						<div className="flex items-center space-x-2">
-							<RadioGroupItem
-								className="text-right-breast border-right-breast"
-								data-testid="right-breast-radio"
-								id="edit-right"
-								value="right"
-							/>
-							<Label className="text-right-breast-dark" htmlFor="edit-right">
-								<fbt desc="Label for a radio button that indicates the right breast was used to feed">
-									Right Breast
-								</fbt>
-							</Label>
-						</div>
-					</RadioGroup>
-				</div>
+				{!isBottle && (
+					<div className="space-y-2">
+						<Label>
+							<fbt desc="Label for a radio group that allows the user to select which breat was used to feed">
+								Breast
+							</fbt>
+						</Label>
+						<RadioGroup
+							className="flex gap-4"
+							onValueChange={(value) => {
+								setValue('breast', value as 'left' | 'right', {
+									shouldValidate: true,
+								});
+							}}
+							value={breast}
+						>
+							<div className="flex items-center space-x-2">
+								<RadioGroupItem
+									className="text-left-breast border-left-breast"
+									data-testid="left-breast-radio"
+									id="edit-left"
+									value="left"
+								/>
+								<Label className="text-left-breast-dark" htmlFor="edit-left">
+									<fbt desc="Label for a radio button that indicates the left breast was used to feed">
+										Left Breast
+									</fbt>
+								</Label>
+							</div>
+							<div className="flex items-center space-x-2">
+								<RadioGroupItem
+									className="text-right-breast border-right-breast"
+									data-testid="right-breast-radio"
+									id="edit-right"
+									value="right"
+								/>
+								<Label className="text-right-breast-dark" htmlFor="edit-right">
+									<fbt desc="Label for a radio button that indicates the right breast was used to feed">
+										Right Breast
+									</fbt>
+								</Label>
+							</div>
+						</RadioGroup>
+					</div>
+				)}
 
 				<DateTimeInputs
 					dateField="date"
@@ -177,7 +191,7 @@ export default function FeedingForm({
 					</Label>
 					<Input
 						id="edit-duration"
-						min="1"
+						min="0"
 						type="number"
 						{...register('duration')}
 					/>

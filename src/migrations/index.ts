@@ -18,6 +18,7 @@ import { assignColorsToDiaperProductsMigration } from './2026-03-25-assign-color
 import { multiBabySupportMigration } from './2026-04-01-multi-baby-support';
 import { consolidateDuplicateProfilesMigration } from './2026-06-05-consolidate-duplicate-profiles';
 import { diaperCostsToPurchasesMigration } from './2026-12-05-diaper-costs-to-purchases';
+import { feedingSessionTypeMigration } from './2026-12-08-feeding-session-type';
 import { perChildFeatureTogglesMigration } from './2026-12-08-per-child-feature-toggles';
 
 /**
@@ -37,6 +38,7 @@ export const migrations: readonly Migration[] = [
 	consolidateDuplicateProfilesMigration,
 	diaperCostsToPurchasesMigration,
 	perChildFeatureTogglesMigration,
+	feedingSessionTypeMigration,
 ];
 
 export function runMigrations(

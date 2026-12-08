@@ -28,11 +28,15 @@ function createStoreWithSessions(sessions: FeedingSession[]) {
 	const store = createStore();
 	for (const session of sessions) {
 		const row: Record<string, boolean | number | string> = {
-			breast: session.breast,
-			durationInSeconds: session.durationInSeconds,
 			endTime: session.endTime,
 			startTime: session.startTime,
+			type: session.type,
 		};
+		if (session.type === 'breast') {
+			row.breast = session.breast;
+		} else {
+			row.contents = session.contents;
+		}
 		if (session.locationLatitude !== undefined) {
 			row.locationLatitude = session.locationLatitude;
 		}
@@ -81,10 +85,10 @@ describe('FeedingHistoryList', () => {
 		const durationInSeconds = 25 * 60; // 25 minutes
 		const mockSession: FeedingSession = {
 			breast: 'left',
-			durationInSeconds,
 			endTime: '2023-01-01T10:25:00Z',
 			id: 'test-session-1',
 			startTime: '2023-01-01T10:00:00Z',
+			type: 'breast',
 		};
 
 		mockUseFeedingSession.mockImplementation((id) =>
@@ -105,14 +109,38 @@ describe('FeedingHistoryList', () => {
 		expect(screen.getAllByText('Left Breast').length).toBeGreaterThan(0);
 	});
 
+	it('renders a bottle without a duration', () => {
+		const bottle: FeedingSession = {
+			contents: 'breastMilk',
+			endTime: '2023-01-01T10:00:00Z',
+			id: 'bottle-1',
+			startTime: '2023-01-01T10:00:00Z',
+			type: 'bottle',
+		};
+
+		mockUseFeedingSession.mockImplementation((id) =>
+			id === bottle.id ? bottle : undefined,
+		);
+
+		render(
+			<TestWrapper sessions={[bottle]}>
+				<FeedingHistoryList />
+			</TestWrapper>,
+		);
+
+		expect(screen.getByText('Bottle')).toBeInTheDocument();
+		expect(screen.getByText('Breast milk')).toBeInTheDocument();
+		expect(screen.queryByText('0 min')).toBeNull();
+	});
+
 	it('should render a feeding session longer than one hour correctly', () => {
 		const durationInSeconds = (1 * 60 + 10) * 60; // 1 hour and 10 minutes
 		const mockSessionLong: FeedingSession = {
 			breast: 'right',
-			durationInSeconds,
 			endTime: '2023-01-01T13:10:00Z',
 			id: 'test-session-2',
 			startTime: '2023-01-01T12:00:00Z',
+			type: 'breast',
 		};
 
 		mockUseFeedingSession.mockImplementation((id) =>
@@ -136,10 +164,10 @@ describe('FeedingHistoryList', () => {
 	it('should handle edit and delete interactions', () => {
 		const mockSession: FeedingSession = {
 			breast: 'left',
-			durationInSeconds: 600,
 			endTime: '2023-01-01T10:10:00Z',
 			id: 'test-session-edit',
 			startTime: '2023-01-01T10:00:00Z',
+			type: 'breast',
 		};
 
 		mockUseFeedingSession.mockImplementation((id) =>
@@ -191,11 +219,11 @@ describe('FeedingHistoryList', () => {
 	it('should render notes and midnight crossing notice when present', () => {
 		const mockSession: FeedingSession = {
 			breast: 'left',
-			durationInSeconds: 3600,
 			endTime: '2023-01-02T00:30:00Z',
 			id: 'test-session-overnight',
 			notes: 'Late night feeding session',
 			startTime: '2023-01-01T23:30:00Z',
+			type: 'breast',
 		};
 
 		mockUseFeedingSession.mockImplementation((id) =>
@@ -217,12 +245,12 @@ describe('FeedingHistoryList', () => {
 	it('should render map toggle button and lazy load location map when expanded', () => {
 		const mockSession: FeedingSession = {
 			breast: 'left',
-			durationInSeconds: 600,
 			endTime: '2023-01-01T10:10:00Z',
 			id: 'test-session-location',
 			locationLatitude: 52.52,
 			locationLongitude: 13.405,
 			startTime: '2023-01-01T10:00:00Z',
+			type: 'breast',
 		};
 
 		mockUseFeedingSession.mockImplementation((id) =>
@@ -249,10 +277,10 @@ describe('FeedingHistoryList', () => {
 	it('should render null when session is undefined for a session id in store', () => {
 		const sessionInStore: FeedingSession = {
 			breast: 'left',
-			durationInSeconds: 600,
 			endTime: '2023-01-01T10:10:00Z',
 			id: 'test-session-missing',
 			startTime: '2023-01-01T10:00:00Z',
+			type: 'breast',
 		};
 
 		mockUseFeedingSession.mockImplementation((id) => undefined);

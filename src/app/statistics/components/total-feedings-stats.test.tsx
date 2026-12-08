@@ -2,18 +2,21 @@ import type { FeedingSession } from '@/types/feeding';
 import { render, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { expectStatsCardPrimaryMetric } from '@/test-utils/assertions/stats-card';
-import { createFeedingSessions } from '@/test-utils/factories/feeding-session';
+import {
+	createBottleFeedingSession,
+	createFeedingSession,
+	createFeedingSessions,
+} from '@/test-utils/factories/feeding-session';
 import TotalFeedingsStats from './total-feedings-stats';
 
-const mockSessions: FeedingSession[] = createFeedingSessions([
-	{ breast: 'left', durationInSeconds: 600 },
-	{ breast: 'right', durationInSeconds: 900 },
-	{ breast: 'left', durationInSeconds: 300 },
-	{
-		breast: 'bottle' as unknown as FeedingSession['breast'],
-		durationInSeconds: 300,
-	},
-]);
+const mockSessions: FeedingSession[] = [
+	...createFeedingSessions([
+		{ breast: 'left', durationInSeconds: 600 },
+		{ breast: 'right', durationInSeconds: 900 },
+		{ breast: 'left', durationInSeconds: 300 },
+	]),
+	createBottleFeedingSession(),
+];
 
 describe('TotalFeedingsStats', () => {
 	it('renders null when no sessions are provided', () => {
@@ -80,10 +83,10 @@ describe('TotalFeedingsStats', () => {
 	});
 
 	it('handles sessions with only one breast type', () => {
-		const leftOnlySessions: FeedingSession[] = [
-			{ ...mockSessions[0], breast: 'left' },
-			{ ...mockSessions[2], breast: 'left' },
-		];
+		const leftOnlySessions = createFeedingSessions([
+			{ breast: 'left' },
+			{ breast: 'left' },
+		]);
 		const { container } = render(
 			<TotalFeedingsStats sessions={leftOnlySessions} />,
 		);
@@ -102,16 +105,10 @@ describe('TotalFeedingsStats', () => {
 		expect(within(rightBreastLabelDiv!).getByText('0')).toBeInTheDocument();
 	});
 
-	it('handles sessions with no specific breast (e.g., bottle)', () => {
-		const bottleOnlySessions: FeedingSession[] = [
-			{
-				...mockSessions[0],
-				breast: 'bottle' as unknown as FeedingSession['breast'],
-			},
-			{
-				...mockSessions[1],
-				breast: 'bottle' as unknown as FeedingSession['breast'],
-			},
+	it('counts bottles separately from breastfeeds', () => {
+		const bottleOnlySessions = [
+			createBottleFeedingSession(),
+			createBottleFeedingSession(),
 		];
 		const { container } = render(
 			<TotalFeedingsStats sessions={bottleOnlySessions} />,
@@ -129,12 +126,15 @@ describe('TotalFeedingsStats', () => {
 			.getByText(/Right Breast:/)
 			.closest('div');
 		expect(within(rightBreastLabelDiv!).getByText('0')).toBeInTheDocument();
+
+		const bottleLabelDiv = within(statsCard)
+			.getByText(/Bottle:/)
+			.closest('div');
+		expect(within(bottleLabelDiv!).getByText('2')).toBeInTheDocument();
 	});
 
 	it('handles a single session', () => {
-		const singleSession: FeedingSession[] = [
-			{ ...mockSessions[0], breast: 'right' },
-		];
+		const singleSession = [createFeedingSession({ breast: 'right' })];
 		const { container } = render(
 			<TotalFeedingsStats sessions={singleSession} />,
 		);

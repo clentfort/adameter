@@ -1,6 +1,6 @@
 'use client';
 
-import type { FeedingSession } from '@/types/feeding';
+import type { BreastFeedingSession } from '@/types/feeding';
 import type { DateRange } from '@/utils/get-range-dates';
 import {
 	differenceInDays,
@@ -16,12 +16,13 @@ import BarChart from '@/components/charts/bar-chart';
 import { useProfile } from '@/hooks/use-profile';
 import { useShowComparisonCharts } from '@/hooks/use-show-comparison-charts';
 import { useTeethSnapshot } from '@/hooks/use-teething';
+import { getFeedingDurationInSeconds } from '@/types/feeding';
 
 interface FeedingActivityChartProps {
 	className?: string;
 	primaryRange: DateRange;
 	secondaryRange?: DateRange;
-	sessions: FeedingSession[];
+	sessions: BreastFeedingSession[];
 }
 
 export default function FeedingActivityChart({
@@ -53,9 +54,9 @@ export default function FeedingActivityChart({
 			() => ({ left: 0, right: 0 }),
 			(acc, session) => {
 				if (session.breast === 'left') {
-					acc.left += session.durationInSeconds;
+					acc.left += getFeedingDurationInSeconds(session);
 				} else {
-					acc.right += session.durationInSeconds;
+					acc.right += getFeedingDurationInSeconds(session);
 				}
 			},
 		);
@@ -80,9 +81,9 @@ export default function FeedingActivityChart({
 				() => ({ left: 0, right: 0 }),
 				(acc, session) => {
 					if (session.breast === 'left') {
-						acc.left += session.durationInSeconds;
+						acc.left += getFeedingDurationInSeconds(session);
 					} else {
-						acc.right += session.durationInSeconds;
+						acc.right += getFeedingDurationInSeconds(session);
 					}
 				},
 			);

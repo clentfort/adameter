@@ -1,9 +1,9 @@
-import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
+import { useLatestBreastFeedingSession } from '@/hooks/use-feeding-sessions';
 
+// Bottle feeds don't count: the suggestion is about which breast to offer.
 export function useNextBreast() {
-	const latestFeedingSession = useLatestFeedingSessionRecord();
+	const latestBreastFeedingSession = useLatestBreastFeedingSession();
 
-	return (latestFeedingSession?.breast ?? 'right') === 'left'
-		? 'right'
-		: 'left';
+	if (!latestBreastFeedingSession) return 'left';
+	return latestBreastFeedingSession.breast === 'left' ? 'right' : 'left';
 }

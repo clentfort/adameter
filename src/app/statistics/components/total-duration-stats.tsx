@@ -1,12 +1,13 @@
-import type { FeedingSession } from '@/types/feeding';
+import type { BreastFeedingSession } from '@/types/feeding';
 import { useMemo } from 'react';
+import { getFeedingDurationInSeconds } from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import ComparisonValue from './comparison-value';
 import StatsCard, { StatHeadline } from './stats-card';
 
 interface TotalDurationStatsProps {
-	comparisonSessions?: FeedingSession[];
-	sessions: FeedingSession[];
+	comparisonSessions?: BreastFeedingSession[];
+	sessions: BreastFeedingSession[];
 }
 
 export default function TotalDurationStats({
@@ -15,14 +16,18 @@ export default function TotalDurationStats({
 }: TotalDurationStatsProps) {
 	// Calculate total duration
 	const totalDurationInSeconds = useMemo(
-		() => sessions.reduce((sum, session) => sum + session.durationInSeconds, 0),
+		() =>
+			sessions.reduce(
+				(sum, session) => sum + getFeedingDurationInSeconds(session),
+				0,
+			),
 		[sessions],
 	);
 
 	const prevTotalDurationInSeconds = useMemo(
 		() =>
 			comparisonSessions?.reduce(
-				(sum, session) => sum + session.durationInSeconds,
+				(sum, session) => sum + getFeedingDurationInSeconds(session),
 				0,
 			),
 		[comparisonSessions],

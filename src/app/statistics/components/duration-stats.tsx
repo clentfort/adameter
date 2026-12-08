@@ -1,15 +1,16 @@
-import type { FeedingSession } from '@/types/feeding';
+import type { BreastFeedingSession } from '@/types/feeding';
 import { useMemo } from 'react';
+import { getFeedingDurationInSeconds } from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import ComparisonValue from './comparison-value';
 import StatsCard, { StatBreakdownRow, StatHeadline } from './stats-card';
 
 interface DurationStatsProps {
-	comparisonSessions?: FeedingSession[];
-	sessions: FeedingSession[];
+	comparisonSessions?: BreastFeedingSession[];
+	sessions: BreastFeedingSession[];
 }
 
-function calculateAvgDuration(sessions: FeedingSession[]) {
+function calculateAvgDuration(sessions: BreastFeedingSession[]) {
 	if (sessions.length === 0) return { left: 0, right: 0, total: 0 };
 
 	let totalDuration = 0;
@@ -19,12 +20,12 @@ function calculateAvgDuration(sessions: FeedingSession[]) {
 	let rightCount = 0;
 
 	sessions.forEach((session) => {
-		totalDuration += session.durationInSeconds;
+		totalDuration += getFeedingDurationInSeconds(session);
 		if (session.breast === 'left') {
-			leftDuration += session.durationInSeconds;
+			leftDuration += getFeedingDurationInSeconds(session);
 			leftCount++;
 		} else {
-			rightDuration += session.durationInSeconds;
+			rightDuration += getFeedingDurationInSeconds(session);
 			rightCount++;
 		}
 	});

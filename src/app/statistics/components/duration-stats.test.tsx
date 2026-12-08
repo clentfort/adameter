@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFeedingSessions } from '@/test-utils/factories/feeding-session';
+import { getFeedingDurationInSeconds } from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated'; // Using the real function
 import DurationStats from './duration-stats';
 
@@ -35,7 +36,8 @@ describe('DurationStats', () => {
 		expect(screen.getByText('10 min')).toBeInTheDocument();
 
 		const avgLeftDuration =
-			(mockSessions[0].durationInSeconds + mockSessions[2].durationInSeconds) /
+			(getFeedingDurationInSeconds(mockSessions[0]) +
+				getFeedingDurationInSeconds(mockSessions[2])) /
 			2;
 		expect(
 			screen.getByText(formatDurationAbbreviated(avgLeftDuration)),
@@ -56,8 +58,8 @@ describe('DurationStats', () => {
 		render(<DurationStats sessions={leftOnlySessions} />);
 
 		const avgDurationLeftOnly =
-			(leftOnlySessions[0].durationInSeconds +
-				leftOnlySessions[1].durationInSeconds) /
+			(getFeedingDurationInSeconds(leftOnlySessions[0]) +
+				getFeedingDurationInSeconds(leftOnlySessions[1])) /
 			2;
 		expect(
 			screen.getAllByText(formatDurationAbbreviated(avgDurationLeftOnly))
