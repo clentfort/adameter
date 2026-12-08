@@ -1,5 +1,6 @@
 import type { FeedingSession } from '@/types/feeding';
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -12,6 +13,7 @@ import {
 	createTestStore,
 	TinyBaseTestWrapper,
 } from '@/test-utils/tinybase-test-wrapper';
+import { getFeedingDurationInSeconds } from '@/types/feeding';
 import FeedingForm from './feeding-form';
 
 describe('FeedingForm', () => {
@@ -35,10 +37,10 @@ describe('FeedingForm', () => {
 	it('renders with initial data and calls onSave when submitted', async () => {
 		const initialFeeding: FeedingSession = {
 			breast: 'left',
-			durationInSeconds: 600, // 10 minutes
 			endTime: '2023-10-27T10:10:00.000Z',
 			id: '1',
 			startTime: '2023-10-27T10:00:00.000Z',
+			type: 'breast',
 		};
 
 		render(<FeedingForm {...baseProps} feeding={initialFeeding} />);
@@ -53,7 +55,7 @@ describe('FeedingForm', () => {
 		await waitFor(() => expect(mockOnSave).toHaveBeenCalledTimes(1));
 		const savedSession = mockOnSave.mock.calls[0][0];
 		expect(savedSession.breast).toBe('left');
-		expect(savedSession.durationInSeconds).toBe(600);
+		expect(getFeedingDurationInSeconds(savedSession)).toBe(600);
 		expect(savedSession.id).toBe('1');
 	});
 
@@ -73,18 +75,60 @@ describe('FeedingForm', () => {
 		await waitFor(() => expect(mockOnSave).toHaveBeenCalledTimes(1));
 		const savedSession = mockOnSave.mock.calls[0][0];
 		expect(savedSession.breast).toBe('right');
-		expect(savedSession.durationInSeconds).toBe(900);
+		expect(getFeedingDurationInSeconds(savedSession)).toBe(900);
 	});
 
-	it('does not call onSave if duration is invalid', () => {
+	it('does not call onSave if duration is negative', async () => {
 		render(<FeedingForm {...baseProps} />);
 
 		fireEvent.change(screen.getByLabelText(/minutes/i), {
-			target: { value: '' },
+			target: { value: '-5' },
 		});
 		fireEvent.click(screen.getByTestId('save-button'));
 
+		await act(async () => {});
 		expect(mockOnSave).not.toHaveBeenCalled();
+	});
+
+	it('saves a feeding without a duration', async () => {
+		render(<FeedingForm {...baseProps} />);
+
+		fireEvent.change(screen.getByLabelText(/minutes/i), {
+			target: { value: '0' },
+		});
+		fireEvent.click(screen.getByTestId('save-button'));
+
+		await waitFor(() => expect(mockOnSave).toHaveBeenCalledTimes(1));
+		const savedSession = mockOnSave.mock.calls[0][0];
+		expect(savedSession.type).toBe('breast');
+		expect(savedSession.endTime).toBe(savedSession.startTime);
+	});
+
+	it('keeps a bottle a bottle when editing it', async () => {
+		const bottle: FeedingSession = {
+			contents: 'formula',
+			endTime: '2023-10-27T10:00:00.000Z',
+			id: 'bottle-1',
+			startTime: '2023-10-27T10:00:00.000Z',
+			type: 'bottle',
+		};
+
+		render(<FeedingForm {...baseProps} feeding={bottle} />);
+
+		expect(screen.queryByTestId('left-breast-radio')).toBeNull();
+		fireEvent.change(screen.getByLabelText(/minutes/i), {
+			target: { value: '5' },
+		});
+		fireEvent.click(screen.getByTestId('save-button'));
+
+		await waitFor(() => expect(mockOnSave).toHaveBeenCalledTimes(1));
+		expect(mockOnSave.mock.calls[0][0]).toEqual({
+			contents: 'formula',
+			endTime: '2023-10-27T10:05:00.000Z',
+			id: 'bottle-1',
+			startTime: '2023-10-27T10:00:00.000Z',
+			type: 'bottle',
+		});
 	});
 
 	it('automatically fetches location when adding a new feeding session within 15 mins', async () => {
@@ -167,12 +211,12 @@ describe('FeedingForm', () => {
 
 		const initialFeeding: FeedingSession = {
 			breast: 'left',
-			durationInSeconds: 600,
 			endTime: '2023-10-27T10:10:00.000Z',
 			id: '1',
 			locationLatitude: 12.345,
 			locationLongitude: 67.89,
 			startTime: '2023-10-27T10:00:00.000Z',
+			type: 'breast',
 		};
 
 		render(<FeedingForm {...baseProps} feeding={initialFeeding} />);

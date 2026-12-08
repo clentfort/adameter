@@ -11,6 +11,7 @@ import {
 	CardTitle,
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { isBreastFeedingSession } from '@/types/feeding';
 import FeedingActivityChart from './feeding-activity-chart';
 import YearlyActivityHeatMap from './yearly-activity-heat-map';
 
@@ -29,6 +30,11 @@ export default function FeedingActivity({
 }: FeedingActivityProps) {
 	const sessionDates = useMemo(
 		() => sessions.map((session) => session.startTime),
+		[sessions],
+	);
+	// Durations describe breastfeeding; bottles only count towards frequency.
+	const breastFeedingSessions = useMemo(
+		() => sessions.filter(isBreastFeedingSession),
 		[sessions],
 	);
 	return (
@@ -67,7 +73,7 @@ export default function FeedingActivity({
 							className="px-4 pb-4"
 							primaryRange={primaryRange}
 							secondaryRange={secondaryRange}
-							sessions={sessions}
+							sessions={breastFeedingSessions}
 						/>
 					</TabsContent>
 					<TabsContent className="mt-0" value="frequency">

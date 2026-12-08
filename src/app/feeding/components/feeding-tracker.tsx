@@ -1,4 +1,4 @@
-import type { FeedingSession } from '@/types/feeding';
+import type { BreastFeedingSession, FeedingSession } from '@/types/feeding';
 import type { FeedingInProgress } from '@/types/feeding-in-progress';
 import { Duration, format, intervalToDuration } from 'date-fns';
 import { nanoid } from 'nanoid';
@@ -13,7 +13,7 @@ import FeedingForm from './feeding-form';
 interface BreastfeedingTrackerProps {
 	nextBreast: 'left' | 'right';
 	onSaveSession: (session: FeedingSession) => void;
-	resumableSession?: FeedingSession;
+	resumableSession?: BreastFeedingSession;
 }
 
 // Legacy in-progress values may lack an id, so one is generated on save.
@@ -21,17 +21,13 @@ function toFeedingSession({
 	breast,
 	id,
 	startTime,
-}: FeedingInProgress): FeedingSession {
-	const endTime = new Date();
+}: FeedingInProgress): BreastFeedingSession {
 	return {
 		breast,
-		durationInSeconds: Math.max(
-			1,
-			Math.floor((endTime.getTime() - new Date(startTime).getTime()) / 1000),
-		),
-		endTime: endTime.toISOString(),
+		endTime: new Date().toISOString(),
 		id: id ?? nanoid(),
 		startTime,
+		type: 'breast',
 	};
 }
 
@@ -86,7 +82,7 @@ export default function BreastfeedingTracker({
 		setElapsedTime({ seconds: 0 });
 	};
 
-	const resumeFeeding = (sessionToResume: FeedingSession) => {
+	const resumeFeeding = (sessionToResume: BreastFeedingSession) => {
 		setFeedingInProgress({
 			breast: sessionToResume.breast,
 			id: sessionToResume.id,
@@ -262,7 +258,7 @@ interface BreastTrackerButtonProps {
 	breast: 'left' | 'right';
 	nextBreast: 'left' | 'right';
 	onClick: () => void;
-	resumableSession?: FeedingSession;
+	resumableSession?: BreastFeedingSession;
 }
 
 function BreastTrackerButton({

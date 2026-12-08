@@ -1,8 +1,8 @@
-import type { FeedingSession } from '@/types/feeding';
+import type { BreastFeedingSession, FeedingSession } from '@/types/feeding';
 import { useMemo } from 'react';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { sanitizeFeedingSessionForStore } from '@/lib/tinybase-sync/entity-row-schemas';
-import { feedingSessionSchema } from '@/types/feeding';
+import { feedingSessionSchema, isBreastFeedingSession } from '@/types/feeding';
 import { createEntityHooks, createRowParser } from './create-entity-hooks';
 
 const toFeedingSession = createRowParser(
@@ -24,13 +24,23 @@ export const useFeedingSessionsSnapshot = feedingSessionHooks.useSnapshot;
 export function useLatestFeedingSessionRecord(): FeedingSession | undefined {
 	const feedingSessions = useFeedingSessionsSnapshot();
 
+	return useMemo(() => getLatest(feedingSessions), [feedingSessions]);
+}
+
+function getLatest<T extends FeedingSession>(sessions: readonly T[]) {
+	return sessions.reduce<T | undefined>(
+		(latest, session) =>
+			!latest || session.endTime > latest.endTime ? session : latest,
+		undefined,
+	);
+}
+
+export function useLatestBreastFeedingSession():
+	BreastFeedingSession | undefined {
+	const feedingSessions = useFeedingSessionsSnapshot();
+
 	return useMemo(
-		() =>
-			feedingSessions.reduce<FeedingSession | undefined>(
-				(latest, session) =>
-					!latest || session.endTime > latest.endTime ? session : latest,
-				undefined,
-			),
+		() => getLatest(feedingSessions.filter(isBreastFeedingSession)),
 		[feedingSessions],
 	);
 }

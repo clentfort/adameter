@@ -1,10 +1,11 @@
+import type { BottleContents, FeedingSession } from '@/types/feeding';
 import { isSameDay } from 'date-fns';
 import { useState } from 'react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
 import HistoryFilterIndicator from '@/components/history-filter-indicator';
 import IndexedHistoryList from '@/components/indexed-history-list';
-import { BREAST_COLORS } from '@/constants/colors';
+import { BOTTLE_COLOR, BREAST_COLORS } from '@/constants/colors';
 import {
 	useFeedingSession,
 	useRemoveFeedingSession,
@@ -13,6 +14,7 @@ import {
 import { useHistoryRange } from '@/hooks/use-history-range';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { useFeedingSessionsByDate } from '@/hooks/use-tinybase-indexes';
+import { getFeedingDurationInSeconds } from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import { formatEntryTime } from '@/utils/format-history-date';
 import FeedingForm from './feeding-form';
@@ -33,8 +35,9 @@ function FeedingHistoryEntry({
 		return null;
 	}
 
-	const isLeftBreast = session.breast === 'left';
-	const accentColor = isLeftBreast ? BREAST_COLORS.left : BREAST_COLORS.right;
+	const accentColor =
+		session.type === 'bottle' ? BOTTLE_COLOR : BREAST_COLORS[session.breast];
+	const durationInSeconds = getFeedingDurationInSeconds(session);
 	const startDate = new Date(session.startTime);
 	const endDate = new Date(session.endTime);
 	const crossesMidnight = !isSameDay(startDate, endDate);
@@ -51,19 +54,7 @@ function FeedingHistoryEntry({
 					)}
 				</span>
 			}
-			header={
-				<span>
-					{isLeftBreast ? (
-						<fbt desc="Label indicating a feeding was done with the left breast">
-							Left Breast
-						</fbt>
-					) : (
-						<fbt desc="Label indicating a feeding was done with the right breast">
-							Right Breast
-						</fbt>
-					)}
-				</span>
-			}
+			header={<FeedingHistoryEntryHeader session={session} />}
 			location={{
 				latitude: session.locationLatitude,
 				longitude: session.locationLongitude,
@@ -72,12 +63,19 @@ function FeedingHistoryEntry({
 			onEdit={() => onEdit(session.id)}
 		>
 			<div className="text-sm space-y-1">
-				<div className="flex items-center gap-1">
-					<span>⏳</span>
-					<span className="font-medium">
-						{formatDurationAbbreviated(session.durationInSeconds)}
-					</span>
-				</div>
+				{session.type === 'bottle' && session.contents !== 'unspecified' && (
+					<p>
+						<BottleContentsLabel contents={session.contents} />
+					</p>
+				)}
+				{durationInSeconds > 0 && (
+					<div className="flex items-center gap-1">
+						<span>⏳</span>
+						<span className="font-medium">
+							{formatDurationAbbreviated(durationInSeconds)}
+						</span>
+					</div>
+				)}
 				{session.notes && (
 					<p className="text-muted-foreground whitespace-pre-wrap">
 						{session.notes}
@@ -93,6 +91,58 @@ function FeedingHistoryEntry({
 			</div>
 		</HistoryEntryCard>
 	);
+}
+
+function FeedingHistoryEntryHeader({ session }: { session: FeedingSession }) {
+	if (session.type === 'bottle') {
+		return (
+			<span>
+				<fbt desc="Label indicating a feeding was done with a bottle">
+					Bottle
+				</fbt>
+			</span>
+		);
+	}
+
+	return (
+		<span>
+			{session.breast === 'left' ? (
+				<fbt desc="Label indicating a feeding was done with the left breast">
+					Left Breast
+				</fbt>
+			) : (
+				<fbt desc="Label indicating a feeding was done with the right breast">
+					Right Breast
+				</fbt>
+			)}
+		</span>
+	);
+}
+
+function BottleContentsLabel({
+	contents,
+}: {
+	contents: Exclude<BottleContents, 'unspecified'>;
+}) {
+	switch (contents) {
+		case 'breastMilk': {
+			return (
+				<fbt desc="What a bottle contained: pumped breast milk">
+					Breast milk
+				</fbt>
+			);
+		}
+		case 'formula': {
+			return <fbt desc="What a bottle contained: formula">Formula</fbt>;
+		}
+		case 'mixed': {
+			return (
+				<fbt desc="What a bottle contained: breast milk mixed with formula">
+					Breast milk and formula
+				</fbt>
+			);
+		}
+	}
 }
 
 export default function FeedingHistoryList() {

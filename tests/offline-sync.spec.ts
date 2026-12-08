@@ -386,10 +386,13 @@ test.describe('Offline Synchronization', () => {
 				pageA,
 				roomName,
 				(snapshotStore) => {
-					const rows = snapshotStore.getTable('feedingSessions');
+					const rows = Object.values(snapshotStore.getTable('feedingSessions'));
+					if (rows.length !== 1) return false;
+					const [{ endTime, startTime }] = rows;
 					return (
-						Object.keys(rows).length === 1 &&
-						Object.values(rows)[0]?.durationInSeconds === 1800
+						new Date(String(endTime)).getTime() -
+							new Date(String(startTime)).getTime() ===
+						30 * 60 * 1000
 					);
 				},
 			);

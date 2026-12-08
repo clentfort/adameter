@@ -33,10 +33,10 @@ describe('useFeedingSessions', () => {
 
 			const newSession = {
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T10:10:00Z',
 				id: 'f1',
 				startTime: '2024-01-01T10:00:00Z',
+				type: 'breast',
 			} as FeedingSession;
 
 			act(() => {
@@ -46,9 +46,9 @@ describe('useFeedingSessions', () => {
 			expect(store.getRow(TABLE_IDS.FEEDING_SESSIONS, 'f1')).toEqual({
 				breast: 'left',
 				deviceId: 'test-device-id',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T10:10:00Z',
 				startTime: '2024-01-01T10:00:00Z',
+				type: 'breast',
 			});
 		});
 	});
@@ -58,9 +58,9 @@ describe('useFeedingSessions', () => {
 			const store = createTestStore();
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'f1', {
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T10:10:00Z',
 				startTime: '2024-01-01T10:00:00Z',
+				type: 'breast',
 			});
 
 			const { result } = renderHook(() => useRemoveFeedingSession(), {
@@ -89,9 +89,9 @@ describe('useFeedingSessions', () => {
 			const store = createTestStore();
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'f1', {
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T10:10:00Z',
 				startTime: '2024-01-01T10:00:00Z',
+				type: 'breast',
 			});
 
 			const { result } = renderHook(() => useFeedingSession('f1'), {
@@ -102,10 +102,10 @@ describe('useFeedingSessions', () => {
 
 			expect(result.current).toEqual({
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T10:10:00Z',
 				id: 'f1',
 				startTime: '2024-01-01T10:00:00Z',
+				type: 'breast',
 			});
 		});
 	});
@@ -115,9 +115,9 @@ describe('useFeedingSessions', () => {
 			const store = createTestStore();
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'f1', {
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T10:10:00Z',
 				startTime: '2024-01-01T10:00:00Z',
+				type: 'breast',
 			});
 
 			const { result } = renderHook(() => useFeedingSessionsSnapshot(), {
@@ -136,15 +136,15 @@ describe('useFeedingSessions', () => {
 			const store = createTestStore();
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'f1', {
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T10:30:00Z',
 				startTime: '2024-01-01T10:20:00Z',
+				type: 'breast',
 			});
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'f2', {
 				breast: 'right',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T11:30:00Z',
 				startTime: '2024-01-01T11:20:00Z',
+				type: 'breast',
 			});
 
 			const { result } = renderHook(() => useLatestFeedingSessionRecord(), {
@@ -161,33 +161,33 @@ describe('useFeedingSessions', () => {
 			// Valid record for the current profile
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'f1', {
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T10:30:00Z',
 				profileId: 'p1',
 				startTime: '2024-01-01T10:20:00Z',
+				type: 'breast',
 			});
 			// Another valid record but earlier (to test the comparison branch)
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'f0', {
 				breast: 'right',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T09:30:00Z',
 				profileId: 'p1',
 				startTime: '2024-01-01T09:20:00Z',
+				type: 'breast',
 			});
 			// Record for a different profile (should be filtered out)
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'f2', {
 				breast: 'right',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T11:30:00Z',
 				profileId: 'other-profile',
 				startTime: '2024-01-01T11:20:00Z',
+				type: 'breast',
 			});
 			// Invalid record - missing startTime (should be skipped and warn)
 			store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'invalid-record', {
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2024-01-01T12:30:00Z',
 				profileId: 'p1',
+				type: 'breast',
 			});
 
 			store.setValue(STORE_VALUE_SELECTED_PROFILE_ID, 'p1');

@@ -102,9 +102,9 @@ export async function seedFeedingEntry(
 	);
 	await setTinyBaseRow(page, 'feedingSessions', id, {
 		breast: entry.breast,
-		durationInSeconds: entry.durationMinutes * 60,
 		endTime: endTime.toISOString(),
 		id,
 		startTime: startTime.toISOString(),
+		type: 'breast',
 	});
 }

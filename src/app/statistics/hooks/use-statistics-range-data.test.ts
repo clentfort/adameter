@@ -19,17 +19,17 @@ describe('useStatisticsRangeData', () => {
 	const sessions: FeedingSession[] = [
 		{
 			breast: 'left',
-			durationInSeconds: 600,
 			endTime: '2024-12-28T10:10:00.000Z',
 			id: 's1',
 			startTime: '2024-12-28T10:00:00.000Z', // secondary
+			type: 'breast',
 		},
 		{
 			breast: 'right',
-			durationInSeconds: 600,
 			endTime: '2025-01-02T10:10:00.000Z',
 			id: 's2',
 			startTime: '2025-01-02T10:00:00.000Z', // primary
+			type: 'breast',
 		},
 	];
 

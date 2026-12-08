@@ -52,16 +52,16 @@ describe('entity row schemas', () => {
 		expect(
 			sanitizeFeedingSessionForStore({
 				breast: 'left',
-				durationInSeconds: 600,
 				endTime: '2026-03-07T08:10:00.000Z',
 				id: 'feeding-1',
 				startTime: '2026-03-07T08:00:00.000Z',
+				type: 'breast',
 			}),
 		).toEqual({
 			breast: 'left',
-			durationInSeconds: 600,
 			endTime: '2026-03-07T08:10:00.000Z',
 			startTime: '2026-03-07T08:00:00.000Z',
+			type: 'breast',
 		});
 	});
 
@@ -221,9 +221,9 @@ describe('entity row schemas', () => {
 			}),
 		).toEqual({
 			breast: 'left',
-			durationInSeconds: 600,
 			endTime: '2026-03-07T08:10:00.000Z',
 			startTime: '2026-03-07T08:00:00.000Z',
+			type: 'breast',
 		});
 
 		// GROWTH_MEASUREMENTS

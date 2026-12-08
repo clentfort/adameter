@@ -1,4 +1,4 @@
-import type { FeedingSession } from '@/types/feeding';
+import type { BreastFeedingSession, FeedingSession } from '@/types/feeding';
 import {
 	act,
 	cleanup,
@@ -90,7 +90,8 @@ describe('BreastfeedingTracker', () => {
 		fireEvent.click(screen.getByText('End Feeding'));
 
 		expect(mockOnSaveSession).toHaveBeenCalledTimes(1);
-		const createdSession: FeedingSession = mockOnSaveSession.mock.calls[0][0];
+		const createdSession: BreastFeedingSession =
+			mockOnSaveSession.mock.calls[0][0];
 		expect(createdSession.id).toBe(pregenId);
 		expect(createdSession.breast).toBe('left');
 
@@ -151,7 +152,8 @@ describe('BreastfeedingTracker', () => {
 		fireEvent.click(screen.getByTestId('save-button'));
 
 		await waitFor(() => expect(mockOnSaveSession).toHaveBeenCalledTimes(1));
-		const createdSession: FeedingSession = mockOnSaveSession.mock.calls[0][0];
+		const createdSession: BreastFeedingSession =
+			mockOnSaveSession.mock.calls[0][0];
 		expect(createdSession.id).toBe(sessionId);
 		expect(createdSession.breast).toBe('right');
 	});
@@ -191,10 +193,10 @@ describe('BreastfeedingTracker', () => {
 		const store = createTestStore();
 		const resumableSession: FeedingSession = {
 			breast: 'left',
-			durationInSeconds: 300,
 			endTime: new Date(Date.now() - 300_000).toISOString(),
 			id: 'resumable-id-1',
 			startTime: new Date(Date.now() - 600_000).toISOString(),
+			type: 'breast',
 		};
 
 		render(

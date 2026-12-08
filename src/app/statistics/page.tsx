@@ -11,6 +11,7 @@ import { useDiaperProductsSnapshot } from '@/hooks/use-diaper-products';
 import { useDiaperPurchasesSnapshot } from '@/hooks/use-diaper-purchases';
 import { useFeedingSessionsSnapshot } from '@/hooks/use-feeding-sessions';
 import { useGrowthMeasurementsSnapshot } from '@/hooks/use-growth-measurements';
+import { isBreastFeedingSession } from '@/types/feeding';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import {
 	getPurchaseAverages,
@@ -130,12 +131,16 @@ export default function StatisticsPage(): JSX.Element {
 						<>
 							<div className="grid grid-cols-2 gap-4">
 								<DurationStats
-									comparisonSessions={comparisonSessions}
-									sessions={filteredSessions}
+									comparisonSessions={comparisonSessions?.filter(
+										isBreastFeedingSession,
+									)}
+									sessions={filteredSessions.filter(isBreastFeedingSession)}
 								/>
 								<TotalDurationStats
-									comparisonSessions={comparisonSessions}
-									sessions={filteredSessions}
+									comparisonSessions={comparisonSessions?.filter(
+										isBreastFeedingSession,
+									)}
+									sessions={filteredSessions.filter(isBreastFeedingSession)}
 								/>
 								<TimeBetweenStats
 									comparisonSessions={comparisonSessions}

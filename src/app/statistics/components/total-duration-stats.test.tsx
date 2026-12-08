@@ -28,10 +28,10 @@ describe('TotalDurationStats', () => {
 	});
 
 	it('handles sessions with zero duration', () => {
-		const zeroDurationSessions = [
-			{ ...mockSessions[0], durationInSeconds: 0 },
-			{ ...mockSessions[1], durationInSeconds: 0 },
-		];
+		const zeroDurationSessions = createFeedingSessions([
+			{ durationInSeconds: 0 },
+			{ durationInSeconds: 0 },
+		]);
 		render(<TotalDurationStats sessions={zeroDurationSessions} />);
 		expect(screen.getByText('0 min')).toBeInTheDocument();
 	});
