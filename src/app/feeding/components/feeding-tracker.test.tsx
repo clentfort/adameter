@@ -1,4 +1,4 @@
-import type { BreastFeedingSession } from '@/types/feeding';
+import type { BreastFeedingSession, FeedingSession } from '@/types/feeding';
 import {
 	act,
 	cleanup,
@@ -8,12 +8,15 @@ import {
 	waitFor,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
+import {
+	STORE_VALUE_UNIT_SYSTEM,
+	TABLE_IDS,
+} from '@/lib/tinybase-sync/constants';
 import {
 	createTestStore,
 	TinyBaseTestWrapper,
 } from '@/test-utils/tinybase-test-wrapper';
-import BreastfeedingTracker from './feeding-tracker';
+import FeedingTracker from './feeding-tracker';
 
 const TIMER_ROW_ID = 'feeding:ada';
 
@@ -41,21 +44,31 @@ function setRunningTimer(
 	});
 }
 
+function setRunningBottle(
+	store: ReturnType<typeof createTestStore>,
+	startTime: string,
+) {
+	store.setRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID, {
+		contents: 'breastMilk',
+		profileId: 'ada',
+		sessionId: 'bottle-1',
+		startTime,
+		type: 'bottle',
+	});
+}
+
 function renderTracker(
 	store: ReturnType<typeof createTestStore>,
-	resumableSession?: BreastFeedingSession,
+	resumableSession?: FeedingSession,
 ) {
 	return render(
 		<TinyBaseTestWrapper store={store}>
-			<BreastfeedingTracker
-				nextBreast="left"
-				resumableSession={resumableSession}
-			/>
+			<FeedingTracker nextBreast="left" resumableSession={resumableSession} />
 		</TinyBaseTestWrapper>,
 	);
 }
 
-describe('BreastfeedingTracker', () => {
+describe('FeedingTracker', () => {
 	afterEach(() => {
 		cleanup();
 		vi.useRealTimers();
@@ -170,5 +183,112 @@ describe('BreastfeedingTracker', () => {
 		});
 
 		expect(screen.getByTestId('feeding-timer').textContent).not.toBe(before);
+	});
+
+	it('keeps the notes of a resumed feed when stopping it', () => {
+		const store = createStoreWithChild();
+		store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'session-1', {
+			breast: 'left',
+			endTime: new Date(Date.now() - 60_000).toISOString(),
+			notes: 'sleepy',
+			profileId: 'ada',
+			startTime: new Date(Date.now() - 600_000).toISOString(),
+			type: 'breast',
+		});
+		setRunningTimer(
+			store,
+			'left',
+			new Date(Date.now() - 600_000).toISOString(),
+		);
+		renderTracker(store);
+
+		fireEvent.click(screen.getByText('End Feeding'));
+
+		expect(
+			store.getCell(TABLE_IDS.FEEDING_SESSIONS, 'session-1', 'notes'),
+		).toBe('sleepy');
+	});
+
+	it('starts a bottle with the contents of the last one', () => {
+		const store = createStoreWithChild();
+		store.setRow(TABLE_IDS.FEEDING_SESSIONS, 'earlier-bottle', {
+			contents: 'formula',
+			endTime: '2026-12-07T07:00:00.000Z',
+			profileId: 'ada',
+			startTime: '2026-12-07T07:00:00.000Z',
+			type: 'bottle',
+		});
+		renderTracker(store);
+
+		fireEvent.click(screen.getByText('Bottle'));
+
+		expect(store.getRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID)).toMatchObject(
+			{ contents: 'formula', profileId: 'ada', type: 'bottle' },
+		);
+		expect(screen.getByTestId('feeding-timer')).toBeInTheDocument();
+	});
+
+	it('saves a stopped bottle and lets the user add details', () => {
+		const store = createStoreWithChild();
+		store.setValue(STORE_VALUE_UNIT_SYSTEM, 'metric');
+		const startTime = new Date(Date.now() - 10 * 60_000).toISOString();
+		setRunningBottle(store, startTime);
+		renderTracker(store);
+
+		fireEvent.click(screen.getByText('End Feeding'));
+
+		expect(store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID)).toBe(false);
+		expect(store.getRow(TABLE_IDS.FEEDING_SESSIONS, 'bottle-1')).toMatchObject({
+			contents: 'breastMilk',
+			startTime,
+			type: 'bottle',
+		});
+
+		fireEvent.click(screen.getByText('Mixed'));
+		fireEvent.change(screen.getByLabelText(/amount/i), {
+			target: { value: '90' },
+		});
+		fireEvent.click(screen.getByText('No duration'));
+		fireEvent.click(screen.getByText('Save'));
+
+		expect(store.getRow(TABLE_IDS.FEEDING_SESSIONS, 'bottle-1')).toMatchObject({
+			amount: 90,
+			contents: 'mixed',
+			endTime: startTime,
+			startTime,
+		});
+		expect(screen.queryByText('Bottle done')).toBeNull();
+	});
+
+	it('discards a stopped bottle', () => {
+		const store = createStoreWithChild();
+		setRunningBottle(store, new Date(Date.now() - 60_000).toISOString());
+		renderTracker(store);
+
+		fireEvent.click(screen.getByText('End Feeding'));
+		fireEvent.click(screen.getByText('Discard feeding'));
+
+		expect(store.hasRow(TABLE_IDS.FEEDING_SESSIONS, 'bottle-1')).toBe(false);
+	});
+
+	it('resumes a recent bottle', () => {
+		const store = createStoreWithChild();
+		const givenAt = new Date(Date.now() - 60_000).toISOString();
+		renderTracker(store, {
+			amount: 60,
+			contents: 'formula',
+			endTime: givenAt,
+			id: 'earlier-bottle',
+			startTime: givenAt,
+			type: 'bottle',
+		});
+		expect(screen.getByText('Resume')).toBeInTheDocument();
+		expect(screen.getByText('Next')).toBeInTheDocument();
+
+		fireEvent.click(screen.getByText('Bottle'));
+
+		expect(store.getRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID)).toMatchObject(
+			{ contents: 'formula', sessionId: 'earlier-bottle', startTime: givenAt },
+		);
 	});
 });

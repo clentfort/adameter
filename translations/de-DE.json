@@ -1101,16 +1101,6 @@
         }
       ]
     },
-    "jLTcu4olMc+AWrRF183/lQ==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Fortsetzen",
-          "variations": []
-        }
-      ]
-    },
     "mwtErJHH4PdDkFgLKbYkbA==": {
       "tokens": [],
       "types": [],
@@ -5519,6 +5509,156 @@
         {
           "translation": "Muttermilch und Säuglingsnahrung",
           "variations": {}
+        }
+      ]
+    },
+    "QgFj+sQZHswWbOuorp8fRA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fortsetzen",
+          "variations": []
+        }
+      ]
+    },
+    "+sFgb1kLofRmWCAatZX/mA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Muttermilch",
+          "variations": []
+        }
+      ]
+    },
+    "Guin5UtdoaKw4Et0xL/9Bw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Säuglingsnahrung",
+          "variations": []
+        }
+      ]
+    },
+    "heVHgY/LVoQcKf0nbCDUXA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Gemischt",
+          "variations": []
+        }
+      ]
+    },
+    "rYzMafK+4JhRbjeIU/7a3Q==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fläschchen fertig",
+          "variations": []
+        }
+      ]
+    },
+    "hYi/WGfu7fm3ewjgeQ1MPQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Ohne Dauer",
+          "variations": []
+        }
+      ]
+    },
+    "wk9hj3D6Y8hQ/i09duylEQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Was war drin? (optional)",
+          "variations": []
+        }
+      ]
+    },
+    "coVv7Jvtm9F0krruNAf/3g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Getrunkene Menge in fl oz (optional)",
+          "variations": []
+        }
+      ]
+    },
+    "CwrBONWus9SHaPCM+xjHdg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Getrunkene Menge in ml (optional)",
+          "variations": []
+        }
+      ]
+    },
+    "1e286PBoiDZQ5bNhJSZLjg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Mahlzeit verwerfen",
+          "variations": []
+        }
+      ]
+    },
+    "SlIQjOKhvDHr4uVrJ58PpQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Gefüttert mit",
+          "variations": []
+        }
+      ]
+    },
+    "T8QXlZzBEpoankP0+e81cA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fläschchen",
+          "variations": []
+        }
+      ]
+    },
+    "XWi6ALeiC1t8wXJsFhTNaQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Stoppen vergessen? Beim Abschließen können Sie die Dauer entfernen.",
+          "variations": []
+        }
+      ]
+    },
+    "/z/5r6kXcJrwVk+NtclDPw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fläschchen",
+          "variations": []
+        }
+      ]
+    },
+    "4ooxaquiM3QqdVnWLk+fig==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fläschchen",
+          "variations": []
         }
       ]
     }

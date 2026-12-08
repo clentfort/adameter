@@ -3,11 +3,13 @@ import {
 	celsiusToFahrenheit,
 	cmToInches,
 	fahrenheitToCelsius,
+	flOzToMl,
 	gramsToLbs,
 	gramsToLbsOz,
 	inchesToCm,
 	lbsOzToGrams,
 	lbsToGrams,
+	mlToFlOz,
 } from './unit-conversions';
 
 describe('unit-conversions', () => {
@@ -62,6 +64,13 @@ describe('unit-conversions', () => {
 			expect(fahrenheitToCelsius(32)).toBeCloseTo(0);
 			expect(fahrenheitToCelsius(98.6)).toBeCloseTo(37);
 			expect(fahrenheitToCelsius(212)).toBeCloseTo(100);
+		});
+	});
+
+	describe('volume', () => {
+		it('converts between ml and US fluid ounces', () => {
+			expect(mlToFlOz(29.5735)).toBeCloseTo(1);
+			expect(flOzToMl(4)).toBeCloseTo(118.29, 1);
 		});
 	});
 });

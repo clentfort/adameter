@@ -1,6 +1,7 @@
 const GRAMS_PER_POUND = 453.592_37;
 const OUNCES_PER_POUND = 16;
 const CM_PER_INCH = 2.54;
+const ML_PER_FLUID_OUNCE = 29.573_529_562_5; // US fluid ounce
 
 // Weight: grams <-> pounds
 export function gramsToLbs(grams: number): number {
@@ -39,4 +40,13 @@ export function celsiusToFahrenheit(celsius: number): number {
 
 export function fahrenheitToCelsius(fahrenheit: number): number {
 	return ((fahrenheit - 32) * 5) / 9;
+}
+
+// Volume: ml <-> US fluid ounces
+export function mlToFlOz(ml: number): number {
+	return ml / ML_PER_FLUID_OUNCE;
+}
+
+export function flOzToMl(flOz: number): number {
+	return flOz * ML_PER_FLUID_OUNCE;
 }

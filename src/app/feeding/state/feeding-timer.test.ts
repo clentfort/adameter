@@ -1,27 +1,32 @@
+import type { RunningFeeding } from '@/types/active-session';
 import type { FeedingTimerState } from './feeding-timer';
 import { describe, expect, it } from 'vitest';
-import { createBottleFeedingSession } from '@/test-utils/factories/feeding-session';
 import { IDLE, transitionFeedingTimer } from './feeding-timer';
 
-const RUNNING: FeedingTimerState = {
-	feeding: {
-		breast: 'left',
-		sessionId: 'session-1',
-		startTime: '2026-12-08T07:00:00.000Z',
-		type: 'breast',
-	},
+const BREASTFEED: RunningFeeding = {
+	breast: 'left',
+	sessionId: 'session-1',
+	startTime: '2026-12-08T07:00:00.000Z',
+	type: 'breast',
+};
+
+const BOTTLE: RunningFeeding = {
+	contents: 'breastMilk',
+	sessionId: 'bottle-1',
+	startTime: '2026-12-08T07:00:00.000Z',
+	type: 'bottle',
+};
+
+const RUNNING: FeedingTimerState = { feeding: BREASTFEED, status: 'running' };
+const RUNNING_BOTTLE: FeedingTimerState = {
+	feeding: BOTTLE,
 	status: 'running',
 };
 
 describe('transitionFeedingTimer', () => {
-	it('starts a breastfeed', () => {
+	it('starts a feed', () => {
 		expect(
-			transitionFeedingTimer(IDLE, {
-				breast: 'left',
-				sessionId: 'session-1',
-				startTime: '2026-12-08T07:00:00.000Z',
-				type: 'start',
-			}),
+			transitionFeedingTimer(IDLE, { feeding: BREASTFEED, type: 'start' }),
 		).toEqual({ save: null, state: RUNNING });
 	});
 
@@ -43,6 +48,21 @@ describe('transitionFeedingTimer', () => {
 		});
 	});
 
+	it('saves a bottle with its contents when stopping', () => {
+		expect(
+			transitionFeedingTimer(RUNNING_BOTTLE, {
+				endTime: '2026-12-08T07:10:00.000Z',
+				type: 'stop',
+			}).save,
+		).toEqual({
+			contents: 'breastMilk',
+			endTime: '2026-12-08T07:10:00.000Z',
+			id: 'bottle-1',
+			startTime: '2026-12-08T07:00:00.000Z',
+			type: 'bottle',
+		});
+	});
+
 	it('resumes a saved breastfeed under its id', () => {
 		expect(
 			transitionFeedingTimer(IDLE, {
@@ -58,13 +78,20 @@ describe('transitionFeedingTimer', () => {
 		).toEqual(RUNNING);
 	});
 
-	it('does not resume a bottle yet', () => {
+	it('resumes a saved bottle under its id', () => {
 		expect(
 			transitionFeedingTimer(IDLE, {
-				session: createBottleFeedingSession(),
+				session: {
+					amount: 90,
+					contents: 'breastMilk',
+					endTime: '2026-12-08T07:00:00.000Z',
+					id: 'bottle-1',
+					startTime: '2026-12-08T07:00:00.000Z',
+					type: 'bottle',
+				},
 				type: 'resume',
-			}),
-		).toEqual({ save: null, state: IDLE });
+			}).state,
+		).toEqual(RUNNING_BOTTLE);
 	});
 
 	it('ignores events that do not apply', () => {
@@ -73,9 +100,7 @@ describe('transitionFeedingTimer', () => {
 			type: 'stop',
 		});
 		const startWhileRunning = transitionFeedingTimer(RUNNING, {
-			breast: 'right',
-			sessionId: 'session-2',
-			startTime: '2026-12-08T07:01:00.000Z',
+			feeding: BOTTLE,
 			type: 'start',
 		});
 

@@ -72,7 +72,11 @@ export function getFeedingDurationInSeconds(
 }
 
 export const feedingFormSchema = z.object({
+	amount: z.string().refine((value) => value === '' || Number(value) > 0, {
+		message: 'Amount must be positive',
+	}),
 	breast: breastSchema,
+	contents: bottleContentsSchema,
 	date: z.string().min(1),
 	duration: z.string().refine((value) => value === '' || Number(value) >= 0, {
 		message: 'Duration must not be negative',
@@ -80,6 +84,7 @@ export const feedingFormSchema = z.object({
 	...locationFormFields,
 	notes: z.string().optional(),
 	time: z.string().min(1),
+	type: z.enum(['breast', 'bottle']),
 });
 
 export type FeedingFormValues = z.infer<typeof feedingFormSchema>;
@@ -94,7 +99,10 @@ export const feedingSessionFormToDataSchema = feedingFormSchema.transform(
 		);
 
 		return {
+			amount: values.amount, // In the unit the user entered it.
 			breast: values.breast,
+			contents: values.contents,
+			type: values.type,
 			...feedingSessionTimingSchema.parse({
 				endTime: endTime.toISOString(),
 				...parseLocationFormFields(values),

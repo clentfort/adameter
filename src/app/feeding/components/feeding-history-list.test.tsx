@@ -11,6 +11,7 @@ import FeedingHistoryList from './feeding-history-list';
 
 vi.mock('@/hooks/use-feeding-sessions', () => ({
 	useFeedingSession: vi.fn(),
+	useLastBottleContents: () => 'unspecified',
 	useRemoveFeedingSession: vi.fn(() => vi.fn()),
 	useUpsertFeedingSession: vi.fn(() => vi.fn()),
 }));

@@ -37,6 +37,20 @@ describe('useResumableSession', () => {
 		expect(result.current).toEqual(session);
 	});
 
+	it('should return a bottle without a duration that was given less than 5 minutes ago', () => {
+		const givenAt = subMinutes(new Date(), 3).toISOString();
+		const bottle: FeedingSession = {
+			contents: 'formula',
+			endTime: givenAt,
+			id: '1',
+			startTime: givenAt,
+			type: 'bottle',
+		};
+		mockUseLatestFeedingSession.mockReturnValue(bottle);
+		const { result } = renderHook(() => useResumableSession());
+		expect(result.current).toEqual(bottle);
+	});
+
 	it('should return undefined if the latest session ended more than 5 minutes ago', () => {
 		const session: FeedingSession = {
 			breast: 'left',

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type {
+	BottleContents,
 	FeedingFormValues,
 	FeedingSession,
 	FeedingSessionFormData,
@@ -16,30 +17,42 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { useAutomaticLocation } from '@/hooks/use-automatic-location';
 import { useEntityForm } from '@/hooks/use-entity-form';
+import { useLastBottleContents } from '@/hooks/use-feeding-sessions';
 import {
 	feedingSessionFormToDataSchema,
 	getFeedingDurationInSeconds,
 } from '@/types/feeding';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import { dateToTimeInputValue } from '@/utils/date-to-time-input-value';
+import { useBottleAmount } from '../hooks/use-bottle-amount';
+import BottleContentsPicker from './bottle-contents-picker';
 
 interface FeedingFormProps {
+	defaultType?: FeedingSession['type']; // For new entries.
 	feeding?: FeedingSession;
 	onClose: () => void;
 	onSave: (session: FeedingSession) => void;
 	title: ReactNode;
 }
 
-const BREAST_BUTTON_CLASS_NAMES = {
+const SAVE_BUTTON_CLASS_NAMES = {
+	bottle: 'bg-bottle hover:bg-bottle-dark',
 	left: 'bg-left-breast hover:bg-left-breast-dark',
 	right: 'bg-right-breast hover:bg-right-breast-dark',
 } as const;
 
 function getDefaultValues(
 	feeding: FeedingSession | undefined,
+	defaultType: FeedingSession['type'],
+	defaultContents: BottleContents,
+	amountToInput: (ml: number | undefined) => string,
 ): FeedingFormValues {
+	const bottle = feeding && feeding.type === 'bottle' ? feeding : undefined;
+
 	return {
+		amount: bottle ? amountToInput(bottle.amount) : '',
 		breast: feeding && feeding.type === 'breast' ? feeding.breast : 'left',
+		contents: bottle ? bottle.contents : defaultContents,
 		date: dateToDateInputValue(feeding?.startTime ?? new Date()),
 		duration: feeding
 			? Math.round(getFeedingDurationInSeconds(feeding) / 60).toString()
@@ -48,16 +61,29 @@ function getDefaultValues(
 		locationLongitude: feeding?.locationLongitude?.toString() ?? '',
 		notes: feeding?.notes ?? '',
 		time: dateToTimeInputValue(feeding?.startTime ?? new Date()),
+		type: feeding ? feeding.type : defaultType,
 	};
 }
 
 export default function FeedingForm({
+	defaultType = 'breast',
 	feeding,
 	onClose,
 	onSave,
 	title,
 }: FeedingFormProps) {
-	const defaultValues = useMemo(() => getDefaultValues(feeding), [feeding]);
+	const lastBottleContents = useLastBottleContents();
+	const bottleAmount = useBottleAmount();
+	const defaultValues = useMemo(
+		() =>
+			getDefaultValues(
+				feeding,
+				defaultType,
+				lastBottleContents,
+				bottleAmount.toInput,
+			),
+		[bottleAmount, defaultType, feeding, lastBottleContents],
+	);
 	const { resolveLocation } = useAutomaticLocation({ enabled: !feeding });
 
 	const form = useEntityForm<
@@ -69,7 +95,9 @@ export default function FeedingForm({
 	const { formState, register, setValue, watch } = form;
 
 	const breast = watch('breast');
-	const isBottle = feeding !== undefined && feeding.type === 'bottle';
+	const contents = watch('contents');
+	const isBottle = watch('type') === 'bottle';
+	const kind = isBottle ? 'bottle' : breast;
 
 	const handleSave = async (parsedValues: FeedingSessionFormData) => {
 		const { latitude, longitude } = await resolveLocation(
@@ -86,9 +114,16 @@ export default function FeedingForm({
 			startTime: parsedValues.startTime,
 		};
 
-		// The type of an entry can't be changed here, so bottles keep theirs.
-		if (feeding && feeding.type === 'bottle') {
-			onSave({ ...feeding, ...timing });
+		// The type of a saved entry can't be changed here.
+		if (parsedValues.type === 'bottle') {
+			onSave({
+				...(feeding && feeding.type === 'bottle' ? feeding : undefined),
+				...timing,
+				amount: bottleAmount.fromInput(parsedValues.amount),
+				contents: parsedValues.contents,
+				id: feeding ? feeding.id : nanoid(),
+				type: 'bottle',
+			});
 		} else {
 			onSave({
 				...feeding,
@@ -109,7 +144,7 @@ export default function FeedingForm({
 						<fbt common>Cancel</fbt>
 					</Button>
 					<Button
-						className={isBottle ? undefined : BREAST_BUTTON_CLASS_NAMES[breast]}
+						className={SAVE_BUTTON_CLASS_NAMES[kind]}
 						data-testid="save-button"
 						disabled={formState.isSubmitting}
 						type="submit"
@@ -124,21 +159,32 @@ export default function FeedingForm({
 			title={title}
 		>
 			<div className="grid gap-4 py-4">
-				{!isBottle && (
+				{(!feeding || feeding.type === 'breast') && (
 					<div className="space-y-2">
 						<Label>
-							<fbt desc="Label for a radio group that allows the user to select which breat was used to feed">
-								Breast
-							</fbt>
+							{feeding ? (
+								<fbt desc="Label for a radio group that allows the user to select which breat was used to feed">
+									Breast
+								</fbt>
+							) : (
+								<fbt desc="Label for a radio group to choose how a baby was fed: with the left breast, the right breast or a bottle">
+									Fed with
+								</fbt>
+							)}
 						</Label>
 						<RadioGroup
-							className="flex gap-4"
+							className="flex flex-wrap gap-4"
 							onValueChange={(value) => {
+								if (value === 'bottle') {
+									setValue('type', 'bottle', { shouldValidate: true });
+									return;
+								}
+								setValue('type', 'breast', { shouldValidate: true });
 								setValue('breast', value as 'left' | 'right', {
 									shouldValidate: true,
 								});
 							}}
-							value={breast}
+							value={kind}
 						>
 							<div className="flex items-center space-x-2">
 								<RadioGroupItem
@@ -166,8 +212,62 @@ export default function FeedingForm({
 									</fbt>
 								</Label>
 							</div>
+							{!feeding && (
+								<div className="flex items-center space-x-2">
+									<RadioGroupItem
+										className="text-bottle border-bottle"
+										data-testid="bottle-radio"
+										id="edit-bottle"
+										value="bottle"
+									/>
+									<Label className="text-bottle-dark" htmlFor="edit-bottle">
+										<fbt desc="Label for a radio button that indicates a bottle was used to feed">
+											Bottle
+										</fbt>
+									</Label>
+								</div>
+							)}
 						</RadioGroup>
 					</div>
+				)}
+
+				{isBottle && (
+					<>
+						<div className="space-y-2">
+							<Label>
+								<fbt desc="Label for choosing what a bottle contained, the choice is optional">
+									What was in it? (optional)
+								</fbt>
+							</Label>
+							<BottleContentsPicker
+								onChange={(value) =>
+									setValue('contents', value, { shouldValidate: true })
+								}
+								value={contents}
+							/>
+						</div>
+						<div className="space-y-2">
+							<Label htmlFor="edit-amount">
+								{bottleAmount.isImperial ? (
+									<fbt desc="Label for an optional input of how much a baby drank from a bottle in fluid ounces">
+										Amount drunk in fl oz (optional)
+									</fbt>
+								) : (
+									<fbt desc="Label for an optional input of how much a baby drank from a bottle in millilitres">
+										Amount drunk in ml (optional)
+									</fbt>
+								)}
+							</Label>
+							<Input
+								id="edit-amount"
+								inputMode="decimal"
+								min="0"
+								step={bottleAmount.isImperial ? '0.1' : '1'}
+								type="number"
+								{...register('amount')}
+							/>
+						</div>
+					</>
 				)}
 
 				<DateTimeInputs

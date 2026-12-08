@@ -29,6 +29,22 @@ test.describe('Feeding Page', () => {
 		).toBeVisible();
 	});
 
+	test('should time a bottle and add its contents when done', async ({
+		page,
+	}) => {
+		await page.getByRole('button', { name: 'Bottle' }).click();
+		await expect(page.getByTestId('feeding-timer')).toBeVisible();
+
+		await page.getByRole('button', { name: 'End Feeding' }).click();
+		const dialog = page.getByRole('dialog');
+		await dialog.getByRole('button', { name: 'Formula' }).click();
+		await dialog.getByRole('button', { name: 'Save' }).click();
+
+		const entry = page.getByTestId('feeding-history-entry');
+		await expect(entry.getByText('Bottle', { exact: true })).toBeVisible();
+		await expect(entry.getByText('Formula')).toBeVisible();
+	});
+
 	test('should manually add a feeding entry', async ({ page }) => {
 		await addManualFeedingEntry(page, { breast: 'right', minutes: 15 });
 

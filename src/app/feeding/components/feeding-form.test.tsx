@@ -8,7 +8,10 @@ import {
 	waitFor,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STORE_VALUE_LOCATION_TRACKING } from '@/lib/tinybase-sync/constants';
+import {
+	STORE_VALUE_LOCATION_TRACKING,
+	STORE_VALUE_UNIT_SYSTEM,
+} from '@/lib/tinybase-sync/constants';
 import {
 	createTestStore,
 	TinyBaseTestWrapper,
@@ -129,6 +132,47 @@ describe('FeedingForm', () => {
 			startTime: '2023-10-27T10:00:00.000Z',
 			type: 'bottle',
 		});
+	});
+
+	it('adds a bottle with its contents and amount', async () => {
+		const store = createTestStore();
+		store.setValue(STORE_VALUE_UNIT_SYSTEM, 'metric');
+		render(
+			<TinyBaseTestWrapper store={store}>
+				<FeedingForm {...baseProps} />
+			</TinyBaseTestWrapper>,
+		);
+
+		fireEvent.click(screen.getByTestId('bottle-radio'));
+		fireEvent.click(screen.getByText('Formula'));
+		fireEvent.change(screen.getByLabelText(/amount/i), {
+			target: { value: '120' },
+		});
+		fireEvent.click(screen.getByTestId('save-button'));
+
+		await waitFor(() => expect(mockOnSave).toHaveBeenCalledTimes(1));
+		expect(mockOnSave.mock.calls[0][0]).toMatchObject({
+			amount: 120, // ml
+			contents: 'formula',
+			type: 'bottle',
+		});
+	});
+
+	it('does not offer a bottle when editing a breastfeed', () => {
+		render(
+			<FeedingForm
+				{...baseProps}
+				feeding={{
+					breast: 'left',
+					endTime: '2023-10-27T10:10:00.000Z',
+					id: '1',
+					startTime: '2023-10-27T10:00:00.000Z',
+					type: 'breast',
+				}}
+			/>,
+		);
+
+		expect(screen.queryByTestId('bottle-radio')).toBeNull();
 	});
 
 	it('automatically fetches location when adding a new feeding session within 15 mins', async () => {
