@@ -6,6 +6,8 @@ export const profileFormSchema = z.object({
 	dob: z.string().min(1),
 	name: z.string().min(1),
 	sex: z.enum(['boy', 'girl']),
+	trackDiapers: z.boolean(),
+	trackFeeding: z.boolean(),
 });
 
 export type ProfileFormValues = z.infer<typeof profileFormSchema>;

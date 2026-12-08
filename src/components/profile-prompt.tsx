@@ -78,8 +78,6 @@ export default function ProfilePrompt() {
 							...data,
 							id,
 							optedOut: false,
-							trackDiapers: true,
-							trackFeeding: true,
 						});
 						setSelectedProfileId(id);
 					}}

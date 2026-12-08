@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import {
@@ -12,18 +13,18 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('ChildrenSettingsPage', () => {
-	it('turns feeding off for one child only', () => {
+	it('turns feeding off for one child only', async () => {
+		const user = userEvent.setup();
 		const store = createTestStore();
-		store.setRow(TABLE_IDS.PROFILES, 'ada', {
-			name: 'Ada',
+		const child = {
+			color: 'bg-red-500',
+			dob: '2025-03-01',
+			sex: 'girl',
 			trackDiapers: true,
 			trackFeeding: true,
-		});
-		store.setRow(TABLE_IDS.PROFILES, 'noam', {
-			name: 'Noam',
-			trackDiapers: true,
-			trackFeeding: true,
-		});
+		};
+		store.setRow(TABLE_IDS.PROFILES, 'ada', { ...child, name: 'Ada' });
+		store.setRow(TABLE_IDS.PROFILES, 'noam', { ...child, name: 'Noam' });
 
 		render(
 			<TinyBaseTestWrapper store={store}>
@@ -31,8 +32,10 @@ describe('ChildrenSettingsPage', () => {
 			</TinyBaseTestWrapper>,
 		);
 
-		const [adaFeeding] = screen.getAllByRole('switch', { name: 'Feeding' });
-		fireEvent.click(adaFeeding);
+		const [editAda] = screen.getAllByRole('button', { name: 'Edit' });
+		await user.click(editAda);
+		await user.click(await screen.findByRole('switch', { name: 'Feeding' }));
+		await user.click(screen.getByRole('button', { name: 'Save Profile' }));
 
 		expect(store.getCell(TABLE_IDS.PROFILES, 'ada', 'trackFeeding')).toBe(
 			false,

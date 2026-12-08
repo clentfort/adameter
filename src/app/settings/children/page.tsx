@@ -1,6 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import type { Profile } from '@/types/profile';
 import { fbt } from 'fbtee';
 import { Plus, Trash2 } from 'lucide-react';
@@ -16,8 +15,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import {
 	useProfilesSnapshot,
 	useRemoveProfile,
@@ -41,12 +38,6 @@ export default function ChildrenSettingsPage() {
 			/>
 
 			<div className="space-y-4 w-full">
-				<p className="text-sm text-muted-foreground">
-					<fbt desc="Explains the per-child feature switches on the children settings page">
-						Choose what you track for each child. Turning a feature off only
-						hides it; existing entries are kept.
-					</fbt>
-				</p>
 				{profiles.map((profile) => (
 					<Card
 						className={`relative cursor-pointer transition-colors ${
@@ -106,32 +97,8 @@ export default function ChildrenSettingsPage() {
 								)}
 							</div>
 						</CardHeader>
-						<CardContent className="space-y-3">
+						<CardContent>
 							<p className="text-sm text-muted-foreground">{profile.dob}</p>
-							<FeatureSwitch
-								checked={profile.trackFeeding}
-								id={`track-feeding-${profile.id}`}
-								label={
-									<fbt desc="Label for the switch that turns feeding tracking on or off for a child">
-										Feeding
-									</fbt>
-								}
-								onCheckedChange={(trackFeeding) =>
-									upsertProfile({ ...profile, trackFeeding })
-								}
-							/>
-							<FeatureSwitch
-								checked={profile.trackDiapers}
-								id={`track-diapers-${profile.id}`}
-								label={
-									<fbt desc="Label for the switch that turns diaper tracking on or off for a child">
-										Diapers
-									</fbt>
-								}
-								onCheckedChange={(trackDiapers) =>
-									upsertProfile({ ...profile, trackDiapers })
-								}
-							/>
 						</CardContent>
 					</Card>
 				))}
@@ -169,8 +136,6 @@ export default function ChildrenSettingsPage() {
 								...data,
 								id,
 								optedOut: false,
-								trackDiapers: true,
-								trackFeeding: true,
 							});
 							setSelectedProfileId(id);
 							setIsAdding(false);
@@ -201,36 +166,5 @@ export default function ChildrenSettingsPage() {
 				</DialogContent>
 			</Dialog>
 		</>
-	);
-}
-
-function stopPropagation(event: { stopPropagation: () => void }) {
-	event.stopPropagation();
-}
-
-function FeatureSwitch({
-	checked,
-	id,
-	label,
-	onCheckedChange,
-}: {
-	checked: boolean;
-	id: string;
-	label: ReactNode;
-	onCheckedChange: (checked: boolean) => void;
-}) {
-	// The card selects the child on click; toggling a switch must not.
-	return (
-		<div className="flex items-center justify-between">
-			<Label className="text-sm" htmlFor={id} onClick={stopPropagation}>
-				{label}
-			</Label>
-			<Switch
-				checked={checked}
-				id={id}
-				onCheckedChange={onCheckedChange}
-				onClick={stopPropagation}
-			/>
-		</div>
 	);
 }

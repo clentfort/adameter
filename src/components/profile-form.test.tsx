@@ -38,6 +38,8 @@ describe('ProfileForm', () => {
 			dob: '2024-01-01',
 			name: 'Baby Ada',
 			sex: 'girl',
+			trackDiapers: true,
+			trackFeeding: true,
 		});
 	});
 
