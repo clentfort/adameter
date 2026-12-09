@@ -1,6 +1,6 @@
 import { isSameDay } from 'date-fns';
 import HistoryEntryCard from '@/components/history-entry-card';
-import { PUMP_COLOR } from '@/constants/colors';
+import { BREAST_COLORS } from '@/constants/colors';
 import { usePumpingSession } from '@/hooks/use-pumping-sessions';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { getFeedingDurationInSeconds } from '@/types/feeding';
@@ -31,11 +31,10 @@ export default function PumpingHistoryEntry({
 		new Date(session.startTime),
 		new Date(session.endTime),
 	);
-	const { amountLeft, amountRight } = session;
 
 	return (
 		<HistoryEntryCard
-			accentColor={PUMP_COLOR}
+			accentColor={BREAST_COLORS[session.side]}
 			data-testid="pumping-history-entry"
 			formattedTime={
 				<span>
@@ -57,28 +56,8 @@ export default function PumpingHistoryEntry({
 			onEdit={() => onEdit(session.id)}
 		>
 			<div className="text-sm space-y-1">
-				{(amountLeft || amountRight) && (
-					<p>
-						{amountLeft && (
-							<>
-								<fbt desc="Short label for the amount pumped from the left breast">
-									Left
-								</fbt>{' '}
-								<span className="font-medium">{amount.format(amountLeft)}</span>
-							</>
-						)}
-						{amountLeft && amountRight && ' · '}
-						{amountRight && (
-							<>
-								<fbt desc="Short label for the amount pumped from the right breast">
-									Right
-								</fbt>{' '}
-								<span className="font-medium">
-									{amount.format(amountRight)}
-								</span>
-							</>
-						)}
-					</p>
+				{session.amount && (
+					<p className="font-medium">{amount.format(session.amount)}</p>
 				)}
 				{durationInSeconds > 0 && (
 					<div className="flex items-center gap-1">

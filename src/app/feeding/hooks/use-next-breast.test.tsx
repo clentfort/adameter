@@ -99,16 +99,4 @@ describe('useNextBreast with pumping', () => {
 			}),
 		).toBe('left');
 	});
-
-	it('ignores pumping both sides', () => {
-		expect(
-			renderWithPumping(LEFT_FEED, {
-				p1: {
-					endTime: '2024-01-01T11:10:00Z',
-					side: 'both',
-					startTime: '2024-01-01T11:00:00Z',
-				},
-			}),
-		).toBe('right');
-	});
 });

@@ -5,7 +5,7 @@ import { PUMP_IDLE, transitionPumpTimer } from './pump-timer';
 
 const PUMP: RunningPump = {
 	sessionId: 'pump-1',
-	side: 'both',
+	side: 'left',
 	startTime: '2026-12-09T07:00:00.000Z',
 };
 
@@ -28,7 +28,7 @@ describe('transitionPumpTimer', () => {
 			save: {
 				endTime: '2026-12-09T07:15:00.000Z',
 				id: 'pump-1',
-				side: 'both',
+				side: 'left',
 				startTime: '2026-12-09T07:00:00.000Z',
 			},
 			state: PUMP_IDLE,
@@ -37,10 +37,10 @@ describe('transitionPumpTimer', () => {
 
 	it('saves a session entered by hand', () => {
 		const session = {
-			amountLeft: 60,
+			amount: 60,
 			endTime: '2026-12-09T07:20:00.000Z',
 			id: 'pump-1',
-			side: 'both' as const,
+			side: 'left' as const,
 			startTime: '2026-12-09T07:00:00.000Z',
 		};
 

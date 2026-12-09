@@ -9,12 +9,14 @@ import {
 } from '@/hooks/use-pumping-sessions';
 import { pumpingFormSchema } from '@/types/pumping';
 import { useBottleAmount } from '../hooks/use-bottle-amount';
-import PumpAmountFields from './pump-amount-fields';
+import PumpAmountField from './pump-amount-field';
 
-const pumpFinishSchema = pumpingFormSchema.pick({
-	amountLeft: true,
-	amountRight: true,
-});
+export const PUMP_SAVE_BUTTON_CLASS_NAMES = {
+	left: 'bg-left-breast hover:bg-left-breast-dark',
+	right: 'bg-right-breast hover:bg-right-breast-dark',
+} as const;
+
+const pumpFinishSchema = pumpingFormSchema.pick({ amount: true });
 
 type PumpFinishValues = z.infer<typeof pumpFinishSchema>;
 
@@ -47,16 +49,14 @@ function PumpFinishForm({
 	const upsertPumpingSession = useUpsertPumpingSession();
 	const amount = useBottleAmount();
 	const form = useEntityForm<PumpFinishValues>(pumpFinishSchema, {
-		amountLeft: amount.toInput(session.amountLeft),
-		amountRight: amount.toInput(session.amountRight),
+		amount: amount.toInput(session.amount),
 	});
 	const { formState, register } = form;
 
 	const save = (values: PumpFinishValues) => {
 		upsertPumpingSession({
 			...session,
-			amountLeft: amount.fromInput(values.amountLeft),
-			amountRight: amount.fromInput(values.amountRight),
+			amount: amount.fromInput(values.amount),
 		});
 		onClose();
 	};
@@ -69,7 +69,7 @@ function PumpFinishForm({
 						<fbt common>Cancel</fbt>
 					</Button>
 					<Button
-						className="bg-pump hover:bg-pump-dark"
+						className={PUMP_SAVE_BUTTON_CLASS_NAMES[session.side]}
 						data-testid="save-button"
 						disabled={formState.isSubmitting}
 						type="submit"
@@ -88,11 +88,7 @@ function PumpFinishForm({
 			}
 		>
 			<div className="grid gap-4 py-4">
-				<PumpAmountFields
-					amountLeft={register('amountLeft')}
-					amountRight={register('amountRight')}
-					side={session.side}
-				/>
+				<PumpAmountField amount={register('amount')} />
 			</div>
 		</EntityFormDialog>
 	);

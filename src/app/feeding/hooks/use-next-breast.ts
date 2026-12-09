@@ -26,8 +26,7 @@ function getBreastUses(
 
 	for (const [id, row] of Object.entries(pumpingTable)) {
 		const result = pumpingSessionSchema.safeParse({ ...row, id });
-		// Pumping both sides empties both, so it doesn't favour either.
-		if (result.success && result.data.side !== 'both') {
+		if (result.success) {
 			uses.push({ breast: result.data.side, endTime: result.data.endTime });
 		}
 	}
@@ -37,8 +36,7 @@ function getBreastUses(
 
 /**
  * The breast to use next, for feeding or pumping. It alternates from the
- * breast used last by any child or by single-side pumping; bottles and
- * pumping both sides don't count.
+ * breast used last by any child or for pumping; bottles don't count.
  */
 export function useNextBreast(): Breast {
 	const store = useStore()!;

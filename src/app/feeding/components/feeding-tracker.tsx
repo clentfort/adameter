@@ -1,6 +1,8 @@
-import type { RunningFeeding } from '@/types/active-session';
+import type { ReactNode } from 'react';
+import type { RunningFeeding, RunningPump } from '@/types/active-session';
 import type { FeedingSession } from '@/types/feeding';
-import type { PumpingSide } from '@/types/pumping';
+import type { PumpingSession, PumpingSide } from '@/types/pumping';
+import type { PumpTimerEvent, PumpTimerState } from '../state/pump-timer';
 import { format } from 'date-fns';
 import { Droplet, Milk } from 'lucide-react';
 import { nanoid } from 'nanoid';
@@ -13,35 +15,52 @@ import {
 	useLastBottleContents,
 } from '@/hooks/use-feeding-sessions';
 import { useTimeFormat } from '@/hooks/use-time-format';
-import { pumpsLeft, pumpsRight } from '@/types/pumping';
 import { formatDurationShort } from '@/utils/format-duration-short';
 import { useFeedingTimer } from '../hooks/use-feeding-timer';
+import { usePumpTimer } from '../hooks/use-pump-timer';
 import { toFeedingSession } from '../state/feeding-timer';
+import { toPumpingSession } from '../state/pump-timer';
 import BottleFinishDialog from './bottle-finish-dialog';
 import FeedingForm from './feeding-form';
+import PumpFinishDialog from './pump-finish-dialog';
+import PumpingForm from './pumping-form';
 
-type FeedingKind = 'bottle' | 'left' | 'right';
+type Breast = 'left' | 'right';
+type FeedingKind = 'bottle' | Breast;
+
+const BREASTS: readonly Breast[] = ['left', 'right'];
 
 const KIND_CLASS_NAMES: Record<
 	FeedingKind,
-	{ badge: string; button: string; card: string; text: string }
+	{
+		badge: string;
+		button: string;
+		card: string;
+		outline: string;
+		text: string;
+	}
 > = {
 	bottle: {
 		badge: 'bg-bottle-dark',
 		button: 'bg-bottle hover:bg-bottle-dark',
 		card: 'bg-bottle/10 border border-bottle/30',
+		outline: 'border-bottle text-bottle-dark dark:text-bottle-light',
 		text: 'text-bottle-dark dark:text-bottle-light',
 	},
 	left: {
 		badge: 'bg-left-breast',
 		button: 'bg-left-breast hover:bg-left-breast-dark',
 		card: 'bg-left-breast/10 border border-left-breast/30',
+		outline:
+			'border-left-breast text-left-breast-dark dark:text-left-breast-light',
 		text: 'text-left-breast-dark dark:text-left-breast-light',
 	},
 	right: {
 		badge: 'bg-right-breast',
 		button: 'bg-right-breast hover:bg-right-breast-dark',
 		card: 'bg-right-breast/10 border border-right-breast/30',
+		outline:
+			'border-right-breast text-right-breast-dark dark:text-right-breast-light',
 		text: 'text-right-breast-dark dark:text-right-breast-light',
 	},
 };
@@ -51,8 +70,8 @@ function getKind(feeding: FeedingSession | RunningFeeding): FeedingKind {
 }
 
 function getBreastBadge(
-	breast: 'left' | 'right',
-	nextBreast: 'left' | 'right',
+	breast: Breast,
+	nextBreast: Breast,
 	resumableKind: FeedingKind | undefined,
 ): 'next' | 'resume' | undefined {
 	if (resumableKind === breast) return 'resume';
@@ -61,27 +80,17 @@ function getBreastBadge(
 	return nextBreast === breast ? 'next' : undefined;
 }
 
-interface FeedingTrackerProps {
-	nextBreast: 'left' | 'right';
-	// Starts pumping; left out while the pump runs.
-	onStartPump?: () => void;
-	// The breasts being pumped can't be fed from at the same time.
-	pumpingSide?: PumpingSide;
-	resumableSession?: FeedingSession;
+function getRunningPump(state: PumpTimerState): RunningPump | undefined {
+	return state.status === 'running' ? state.pump : undefined;
 }
 
-function isBreastFree(
-	breast: 'left' | 'right',
-	pumpingSide: PumpingSide | undefined,
-): boolean {
-	if (!pumpingSide) return true;
-	return breast === 'left' ? !pumpsLeft(pumpingSide) : !pumpsRight(pumpingSide);
+interface FeedingTrackerProps {
+	nextBreast: Breast;
+	resumableSession?: FeedingSession;
 }
 
 export default function FeedingTracker({
 	nextBreast,
-	onStartPump,
-	pumpingSide,
 	resumableSession,
 }: FeedingTrackerProps) {
 	const [manualSession, setManualSession] = useState<FeedingSession | null>(
@@ -90,16 +99,30 @@ export default function FeedingTracker({
 	const [finishingBottleId, setFinishingBottleId] = useState<string | null>(
 		null,
 	);
+	const [manualPump, setManualPump] = useState<PumpingSession | null>(null);
+	const [finishingPumpId, setFinishingPumpId] = useState<string | null>(null);
 	const [timer, dispatch] = useFeedingTimer();
+	const [leftPumpTimer, dispatchLeftPump] = usePumpTimer('left');
+	const [rightPumpTimer, dispatchRightPump] = usePumpTimer('right');
+	const pumps: Record<
+		Breast,
+		{ dispatch: (event: PumpTimerEvent) => void; pump?: RunningPump }
+	> = {
+		left: { dispatch: dispatchLeftPump, pump: getRunningPump(leftPumpTimer) },
+		right: {
+			dispatch: dispatchRightPump,
+			pump: getRunningPump(rightPumpTimer),
+		},
+	};
 	const feedingInProgress =
 		timer.status === 'running' ? timer.feeding : undefined;
+	const runningKind = feedingInProgress
+		? getKind(feedingInProgress)
+		: undefined;
 	const savedSession = useFeedingSession(
 		feedingInProgress ? feedingInProgress.sessionId : undefined,
 	);
 	const lastBottleContents = useLastBottleContents();
-	const freeBreasts = (['left', 'right'] as const).filter((breast) =>
-		isBreastFree(breast, pumpingSide),
-	);
 
 	const resumableKind = resumableSession
 		? getKind(resumableSession)
@@ -145,45 +168,124 @@ export default function FeedingTracker({
 		setManualSession(null);
 	};
 
+	const startPump = (side: PumpingSide) => {
+		pumps[side].dispatch({
+			pump: { sessionId: nanoid(), side, startTime: new Date().toISOString() },
+			type: 'start',
+		});
+	};
+
+	const endPump = (pump: RunningPump) => {
+		pumps[pump.side].dispatch({
+			endTime: new Date().toISOString(),
+			type: 'stop',
+		});
+		setFinishingPumpId(pump.sessionId);
+	};
+
+	const feedingView = (kind: FeedingKind, feeding: RunningFeeding) => (
+		<RunningView
+			activity={<RunningFeedingLabel feeding={feeding} />}
+			endLabel={
+				<fbt desc="Label on a button to mark the current feeding session as done">
+					End Feeding
+				</fbt>
+			}
+			kind={kind}
+			onEnd={endFeeding}
+			onEnterTimeManually={enterTimeManually}
+			startTime={feeding.startTime}
+			testId="feeding-timer"
+		/>
+	);
+
 	return (
 		<div className="w-full">
-			{!feedingInProgress ? (
-				<div className="grid gap-4">
-					{freeBreasts.length > 0 && (
-						<div
-							className={`grid gap-4 ${freeBreasts.length === 2 ? 'grid-cols-2' : ''}`}
-						>
-							{freeBreasts.map((breast) => (
-								<TrackerButton
-									badge={getBreastBadge(breast, nextBreast, resumableKind)}
-									className="h-24 text-lg"
+			<div className="grid gap-4">
+				<div className="grid grid-cols-2 gap-4 items-start">
+					{BREASTS.map((breast) => {
+						const { pump } = pumps[breast];
+
+						if (feedingInProgress && runningKind === breast) {
+							return (
+								<div key={breast}>{feedingView(breast, feedingInProgress)}</div>
+							);
+						}
+
+						if (pump) {
+							return (
+								<RunningView
+									activity={
+										<span className="inline-flex items-center gap-1">
+											<Droplet aria-hidden="true" className="size-4" />
+											<fbt desc="Label that shows that a breast is being pumped">
+												Pumping
+											</fbt>
+										</span>
+									}
+									endLabel={
+										<fbt desc="Label on a button to end pumping one breast">
+											End Pumping
+										</fbt>
+									}
 									key={breast}
 									kind={breast}
-									onClick={() => startOrResume(breast)}
+									onEnd={() => endPump(pump)}
+									onEnterTimeManually={() =>
+										setManualPump(
+											toPumpingSession(pump, new Date().toISOString()),
+										)
+									}
+									startTime={pump.startTime}
+									testId={`pump-timer-${breast}`}
 								/>
-							))}
-						</div>
-					)}
-					<div className={`grid gap-4 ${onStartPump ? 'grid-cols-2' : ''}`}>
-						<TrackerButton
-							badge={resumableKind === 'bottle' ? 'resume' : undefined}
-							className="h-16 text-lg"
-							kind="bottle"
-							onClick={() => startOrResume('bottle')}
-						/>
-						{onStartPump && <PumpButton onClick={onStartPump} />}
-					</div>
+							);
+						}
+
+						return (
+							<div className="grid gap-2" key={breast}>
+								{!feedingInProgress && (
+									<TrackerButton
+										badge={getBreastBadge(breast, nextBreast, resumableKind)}
+										className="h-24 text-lg"
+										kind={breast}
+										onClick={() => startOrResume(breast)}
+									/>
+								)}
+								<Button
+									className={`w-full h-10 bg-transparent hover:bg-transparent border-2 ${KIND_CLASS_NAMES[breast].outline}`}
+									data-testid={`start-pump-${breast}`}
+									onClick={() => startPump(breast)}
+									variant="outline"
+								>
+									<Droplet aria-hidden="true" className="size-4" />
+									{breast === 'left' ? (
+										<fbt desc="Label on a button that starts pumping the left breast">
+											Pump left
+										</fbt>
+									) : (
+										<fbt desc="Label on a button that starts pumping the right breast">
+											Pump right
+										</fbt>
+									)}
+								</Button>
+							</div>
+						);
+					})}
 				</div>
-			) : (
-				<div className="grid gap-4">
-					<RunningFeedingView
-						feeding={feedingInProgress}
-						onEnd={endFeeding}
-						onEnterTimeManually={enterTimeManually}
-					/>
-					{onStartPump && <PumpButton onClick={onStartPump} />}
-				</div>
-			)}
+
+				{feedingInProgress && runningKind === 'bottle'
+					? feedingView('bottle', feedingInProgress)
+					: !feedingInProgress && (
+							<TrackerButton
+								badge={resumableKind === 'bottle' ? 'resume' : undefined}
+								className="h-16 text-lg"
+								kind="bottle"
+								onClick={() => startOrResume('bottle')}
+							/>
+						)}
+			</div>
+
 			{manualSession && (
 				<FeedingForm
 					feeding={manualSession}
@@ -202,80 +304,82 @@ export default function FeedingTracker({
 					sessionId={finishingBottleId}
 				/>
 			)}
+			{manualPump && (
+				<PumpingForm
+					onClose={() => setManualPump(null)}
+					onSave={(session) =>
+						pumps[manualPump.side].dispatch({ session, type: 'finish' })
+					}
+					session={manualPump}
+					title={
+						<fbt desc="Title of the dialog to enter a pumping session by hand">
+							Add Pumping Entry
+						</fbt>
+					}
+				/>
+			)}
+			{finishingPumpId && (
+				<PumpFinishDialog
+					onClose={() => setFinishingPumpId(null)}
+					sessionId={finishingPumpId}
+				/>
+			)}
 		</div>
 	);
 }
 
-function PumpButton({ onClick }: { onClick: () => void }) {
-	return (
-		<Button
-			className="w-full h-16 text-lg text-white bg-pump hover:bg-pump-dark"
-			data-testid="start-pump-button"
-			onClick={onClick}
-			size="lg"
-		>
-			<Droplet aria-hidden="true" className="size-5" />
-			<fbt desc="Label on a button that starts pumping breast milk">Pump</fbt>
-		</Button>
-	);
-}
-
-function RunningFeedingView({
-	feeding,
-	onEnd,
-	onEnterTimeManually,
-}: {
-	feeding: RunningFeeding;
+interface RunningViewProps {
+	activity: ReactNode;
+	endLabel: ReactNode;
+	kind: FeedingKind;
 	onEnd: () => void;
 	onEnterTimeManually: () => void;
-}) {
-	const elapsedTime = useElapsedTime(feeding.startTime);
+	startTime: string;
+	testId: string;
+}
+
+function RunningView({
+	activity,
+	endLabel,
+	kind,
+	onEnd,
+	onEnterTimeManually,
+	startTime,
+	testId,
+}: RunningViewProps) {
+	const elapsedTime = useElapsedTime(startTime);
 	const [timeFormat] = useTimeFormat();
-	const classNames = KIND_CLASS_NAMES[getKind(feeding)];
+	const classNames = KIND_CLASS_NAMES[kind];
 
 	return (
-		<div className="flex flex-col items-center gap-4">
-			<div className="text-center mb-2 w-full">
-				<div className={`p-3 rounded-lg ${classNames.card}`}>
-					<p className={`text-lg font-medium ${classNames.text}`}>
-						<RunningFeedingLabel feeding={feeding} />
-					</p>
-					<div className="mt-2">
-						<p className="text-3xl font-bold" data-testid="feeding-timer">
-							{formatDurationShort(elapsedTime)}
-						</p>
-						<p className="text-xs text-muted-foreground mt-1">
-							<fbt desc="Label indicating the start time of the current feeding session">
-								Start
-							</fbt>
-							:{' '}
-							{format(feeding.startTime, timeFormat === '24h' ? 'HH:mm' : 'p')}
-						</p>
-					</div>
-				</div>
-			</div>
-
-			<div className="grid grid-cols-2 gap-4 w-full">
-				<Button
-					className={`h-16 ${classNames.button}`}
-					onClick={onEnd}
-					size="lg"
-				>
-					<fbt desc="Label on a button to mark the current feeding session as done">
-						End Feeding
-					</fbt>
-				</Button>
-				<Button
-					className="h-16"
-					onClick={onEnterTimeManually}
-					size="lg"
-					variant="outline"
-				>
-					<fbt desc="Label on a button to mark the current feeding session as done and to enter the duration of the session by manually">
-						Enter Time Manually
-					</fbt>
-				</Button>
-			</div>
+		<div
+			className={`flex flex-col items-center gap-2 p-3 rounded-lg text-center ${classNames.card}`}
+		>
+			<p className={`font-medium ${classNames.text}`}>{activity}</p>
+			<p className="text-3xl font-bold" data-testid={testId}>
+				{formatDurationShort(elapsedTime)}
+			</p>
+			<p className="text-xs text-muted-foreground">
+				<fbt desc="Label indicating the start time of the current feeding session">
+					Start
+				</fbt>
+				: {format(startTime, timeFormat === '24h' ? 'HH:mm' : 'p')}
+			</p>
+			<Button
+				className={`w-full h-12 text-white ${classNames.button}`}
+				onClick={onEnd}
+			>
+				{endLabel}
+			</Button>
+			<Button
+				className="h-auto py-1 text-xs text-muted-foreground"
+				onClick={onEnterTimeManually}
+				variant="link"
+			>
+				<fbt desc="Label on a button to mark the current feeding session as done and to enter the duration of the session by manually">
+					Enter Time Manually
+				</fbt>
+			</Button>
 		</div>
 	);
 }

@@ -20,7 +20,8 @@ import { pumpingFormToDataSchema, pumpingSideSchema } from '@/types/pumping';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import { dateToTimeInputValue } from '@/utils/date-to-time-input-value';
 import { useBottleAmount } from '../hooks/use-bottle-amount';
-import PumpAmountFields from './pump-amount-fields';
+import PumpAmountField from './pump-amount-field';
+import { PUMP_SAVE_BUTTON_CLASS_NAMES } from './pump-finish-dialog';
 import PumpingSideLabel from './pumping-side-label';
 
 interface PumpingFormProps {
@@ -40,8 +41,7 @@ export default function PumpingForm({
 	const amount = useBottleAmount();
 	const defaultValues = useMemo<PumpingFormValues>(
 		() => ({
-			amountLeft: amount.toInput(session.amountLeft),
-			amountRight: amount.toInput(session.amountRight),
+			amount: amount.toInput(session.amount),
 			date: dateToDateInputValue(session.startTime),
 			duration: Math.round(
 				getFeedingDurationInSeconds(session) / 60,
@@ -63,8 +63,7 @@ export default function PumpingForm({
 	const handleSave = (values: PumpingFormData) => {
 		onSave({
 			...session,
-			amountLeft: amount.fromInput(values.amountLeft),
-			amountRight: amount.fromInput(values.amountRight),
+			amount: amount.fromInput(values.amount),
 			endTime: values.endTime,
 			id: session.id || nanoid(),
 			notes: values.notes,
@@ -82,7 +81,7 @@ export default function PumpingForm({
 						<fbt common>Cancel</fbt>
 					</Button>
 					<Button
-						className="bg-pump hover:bg-pump-dark"
+						className={PUMP_SAVE_BUTTON_CLASS_NAMES[side]}
 						data-testid="save-button"
 						disabled={formState.isSubmitting}
 						type="submit"
@@ -99,7 +98,7 @@ export default function PumpingForm({
 			<div className="grid gap-4 py-4">
 				<div className="space-y-2">
 					<Label>
-						<fbt desc="Label for a radio group to choose which breast was pumped: left, right or both">
+						<fbt desc="Label for a radio group to choose which breast was pumped">
 							Side
 						</fbt>
 					</Label>
@@ -116,6 +115,11 @@ export default function PumpingForm({
 						{pumpingSideSchema.options.map((option: PumpingSide) => (
 							<div className="flex items-center space-x-2" key={option}>
 								<RadioGroupItem
+									className={
+										option === 'left'
+											? 'text-left-breast border-left-breast'
+											: 'text-right-breast border-right-breast'
+									}
 									data-testid={`pump-${option}-radio`}
 									id={`${id}-${option}`}
 									value={option}
@@ -155,11 +159,7 @@ export default function PumpingForm({
 					/>
 				</div>
 
-				<PumpAmountFields
-					amountLeft={register('amountLeft')}
-					amountRight={register('amountRight')}
-					side={side}
-				/>
+				<PumpAmountField amount={register('amount')} />
 
 				<div className="space-y-2">
 					<Label htmlFor={`${id}-notes`}>

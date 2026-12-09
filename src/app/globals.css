@@ -41,10 +41,6 @@
 	--color-popover: hsl(var(--popover));
 	--color-popover-foreground: hsl(var(--popover-foreground));
 
-	--color-pump: #0369a1;
-	--color-pump-dark: #0c4a6e;
-	--color-pump-light: #7dd3fc;
-
 	--color-primary: hsl(var(--primary));
 	--color-primary-foreground: hsl(var(--primary-foreground));
 

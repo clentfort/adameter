@@ -32,7 +32,7 @@ export function toPumpingSession(
 }
 
 /**
- * The household's pump timer. Events that don't apply to the current state
+ * The household's pump timer for one side. Events that don't apply to the current state
  * are ignored, e.g. a second device pressing start while the pump runs.
  */
 export function transitionPumpTimer(

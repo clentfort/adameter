@@ -5632,92 +5632,12 @@
         }
       ]
     },
-    "AvANKyGubCX1/sVuQ0z0OA==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Abpumpen",
-          "variations": []
-        }
-      ]
-    },
-    "Rfsg4nttNbi7llZozYaK4Q==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Links (fl oz)",
-          "variations": []
-        }
-      ]
-    },
-    "USmq7Q7FAzoQ1bKHA7kXIA==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Links (ml)",
-          "variations": []
-        }
-      ]
-    },
-    "DlESrSsNf+VxbcV9etAp9A==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Rechts (fl oz)",
-          "variations": []
-        }
-      ]
-    },
-    "sii5Qw8TT5tNHZlzNdTd8Q==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Rechts (ml)",
-          "variations": []
-        }
-      ]
-    },
     "FbLvI3HNpTNVPN+w7spZ3A==": {
       "tokens": [],
       "types": [],
       "translations": [
         {
           "translation": "Abpumpen fertig",
-          "variations": []
-        }
-      ]
-    },
-    "Z8F7qs21lxt0H1+O+0RuKg==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Abpumpen",
-          "variations": []
-        }
-      ]
-    },
-    "6RQyKUgmz2vQjc2wDOtLRg==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Nächste",
-          "variations": []
-        }
-      ]
-    },
-    "MGx2zxa44crgPJUiQEWfXQ==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Seite",
           "variations": []
         }
       ]
@@ -5762,42 +5682,12 @@
         }
       ]
     },
-    "t6R+zIvvO3HXCmq3SiQN4A==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Links",
-          "variations": []
-        }
-      ]
-    },
-    "PdTqJslVj91JITq7B9K2fw==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Rechts",
-          "variations": []
-        }
-      ]
-    },
     "OxWUel16ZcFhGOt4LX0zGA==": {
       "tokens": [],
       "types": [],
       "translations": [
         {
           "translation": "Diese Sitzung geht über Mitternacht",
-          "variations": []
-        }
-      ]
-    },
-    "tBLxYSSPM+3i4DoeRPqUVw==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Beide Seiten",
           "variations": []
         }
       ]
@@ -5832,7 +5722,7 @@
         }
       ]
     },
-    "hZgY7i54RpCLVeFI2UJ9YQ==": {
+    "aMeXLGTp7qVzM5U32upAeA==": {
       "tokens": [],
       "types": [],
       "translations": [
@@ -5842,17 +5732,7 @@
         }
       ]
     },
-    "ZlpAH2KfU9nffhx7PbeT+Q==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Start",
-          "variations": []
-        }
-      ]
-    },
-    "yGyDnH2IWvfNLNAAaKlKJw==": {
+    "PYo3CgvbYf65oR5krBeGKA==": {
       "tokens": [],
       "types": [],
       "translations": [
@@ -5862,12 +5742,52 @@
         }
       ]
     },
-    "2UR5w+bv/reNK5XnyrzLzg==": {
+    "JMPzJOpn/1uMN3j+ZK1c7w==": {
       "tokens": [],
       "types": [],
       "translations": [
         {
-          "translation": "Zeit manuell eingeben",
+          "translation": "Links abpumpen",
+          "variations": []
+        }
+      ]
+    },
+    "GkhhfqrLxBGqTpbTrMw2KA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Rechts abpumpen",
+          "variations": []
+        }
+      ]
+    },
+    "EVYTHna2xiJJ08mHEWc9Mg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Abgepumpte Menge (fl oz)",
+          "variations": []
+        }
+      ]
+    },
+    "y9OfGkBkZaHzF11KV0qOoQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Abgepumpte Menge (ml)",
+          "variations": []
+        }
+      ]
+    },
+    "n0VoWfTsbzdjCskET801JA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Seite",
           "variations": []
         }
       ]

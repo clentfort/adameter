@@ -17,5 +17,3 @@ export const BREAST_COLORS = {
 } as const;
 
 export const BOTTLE_COLOR = '#0d9488'; // Teal 600
-
-export const PUMP_COLOR = '#0369a1'; // Sky 700
