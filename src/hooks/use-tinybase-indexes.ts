@@ -86,3 +86,27 @@ export function useDateSliceRowIds(indexId: string, dateKey: string): string[] {
 
 	return useSliceRowIds(indexId, sliceId, indexes);
 }
+
+/**
+ * Hook to get pumping sessions grouped by date. Pumping belongs to the
+ * household, so its date keys don't depend on the selected profile.
+ */
+export function usePumpingSessionsByDate() {
+	const indexes = useTinybaseIndexes();
+	const allSliceIds = useSliceIds(INDEX_IDS.PUMPING_SESSIONS_BY_DATE, indexes);
+
+	const dateKeys = useMemo(
+		() => allSliceIds.filter((id) => !id.includes(':')),
+		[allSliceIds],
+	);
+
+	return { dateKeys, indexId: INDEX_IDS.PUMPING_SESSIONS_BY_DATE };
+}
+
+/**
+ * Hook to get the pumping session ids of one day.
+ */
+export function usePumpingSessionRowIds(dateKey: string): string[] {
+	const indexes = useTinybaseIndexes();
+	return useSliceRowIds(INDEX_IDS.PUMPING_SESSIONS_BY_DATE, dateKey, indexes);
+}

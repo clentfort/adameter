@@ -1,6 +1,7 @@
 import type { BottleContents, FeedingSession } from '@/types/feeding';
 import { isSameDay } from 'date-fns';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useStore } from 'tinybase/ui-react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
 import HistoryFilterIndicator from '@/components/history-filter-indicator';
@@ -12,13 +13,66 @@ import {
 	useUpsertFeedingSession,
 } from '@/hooks/use-feeding-sessions';
 import { useHistoryRange } from '@/hooks/use-history-range';
+import {
+	usePumpingSession,
+	useRemovePumpingSession,
+	useUpsertPumpingSession,
+} from '@/hooks/use-pumping-sessions';
 import { useTimeFormat } from '@/hooks/use-time-format';
-import { useFeedingSessionsByDate } from '@/hooks/use-tinybase-indexes';
+import {
+	useDateSliceRowIds,
+	useFeedingSessionsByDate,
+	usePumpingSessionRowIds,
+	usePumpingSessionsByDate,
+} from '@/hooks/use-tinybase-indexes';
+import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { getFeedingDurationInSeconds } from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import { formatEntryTime } from '@/utils/format-history-date';
 import { useBottleAmount } from '../hooks/use-bottle-amount';
 import FeedingForm from './feeding-form';
+import PumpingForm from './pumping-form';
+import PumpingHistoryEntry from './pumping-history-entry';
+
+// Pumping sessions share the list with feeds; their row ids get this prefix.
+const PUMPING_ROW_PREFIX = 'pumping:';
+
+function getStartTimestamp(
+	store: ReturnType<typeof useStore>,
+	tableId: string,
+	rowId: string,
+): number {
+	const startTime = store?.getCell(tableId, rowId, 'startTime');
+	const timestamp = typeof startTime === 'string' ? Date.parse(startTime) : 0;
+	return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+/**
+ * The feeds of the selected child and the household's pumping sessions of one
+ * day, newest first.
+ */
+function useFeedingHistoryRowIds(indexId: string, dateKey: string): string[] {
+	const store = useStore();
+	const feedingIds = useDateSliceRowIds(indexId, dateKey);
+	const pumpingIds = usePumpingSessionRowIds(dateKey);
+
+	return useMemo(() => {
+		if (pumpingIds.length === 0) return feedingIds;
+
+		return [
+			...feedingIds.map((id) => ({
+				key: id,
+				timestamp: getStartTimestamp(store, TABLE_IDS.FEEDING_SESSIONS, id),
+			})),
+			...pumpingIds.map((id) => ({
+				key: `${PUMPING_ROW_PREFIX}${id}`,
+				timestamp: getStartTimestamp(store, TABLE_IDS.PUMPING_SESSIONS, id),
+			})),
+		]
+			.sort((a, b) => b.timestamp - a.timestamp)
+			.map(({ key }) => key);
+	}, [feedingIds, pumpingIds, store]);
+}
 
 function FeedingHistoryEntry({
 	onDelete,
@@ -162,7 +216,20 @@ export default function FeedingHistoryList() {
 	const removeFeedingSession = useRemoveFeedingSession();
 	const upsertFeedingSession = useUpsertFeedingSession();
 	const sessionToEdit = useFeedingSession(sessionToEditId ?? undefined);
-	const { dateKeys, indexId } = useFeedingSessionsByDate();
+	const [pumpingToDelete, setPumpingToDelete] = useState<string | null>(null);
+	const [pumpingToEditId, setPumpingToEditId] = useState<string | null>(null);
+	const removePumpingSession = useRemovePumpingSession();
+	const upsertPumpingSession = useUpsertPumpingSession();
+	const pumpingToEdit = usePumpingSession(pumpingToEditId ?? undefined);
+	const { dateKeys: feedingDateKeys, indexId } = useFeedingSessionsByDate();
+	const { dateKeys: pumpingDateKeys } = usePumpingSessionsByDate();
+	const dateKeys = useMemo(
+		() =>
+			[...new Set([...feedingDateKeys, ...pumpingDateKeys])].sort((a, b) =>
+				b.localeCompare(a),
+			),
+		[feedingDateKeys, pumpingDateKeys],
+	);
 
 	const { historyFilterIndicatorProps, indexedHistoryListProps } =
 		useHistoryRange({
@@ -174,21 +241,51 @@ export default function FeedingHistoryList() {
 		<>
 			<HistoryFilterIndicator {...historyFilterIndicatorProps} />
 
-			<IndexedHistoryList {...indexedHistoryListProps} indexId={indexId}>
-				{(sessionId) => (
-					<FeedingHistoryEntry
-						key={sessionId}
-						onDelete={setSessionToDelete}
-						onEdit={setSessionToEditId}
-						sessionId={sessionId}
-					/>
-				)}
+			<IndexedHistoryList
+				{...indexedHistoryListProps}
+				indexId={indexId}
+				useRowIds={useFeedingHistoryRowIds}
+			>
+				{(rowId) =>
+					rowId.startsWith(PUMPING_ROW_PREFIX) ? (
+						<PumpingHistoryEntry
+							onDelete={setPumpingToDelete}
+							onEdit={setPumpingToEditId}
+							sessionId={rowId.slice(PUMPING_ROW_PREFIX.length)}
+						/>
+					) : (
+						<FeedingHistoryEntry
+							onDelete={setSessionToDelete}
+							onEdit={setSessionToEditId}
+							sessionId={rowId}
+						/>
+					)
+				}
 			</IndexedHistoryList>
 			{sessionToDelete && (
 				<DeleteEntryDialog
 					entry={sessionToDelete}
 					onClose={() => setSessionToDelete(null)}
 					onDelete={removeFeedingSession}
+				/>
+			)}
+			{pumpingToDelete && (
+				<DeleteEntryDialog
+					entry={pumpingToDelete}
+					onClose={() => setPumpingToDelete(null)}
+					onDelete={removePumpingSession}
+				/>
+			)}
+			{pumpingToEdit && (
+				<PumpingForm
+					onClose={() => setPumpingToEditId(null)}
+					onSave={upsertPumpingSession}
+					session={pumpingToEdit}
+					title={
+						<fbt desc="Title of a dialog that allows the user to edit a pumping session">
+							Edit Pumping Session
+						</fbt>
+					}
 				/>
 			)}
 			{sessionToEdit && (

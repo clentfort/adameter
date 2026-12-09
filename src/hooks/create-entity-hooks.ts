@@ -14,6 +14,8 @@ import { getDeviceId } from '@/utils/device-id';
 import { useSelectedProfileId } from './use-selected-profile-id';
 
 interface EntityHooksConfig<T extends { id: string }> {
+	// Household entities are shared by all children and have no profile id.
+	household?: boolean;
 	sanitize: (entity: T) => Record<string, unknown> | null;
 	tableId: string;
 	toEntity: (id: string, row: Row) => T | null;
@@ -23,8 +25,10 @@ function isInSelectedProfile(
 	tableId: string,
 	row: Row | undefined,
 	selectedProfileId: string | undefined,
+	household: boolean,
 ): boolean {
 	return (
+		household ||
 		tableId === TABLE_IDS.PROFILES ||
 		!selectedProfileId ||
 		row?.profileId === selectedProfileId
@@ -54,7 +58,8 @@ export function createRowParser<T>(
 export function createEntityHooks<T extends { id: string }>(
 	config: EntityHooksConfig<T>,
 ) {
-	const { sanitize, tableId, toEntity } = config;
+	const { household = false, sanitize, tableId, toEntity } = config;
+	const isProfileScoped = !household && tableId !== TABLE_IDS.PROFILES;
 
 	function useUpsert() {
 		const [selectedProfileId] = useSelectedProfileId();
@@ -70,7 +75,7 @@ export function createEntityHooks<T extends { id: string }>(
 					deviceId: getDeviceId() as Cell,
 				};
 
-				if (tableId !== TABLE_IDS.PROFILES && selectedProfileId) {
+				if (isProfileScoped && selectedProfileId) {
 					result.profileId = selectedProfileId as Cell;
 				}
 
@@ -94,7 +99,7 @@ export function createEntityHooks<T extends { id: string }>(
 				return undefined;
 			}
 
-			if (!isInSelectedProfile(tableId, row, selectedProfileId)) {
+			if (!isInSelectedProfile(tableId, row, selectedProfileId, household)) {
 				return undefined;
 			}
 
@@ -111,7 +116,7 @@ export function createEntityHooks<T extends { id: string }>(
 			() =>
 				Object.entries(table)
 					.filter(([, row]) =>
-						isInSelectedProfile(tableId, row, selectedProfileId),
+						isInSelectedProfile(tableId, row, selectedProfileId, household),
 					)
 					.map(([id, row]) => toEntity(id, row))
 					.filter((entity): entity is T => entity !== null),
@@ -127,7 +132,7 @@ export function createEntityHooks<T extends { id: string }>(
 
 		return useMemo(() => {
 			return allIds.filter((id) =>
-				isInSelectedProfile(tableId, table[id], selectedProfileId),
+				isInSelectedProfile(tableId, table[id], selectedProfileId, household),
 			);
 		}, [allIds, selectedProfileId, table]);
 	}

@@ -4,6 +4,7 @@ import type { Event } from '@/types/event';
 import type { FeedingSession } from '@/types/feeding';
 import type { GrowthMeasurement } from '@/types/growth';
 import type { Profile } from '@/types/profile';
+import type { PumpingSession } from '@/types/pumping';
 import type { Tooth } from '@/types/teething';
 import { toTypedFeedingSessionRow } from '@/migrations/2026-12-08-feeding-session-type';
 import {
@@ -15,6 +16,7 @@ import { eventDataSchema } from '@/types/event';
 import { feedingSessionDataSchema } from '@/types/feeding';
 import { growthMeasurementDataSchema } from '@/types/growth';
 import { profileDataSchema } from '@/types/profile';
+import { pumpingSessionDataSchema } from '@/types/pumping';
 import { toothDataSchema } from '@/types/teething';
 import { TABLE_IDS } from './constants';
 import { toRow } from './migration-utils';
@@ -89,6 +91,12 @@ export function sanitizeFeedingSessionForStore(
 	return sanitizeRowWithSchema({ ...session }, feedingSessionDataSchema);
 }
 
+export function sanitizePumpingSessionForStore(
+	session: PumpingSession,
+): SanitizedRow | null {
+	return sanitizeRowWithSchema({ ...session }, pumpingSessionDataSchema);
+}
+
 export function sanitizeGrowthMeasurementForStore(
 	measurement: GrowthMeasurement,
 ): SanitizedRow | null {
@@ -128,6 +136,10 @@ export function sanitizeImportedRow(
 			toTypedFeedingSessionRow(row),
 			feedingSessionDataSchema,
 		);
+	}
+
+	if (tableId === TABLE_IDS.PUMPING_SESSIONS) {
+		return sanitizeRowWithSchema(row, pumpingSessionDataSchema);
 	}
 
 	if (tableId === TABLE_IDS.GROWTH_MEASUREMENTS) {

@@ -19,6 +19,7 @@ export const TABLE_IDS = {
 	FEEDING_SESSIONS: 'feedingSessions',
 	GROWTH_MEASUREMENTS: 'growthMeasurements',
 	PROFILES: 'profiles',
+	PUMPING_SESSIONS: 'pumpingSessions',
 	TEETHING: 'teething',
 } as const;
 

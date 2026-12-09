@@ -5,14 +5,22 @@ import { formatSectionDate } from '@/utils/format-history-date';
 const INITIAL_VISIBLE_DATE_SECTIONS = 7;
 const DATE_SECTIONS_INCREMENT = 7;
 
+type UseRowIds = (indexId: string, dateKey: string) => string[];
+
 interface DateSectionProps {
 	children: (rowId: string) => React.ReactNode;
 	dateKey: string;
 	indexId: string;
+	useRowIds: UseRowIds;
 }
 
-function DateSection({ children, dateKey, indexId }: DateSectionProps) {
-	const rowIds = useDateSliceRowIds(indexId, dateKey);
+function DateSection({
+	children,
+	dateKey,
+	indexId,
+	useRowIds,
+}: DateSectionProps) {
+	const rowIds = useRowIds(indexId, dateKey);
 
 	return (
 		<div className="space-y-2">
@@ -37,6 +45,8 @@ interface IndexedHistoryListProps {
 	olderRangeDescription?: string;
 	onLoadMoreNewer?: () => void;
 	onLoadMoreOlder?: () => void;
+	// Lists the entries of one day; defaults to the rows of the index's slice.
+	useRowIds?: UseRowIds;
 }
 
 /**
@@ -55,6 +65,7 @@ export default function IndexedHistoryList({
 	olderRangeDescription,
 	onLoadMoreNewer,
 	onLoadMoreOlder,
+	useRowIds = useDateSliceRowIds,
 }: IndexedHistoryListProps) {
 	const [visibleDateSectionsCount, setVisibleDateSectionsCount] = useState(
 		initialVisibleCount ?? INITIAL_VISIBLE_DATE_SECTIONS,
@@ -115,7 +126,12 @@ export default function IndexedHistoryList({
 			)}
 
 			{visibleDateKeys.map((dateKey) => (
-				<DateSection dateKey={dateKey} indexId={indexId} key={dateKey}>
+				<DateSection
+					dateKey={dateKey}
+					indexId={indexId}
+					key={dateKey}
+					useRowIds={useRowIds}
+				>
 					{children}
 				</DateSection>
 			))}

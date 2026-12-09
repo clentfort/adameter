@@ -1,0 +1,56 @@
+import type { Row } from 'tinybase';
+import type { PumpTimerEvent, PumpTimerState } from '../state/pump-timer';
+import { useCallback, useMemo } from 'react';
+import { useRow, useStore } from 'tinybase/ui-react';
+import { useUpsertPumpingSession } from '@/hooks/use-pumping-sessions';
+import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
+import { PUMP_TIMER_ROW_ID, runningPumpSchema } from '@/types/active-session';
+import { PUMP_IDLE, transitionPumpTimer } from '../state/pump-timer';
+
+function toPumpTimerState(row: Row): PumpTimerState {
+	if (Object.keys(row).length === 0) return PUMP_IDLE;
+
+	const result = runningPumpSchema.safeParse(row);
+	if (!result.success) {
+		// eslint-disable-next-line no-console
+		console.warn('Invalid running pump:', result.error.issues);
+		return PUMP_IDLE;
+	}
+
+	return { pump: result.data, status: 'running' };
+}
+
+/**
+ * The household's pump timer, persisted in the active sessions table so it
+ * survives reloads and is shared with other devices.
+ */
+export function usePumpTimer() {
+	const store = useStore()!;
+	const row = useRow(TABLE_IDS.ACTIVE_SESSIONS, PUMP_TIMER_ROW_ID, store);
+	const upsertPumpingSession = useUpsertPumpingSession();
+
+	const state = useMemo(() => toPumpTimerState(row), [row]);
+
+	const dispatch = useCallback(
+		(event: PumpTimerEvent) => {
+			// Read the latest state from the store, not from the last render.
+			const current = toPumpTimerState(
+				store.getRow(TABLE_IDS.ACTIVE_SESSIONS, PUMP_TIMER_ROW_ID),
+			);
+			const { save, state: next } = transitionPumpTimer(current, event);
+			if (next === current && !save) return;
+
+			store.transaction(() => {
+				if (next.status === 'running') {
+					store.setRow(TABLE_IDS.ACTIVE_SESSIONS, PUMP_TIMER_ROW_ID, next.pump);
+				} else {
+					store.delRow(TABLE_IDS.ACTIVE_SESSIONS, PUMP_TIMER_ROW_ID);
+				}
+				if (save) upsertPumpingSession(save);
+			});
+		},
+		[store, upsertPumpingSession],
+	);
+
+	return [state, dispatch] as const;
+}

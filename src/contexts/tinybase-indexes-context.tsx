@@ -16,6 +16,7 @@ export const INDEX_IDS = {
 	EVENTS_BY_DATE: 'eventsByDate',
 	FEEDING_SESSIONS_BY_DATE: 'feedingSessionsByDate',
 	GROWTH_MEASUREMENTS_BY_DATE: 'growthMeasurementsByDate',
+	PUMPING_SESSIONS_BY_DATE: 'pumpingSessionsByDate',
 	TEETH_BY_DATE: 'teethByDate',
 } as const;
 
@@ -127,6 +128,16 @@ export function TinybaseIndexesProvider({
 		indexes.setIndexDefinition(
 			INDEX_IDS.FEEDING_SESSIONS_BY_DATE,
 			TABLE_IDS.FEEDING_SESSIONS,
+			(getCell) => getDateSliceId(getCell, 'startTime'),
+			(getCell) => getTimestampSortKey(getCell, 'startTime'),
+			descendingSliceIdSorter,
+			descendingRowIdSorter,
+		);
+
+		// Pumping sessions grouped by date, sorted by startTime descending
+		indexes.setIndexDefinition(
+			INDEX_IDS.PUMPING_SESSIONS_BY_DATE,
+			TABLE_IDS.PUMPING_SESSIONS,
 			(getCell) => getDateSliceId(getCell, 'startTime'),
 			(getCell) => getTimestampSortKey(getCell, 'startTime'),
 			descendingSliceIdSorter,

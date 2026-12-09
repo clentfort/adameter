@@ -1,5 +1,6 @@
 'use client';
 
+import { nanoid } from 'nanoid';
 import { useState } from 'react';
 import HistoryHeader from '@/components/history-header';
 import {
@@ -11,12 +12,19 @@ import { useRequireProfileFeature } from '@/hooks/use-profile-features';
 import FeedingForm from './components/feeding-form';
 import FeedingHistoryList from './components/feeding-history-list';
 import FeedingTracker from './components/feeding-tracker';
+import PumpStartDialog from './components/pump-start-dialog';
+import PumpingTracker from './components/pumping-tracker';
 import { useNextBreast } from './hooks/use-next-breast';
+import { usePumpTimer } from './hooks/use-pump-timer';
 import { useResumableSession } from './hooks/use-resumable-session';
 
 export default function Feedings() {
 	useRequireProfileFeature('feeding');
 	const [isAddEntryDialogOpen, setIsAddEntryDialogOpen] = useState(false);
+	const [isPumpStartDialogOpen, setIsPumpStartDialogOpen] = useState(false);
+	const [pumpTimer, dispatchPump] = usePumpTimer();
+	const runningPump =
+		pumpTimer.status === 'running' ? pumpTimer.pump : undefined;
 	const upsertFeedingSession = useUpsertFeedingSession();
 	const nextBreast = useNextBreast();
 	const resumableSession = useResumableSession();
@@ -26,8 +34,13 @@ export default function Feedings() {
 	return (
 		<>
 			<div className="w-full">
+				<PumpingTracker dispatch={dispatchPump} pump={runningPump} />
 				<FeedingTracker
 					nextBreast={nextBreast}
+					onStartPump={
+						runningPump ? undefined : () => setIsPumpStartDialogOpen(true)
+					}
+					pumpingSide={runningPump?.side}
 					resumableSession={resumableSession}
 				/>
 
@@ -46,6 +59,24 @@ export default function Feedings() {
 					<FeedingHistoryList />
 				</div>
 			</div>
+
+			{isPumpStartDialogOpen && (
+				<PumpStartDialog
+					nextBreast={nextBreast}
+					onClose={() => setIsPumpStartDialogOpen(false)}
+					onStart={(side) => {
+						dispatchPump({
+							pump: {
+								sessionId: nanoid(),
+								side,
+								startTime: new Date().toISOString(),
+							},
+							type: 'start',
+						});
+						setIsPumpStartDialogOpen(false);
+					}}
+				/>
+			)}
 
 			{isAddEntryDialogOpen && (
 				<FeedingForm
