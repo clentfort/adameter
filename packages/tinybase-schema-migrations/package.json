@@ -1,0 +1,32 @@
+{
+	"name": "tinybase-schema-migrations",
+	"version": "0.0.1",
+	"private": true,
+	"description": "Idempotent, versioned data migrations for TinyBase stores with on-device backups and revert support",
+	"type": "module",
+	"sideEffects": false,
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"license": "MIT",
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"test": "vitest",
+		"typecheck": "tsc --noEmit -p tsconfig.json"
+	},
+	"peerDependencies": {
+		"tinybase": ">=7 <11"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"fake-indexeddb": "6.2.8",
+		"tinybase": "10.1.0",
+		"typescript": "6.0.3",
+		"vitest": "5.1.2"
+	}
+}

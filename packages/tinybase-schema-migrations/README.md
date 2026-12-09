@@ -1,0 +1,91 @@
+# tinybase-schema-migrations
+
+Data migrations for a TinyBase store that is synced between devices which may
+run different app versions and stay offline for a long time.
+
+The app's migrations live in `src/lib/migrations/`, registered in
+`src/lib/migrations/registry.ts`.
+
+## How it works
+
+- **Migrations are idempotent shape conversions.** There is no reliable record
+  of what was converted, and devices on old app versions can write old shapes at
+  any time. So every migration runs on every load, server snapshot merge, synced
+  change and backup import, and only touches data still in the old shape.
+  Running it on migrated data changes nothing.
+- **Migrations are deterministic.** New rows get ids derived from the data
+  (`estimated-<productId>`, `feeding:<profileId>`), never random ids. Two
+  devices migrating the same data offline write the same cells, so the CRDT
+  merge has no duplicates.
+- **Planned on a copy, applied in one transaction.** The declared tables and
+  values are copied into a scratch store, all migrations run there and the
+  difference is applied to the real store in a single transaction. A throwing
+  migration leaves the real store untouched.
+- **Local writes win, even with clock skew.** Migrated cells are new local
+  writes. TinyBase advances its clock past every timestamp it has seen, so they
+  are newer than the old data they replace. If old data still wins a merge (an
+  old app with a fast clock edits it later), `watch` sees the old shape and
+  migrates it again.
+- **Data version.** Every run stamps the latest version as a row in the
+  `migrationVersions` table. Rows are only added, so a merge keeps the highest
+  version. An app that finds a version above its own stops with "Update
+  required" instead of working on data it does not understand. Exports include
+  the table, so imports can reject backups from newer app versions.
+
+## Before data changes: the on-device copy
+
+When a run would change data, the migrator first saves a backup to the
+`adameter-migration-backups` IndexedDB database on the device: the full content
+before the run, plus the list of changed cells with their old and new values.
+Backups are never synced, so the server never holds a copy. If the backup cannot
+be saved, nothing is migrated and the app shows the error screen.
+
+Backups are temporary. `pruneBackups` deletes them after 31 days and keeps the 5
+newest, plus the oldest backup taken before each migration version ran.
+
+## Statuses in the app
+
+| Status       | App behaviour                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| `ready`      | The app runs.                                                                                               |
+| `failed`     | A migration threw. No migrated cell was written and the app stops; the user can retry or download the data. |
+| `newer-data` | The data comes from a newer app version. The user is asked to reload to update.                             |
+
+## Adding a migration
+
+1. Add `src/lib/migrations/NNN-name.ts` exporting a `Migration` with the next
+   `version`, today's `createdAt` and every table and value it reads or writes
+   in `tables` and `values`.
+2. Make it idempotent and deterministic (see above). Read cells defensively:
+   imported backups may hold numbers as text.
+3. Append it to `MIGRATION_REGISTRY.migrations`.
+4. Test it on old data, on new data (no change) and running twice.
+
+## Deleting old migrations
+
+A migration may be deleted once its `createdAt` is more than a month ago
+(`isMigrationDeletable`). Remove it from the registry and raise
+`baselineVersion` to its version, so the app's data version stays the same.
+
+Data older than the oldest remaining migration is not rejected: the remaining
+migrations still run on it, but the conversions of deleted migrations no longer
+happen. Rows only those migrations could convert stay in the store unchanged and
+are skipped by the app's row validation (and by backup imports).
+
+## Revoking a buggy migration
+
+If a released migration turns out to be buggy:
+
+1. Remove it from `migrations` and add its version to `revokedVersions`.
+2. Add a fixed migration with a new, higher version. It must also handle data in
+   the shape from before the buggy migration.
+
+On the next start, every device that ran the buggy migration reverts what that
+run changed, using the change list in its backup: a row is restored only if none
+of its changed cells were edited since. The reverted cells are new local writes,
+so the fix reaches all devices and the server snapshot. The fixed migration then
+runs on the restored data. No manual restore is needed, and the higher version
+locks out devices still running the buggy release until they update.
+
+A revert needs the backup of the device that ran the migration, so a buggy
+migration has to be revoked within the backup lifetime (31 days).

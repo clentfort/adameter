@@ -66,6 +66,7 @@
 		"sonner": "^2.0.7",
 		"tailwindcss": "^4.1.4",
 		"tinybase": "10.1.0",
+		"tinybase-schema-migrations": "workspace:*",
 		"tinybase-synchronizer-partykit-client-encrypted": "workspace:*",
 		"tinybase-synchronizer-partykit-server-encrypted": "workspace:*",
 		"tw-animate-css": "^1.2.8",
