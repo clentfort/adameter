@@ -32,6 +32,20 @@ The app's migrations live in `src/lib/migrations/`, registered in
   required" instead of working on data it does not understand. Exports include
   the table, so imports can reject backups from newer app versions.
 
+## Known limitation
+
+A device that migrates old data later than another device writes newer cells, so
+it can overwrite edits made in between to the same cells. This needs a device
+that holds old data offline while the user edits the migrated data elsewhere.
+
+## App versions from before this system
+
+Those versions run each of their own migrations that has no row in the
+`_migrations` table, and one of them deletes tables and values it doesn't know.
+After every successful run the app marks all of them as applied
+(`src/lib/migrations/legacy-migration-markers.ts`). Remove that once those
+versions are no longer in use.
+
 ## Before data changes: the on-device copy
 
 When a run would change data, the migrator first saves a backup to the
@@ -41,7 +55,8 @@ Backups are never synced, so the server never holds a copy. If the backup cannot
 be saved, nothing is migrated and the app shows the error screen.
 
 Backups are temporary. `pruneBackups` deletes them after 31 days and keeps the 5
-newest, plus the oldest backup taken before each migration version ran.
+newest, plus the oldest backup taken before each migration version ran. The app
+prunes on startup and after every backup it saves.
 
 ## Statuses in the app
 
@@ -57,7 +72,9 @@ newest, plus the oldest backup taken before each migration version ran.
    `version`, today's `createdAt` and every table and value it reads or writes
    in `tables` and `values`.
 2. Make it idempotent and deterministic (see above). Read cells defensively:
-   imported backups may hold numbers as text.
+   imported backups may hold numbers as text. Don't import app code: copy the
+   table ids and helpers you need into the file, so the migration keeps working
+   when the app changes (enforced by ESLint).
 3. Append it to `MIGRATION_REGISTRY.migrations`.
 4. Test it on old data, on new data (no change) and running twice.
 

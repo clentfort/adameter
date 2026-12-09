@@ -23,6 +23,7 @@ import {
 	createAppMigrator,
 	pruneMigrationBackups,
 } from '@/lib/migrations/app-migrator';
+import { addLegacyMigrationMarkers } from '@/lib/migrations/legacy-migration-markers';
 import { resolvePartykitHost } from '@/lib/partykit-host';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import { cloneRoomData } from '@/lib/tinybase-sync/cloning';
@@ -49,11 +50,16 @@ class MigrationBlockedError extends Error {
 	}
 }
 
-async function migrateOrThrow(migrator: Migrator, reason: string) {
+async function migrateOrThrow(
+	store: MergeableStore,
+	migrator: Migrator,
+	reason: string,
+) {
 	const status = await migrator.run(reason);
 	if (status.state !== 'ready') {
 		throw new MigrationBlockedError(status.state);
 	}
+	addLegacyMigrationMarkers(store);
 }
 
 async function clonePreviewDataIfEmpty(
@@ -129,7 +135,7 @@ export function TinybaseProvider({
 					error,
 				);
 			});
-			await migrateOrThrow(migrator, 'local-load');
+			await migrateOrThrow(store, migrator, 'local-load');
 			if (isDisposed) return;
 			stopWatchingMigrations = migrator.watch();
 			pruneMigrationBackups(migrationRef.current!.backups);
@@ -186,7 +192,8 @@ export function TinybaseProvider({
 			joinStrategy: joinStrategyRef.current,
 			onJoinStrategyApplied: resetJoinStrategy,
 			onReady: () => setIsSyncReady(true),
-			prepareMergedSnapshot: () => migrateOrThrow(migrator, 'server-snapshot'),
+			prepareMergedSnapshot: () =>
+				migrateOrThrow(storeRef.current, migrator, 'server-snapshot'),
 			room,
 			store: storeRef.current,
 		});

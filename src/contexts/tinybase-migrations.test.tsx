@@ -131,6 +131,9 @@ function expectNewShape(store: MergeableStore) {
 		type: 'breast',
 	});
 	expect(getDataVersion(store)).toBe(4);
+	// Keeps app versions from before this system from re-running their
+	// migrations on the data.
+	expect(store.getRowIds('_migrations')).toHaveLength(13);
 }
 
 let storeOfApp: MergeableStore | undefined;
