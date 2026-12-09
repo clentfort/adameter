@@ -16,4 +16,4 @@ export const BREAST_COLORS = {
 	right: '#ec4899',
 } as const;
 
-export const BOTTLE_COLOR = '#f97316'; // Orange 500
+export const BOTTLE_COLOR = '#0d9488'; // Teal 600
