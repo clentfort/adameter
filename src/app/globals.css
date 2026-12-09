@@ -18,8 +18,9 @@
 	--color-background: hsl(var(--background));
 	--color-border: hsl(var(--border));
 
-	--color-bottle: #b45309;
-	--color-bottle-dark: #92400e;
+	--color-bottle: #f97316;
+	--color-bottle-dark: #c2410c;
+	--color-bottle-light: #fdba74;
 
 	--color-card: hsl(var(--card));
 	--color-card-foreground: hsl(var(--card-foreground));

@@ -27,19 +27,19 @@ const KIND_CLASS_NAMES: Record<
 		badge: 'bg-bottle-dark',
 		button: 'bg-bottle hover:bg-bottle-dark',
 		card: 'bg-bottle/10 border border-bottle/30',
-		text: 'text-bottle-dark',
+		text: 'text-bottle-dark dark:text-bottle-light',
 	},
 	left: {
 		badge: 'bg-left-breast',
 		button: 'bg-left-breast hover:bg-left-breast-dark',
 		card: 'bg-left-breast/10 border border-left-breast/30',
-		text: 'text-left-breast-dark',
+		text: 'text-left-breast-dark dark:text-left-breast-light',
 	},
 	right: {
 		badge: 'bg-right-breast',
 		button: 'bg-right-breast hover:bg-right-breast-dark',
 		card: 'bg-right-breast/10 border border-right-breast/30',
-		text: 'text-right-breast-dark',
+		text: 'text-right-breast-dark dark:text-right-breast-light',
 	},
 };
 
@@ -250,13 +250,6 @@ function RunningFeedingView({
 					</fbt>
 				</Button>
 			</div>
-			{feeding.type === 'bottle' && (
-				<p className="text-xs text-muted-foreground text-center">
-					<fbt desc="Hint below a running bottle feeding timer">
-						Forgot to stop? You can remove the duration when finishing.
-					</fbt>
-				</p>
-			)}
 		</div>
 	);
 }

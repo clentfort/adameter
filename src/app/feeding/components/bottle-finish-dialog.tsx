@@ -1,27 +1,23 @@
-import type { BottleContents, BottleFeedingSession } from '@/types/feeding';
-import { format } from 'date-fns';
-import { useState } from 'react';
+import type { BottleFeedingSession } from '@/types/feeding';
+import { z } from 'zod';
+import { EntityFormDialog } from '@/components/form/entity-form-dialog';
 import { Button } from '@/components/ui/button';
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { useEntityForm } from '@/hooks/use-entity-form';
 import {
 	useFeedingSession,
-	useRemoveFeedingSession,
 	useUpsertFeedingSession,
 } from '@/hooks/use-feeding-sessions';
-import { useTimeFormat } from '@/hooks/use-time-format';
-import { getFeedingDurationInSeconds } from '@/types/feeding';
-import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import { useBottleAmount } from '../hooks/use-bottle-amount';
-import BottleContentsPicker from './bottle-contents-picker';
+import BottleFields, { isPickableBottleContents } from './bottle-fields';
+
+const bottleFinishSchema = z.object({
+	amount: z.string().refine((value) => value === '' || Number(value) > 0, {
+		message: 'Amount must be positive',
+	}),
+	contents: z.enum(['breastMilk', 'formula']),
+});
+
+type BottleFinishValues = z.infer<typeof bottleFinishSchema>;
 
 interface BottleFinishDialogProps {
 	onClose: () => void;
@@ -50,120 +46,60 @@ function BottleFinishForm({
 	session: BottleFeedingSession;
 }) {
 	const upsertFeedingSession = useUpsertFeedingSession();
-	const removeFeedingSession = useRemoveFeedingSession();
 	const bottleAmount = useBottleAmount();
-	const [timeFormat] = useTimeFormat();
-	const [contents, setContents] = useState<BottleContents>(session.contents);
-	const [amount, setAmount] = useState(bottleAmount.toInput(session.amount));
-	const [hasDuration, setHasDuration] = useState(
-		getFeedingDurationInSeconds(session) > 0,
-	);
+	const form = useEntityForm<BottleFinishValues>(bottleFinishSchema, {
+		amount: bottleAmount.toInput(session.amount),
+		contents: isPickableBottleContents(session.contents)
+			? session.contents
+			: undefined,
+	});
+	const { formState, register, setValue, watch } = form;
+	const contents = watch('contents');
 
-	const timePattern = timeFormat === '24h' ? 'HH:mm' : 'p';
-	const durationInSeconds = getFeedingDurationInSeconds(session);
-
-	const save = () => {
+	const save = (values: BottleFinishValues) => {
 		upsertFeedingSession({
 			...session,
-			amount: bottleAmount.fromInput(amount),
-			contents,
-			endTime: hasDuration ? session.endTime : session.startTime,
+			amount: bottleAmount.fromInput(values.amount),
+			contents: values.contents,
 		});
 		onClose();
 	};
 
-	const discard = () => {
-		removeFeedingSession(session.id);
-		onClose();
-	};
-
 	return (
-		<Dialog onOpenChange={(open) => !open && onClose()} open={true}>
-			<DialogContent className="sm:max-w-[425px]">
-				<DialogHeader>
-					<DialogTitle>
-						<fbt desc="Title of the dialog shown after a bottle feeding was stopped">
-							Bottle done
-						</fbt>
-					</DialogTitle>
-					<DialogDescription className="flex items-center justify-between gap-2">
-						<span>
-							{format(session.startTime, timePattern)}
-							{hasDuration && (
-								<>
-									{' – '}
-									{format(session.endTime, timePattern)}
-									{' · '}
-									{formatDurationAbbreviated(durationInSeconds)}
-								</>
-							)}
-						</span>
-						{durationInSeconds > 0 && (
-							<Button
-								aria-pressed={!hasDuration}
-								onClick={() => setHasDuration(!hasDuration)}
-								size="sm"
-								type="button"
-								variant="outline"
-							>
-								<fbt desc="Toggle to save a bottle feeding without a duration, e.g. when the timer was not stopped in time">
-									No duration
-								</fbt>
-							</Button>
-						)}
-					</DialogDescription>
-				</DialogHeader>
-
-				<div className="grid gap-4 py-2">
-					<div className="space-y-2">
-						<Label>
-							<fbt desc="Label for choosing what a bottle contained, the choice is optional">
-								What was in it? (optional)
-							</fbt>
-						</Label>
-						<BottleContentsPicker onChange={setContents} value={contents} />
-					</div>
-
-					<div className="space-y-2">
-						<Label htmlFor="bottle-amount">
-							{bottleAmount.isImperial ? (
-								<fbt desc="Label for an optional input of how much a baby drank from a bottle in fluid ounces">
-									Amount drunk in fl oz (optional)
-								</fbt>
-							) : (
-								<fbt desc="Label for an optional input of how much a baby drank from a bottle in millilitres">
-									Amount drunk in ml (optional)
-								</fbt>
-							)}
-						</Label>
-						<Input
-							id="bottle-amount"
-							inputMode="decimal"
-							min="0"
-							onChange={(event) => setAmount(event.target.value)}
-							step={bottleAmount.isImperial ? '0.1' : '1'}
-							type="number"
-							value={amount}
-						/>
-					</div>
-				</div>
-
-				<DialogFooter className="flex-col gap-2 sm:flex-col">
-					<Button className="h-12" onClick={save} type="button">
-						<fbt common>Save</fbt>
+		<EntityFormDialog
+			footer={
+				<div className="flex justify-end gap-2 mt-6">
+					<Button onClick={onClose} type="button" variant="outline">
+						<fbt common>Cancel</fbt>
 					</Button>
 					<Button
-						className="h-11 text-destructive"
-						onClick={discard}
-						type="button"
-						variant="ghost"
+						className="bg-bottle hover:bg-bottle-dark"
+						data-testid="save-button"
+						disabled={formState.isSubmitting || !contents}
+						type="submit"
 					>
-						<fbt desc="Button that deletes a bottle feeding that was just stopped">
-							Discard feeding
-						</fbt>
+						<fbt common>Save</fbt>
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</div>
+			}
+			form={form}
+			onClose={onClose}
+			onSave={save}
+			title={
+				<fbt desc="Title of the dialog shown after a bottle feeding was stopped">
+					Bottle done
+				</fbt>
+			}
+		>
+			<div className="grid gap-4 py-4">
+				<BottleFields
+					amount={register('amount')}
+					contents={contents}
+					onContentsChange={(value) =>
+						setValue('contents', value, { shouldValidate: true })
+					}
+				/>
+			</div>
+		</EntityFormDialog>
 	);
 }

@@ -5542,72 +5542,12 @@
         }
       ]
     },
-    "heVHgY/LVoQcKf0nbCDUXA==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Gemischt",
-          "variations": []
-        }
-      ]
-    },
     "rYzMafK+4JhRbjeIU/7a3Q==": {
       "tokens": [],
       "types": [],
       "translations": [
         {
           "translation": "Fläschchen fertig",
-          "variations": []
-        }
-      ]
-    },
-    "hYi/WGfu7fm3ewjgeQ1MPQ==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Ohne Dauer",
-          "variations": []
-        }
-      ]
-    },
-    "wk9hj3D6Y8hQ/i09duylEQ==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Was war drin? (optional)",
-          "variations": []
-        }
-      ]
-    },
-    "coVv7Jvtm9F0krruNAf/3g==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Getrunkene Menge in fl oz (optional)",
-          "variations": []
-        }
-      ]
-    },
-    "CwrBONWus9SHaPCM+xjHdg==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Getrunkene Menge in ml (optional)",
-          "variations": []
-        }
-      ]
-    },
-    "1e286PBoiDZQ5bNhJSZLjg==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Mahlzeit verwerfen",
           "variations": []
         }
       ]
@@ -5632,16 +5572,6 @@
         }
       ]
     },
-    "XWi6ALeiC1t8wXJsFhTNaQ==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Stoppen vergessen? Beim Abschließen können Sie die Dauer entfernen.",
-          "variations": []
-        }
-      ]
-    },
     "/z/5r6kXcJrwVk+NtclDPw==": {
       "tokens": [],
       "types": [],
@@ -5658,6 +5588,36 @@
       "translations": [
         {
           "translation": "Fläschchen",
+          "variations": []
+        }
+      ]
+    },
+    "LBbotmag/la4+eBLVviJRA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Inhalt",
+          "variations": []
+        }
+      ]
+    },
+    "EwNsLkhweP/YHVWdULQ9Fw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Getrunkene Menge (fl oz)",
+          "variations": []
+        }
+      ]
+    },
+    "+a3zHDQm1FXf4T2xS2q+Hg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Getrunkene Menge (ml)",
           "variations": []
         }
       ]

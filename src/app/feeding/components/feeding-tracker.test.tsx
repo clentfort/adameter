@@ -228,7 +228,7 @@ describe('FeedingTracker', () => {
 		expect(screen.getByTestId('feeding-timer')).toBeInTheDocument();
 	});
 
-	it('saves a stopped bottle and lets the user add details', () => {
+	it('saves a stopped bottle and lets the user add details', async () => {
 		const store = createStoreWithChild();
 		store.setValue(STORE_VALUE_UNIT_SYSTEM, 'metric');
 		const startTime = new Date(Date.now() - 10 * 60_000).toISOString();
@@ -244,31 +244,36 @@ describe('FeedingTracker', () => {
 			type: 'bottle',
 		});
 
-		fireEvent.click(screen.getByText('Mixed'));
+		fireEvent.click(screen.getByTestId('formula-radio'));
 		fireEvent.change(screen.getByLabelText(/amount/i), {
 			target: { value: '90' },
 		});
-		fireEvent.click(screen.getByText('No duration'));
-		fireEvent.click(screen.getByText('Save'));
+		fireEvent.click(screen.getByTestId('save-button'));
 
-		expect(store.getRow(TABLE_IDS.FEEDING_SESSIONS, 'bottle-1')).toMatchObject({
-			amount: 90,
-			contents: 'mixed',
-			endTime: startTime,
-			startTime,
-		});
-		expect(screen.queryByText('Bottle done')).toBeNull();
+		await waitFor(() =>
+			expect(
+				store.getRow(TABLE_IDS.FEEDING_SESSIONS, 'bottle-1'),
+			).toMatchObject({ amount: 90, contents: 'formula', startTime }),
+		);
+		await waitFor(() => expect(screen.queryByText('Bottle done')).toBeNull());
 	});
 
-	it('discards a stopped bottle', () => {
+	it('requires choosing what was in the first bottle', () => {
 		const store = createStoreWithChild();
-		setRunningBottle(store, new Date(Date.now() - 60_000).toISOString());
+		store.setRow(TABLE_IDS.ACTIVE_SESSIONS, TIMER_ROW_ID, {
+			contents: 'unspecified',
+			profileId: 'ada',
+			sessionId: 'bottle-1',
+			startTime: new Date(Date.now() - 60_000).toISOString(),
+			type: 'bottle',
+		});
 		renderTracker(store);
 
 		fireEvent.click(screen.getByText('End Feeding'));
-		fireEvent.click(screen.getByText('Discard feeding'));
 
-		expect(store.hasRow(TABLE_IDS.FEEDING_SESSIONS, 'bottle-1')).toBe(false);
+		expect(screen.getByTestId('save-button')).toBeDisabled();
+		fireEvent.click(screen.getByTestId('breastMilk-radio'));
+		expect(screen.getByTestId('save-button')).toBeEnabled();
 	});
 
 	it('resumes a recent bottle', () => {

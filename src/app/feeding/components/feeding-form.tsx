@@ -25,7 +25,7 @@ import {
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import { dateToTimeInputValue } from '@/utils/date-to-time-input-value';
 import { useBottleAmount } from '../hooks/use-bottle-amount';
-import BottleContentsPicker from './bottle-contents-picker';
+import BottleFields, { isPickableBottleContents } from './bottle-fields';
 
 interface FeedingFormProps {
 	defaultType?: FeedingSession['type']; // For new entries.
@@ -146,7 +146,10 @@ export default function FeedingForm({
 					<Button
 						className={SAVE_BUTTON_CLASS_NAMES[kind]}
 						data-testid="save-button"
-						disabled={formState.isSubmitting}
+						disabled={
+							formState.isSubmitting ||
+							(isBottle && !isPickableBottleContents(contents))
+						}
 						type="submit"
 					>
 						<fbt common>Save</fbt>
@@ -231,45 +234,6 @@ export default function FeedingForm({
 					</div>
 				)}
 
-				{isBottle && (
-					<>
-						<div className="space-y-2">
-							<Label>
-								<fbt desc="Label for choosing what a bottle contained, the choice is optional">
-									What was in it? (optional)
-								</fbt>
-							</Label>
-							<BottleContentsPicker
-								onChange={(value) =>
-									setValue('contents', value, { shouldValidate: true })
-								}
-								value={contents}
-							/>
-						</div>
-						<div className="space-y-2">
-							<Label htmlFor="edit-amount">
-								{bottleAmount.isImperial ? (
-									<fbt desc="Label for an optional input of how much a baby drank from a bottle in fluid ounces">
-										Amount drunk in fl oz (optional)
-									</fbt>
-								) : (
-									<fbt desc="Label for an optional input of how much a baby drank from a bottle in millilitres">
-										Amount drunk in ml (optional)
-									</fbt>
-								)}
-							</Label>
-							<Input
-								id="edit-amount"
-								inputMode="decimal"
-								min="0"
-								step={bottleAmount.isImperial ? '0.1' : '1'}
-								type="number"
-								{...register('amount')}
-							/>
-						</div>
-					</>
-				)}
-
 				<DateTimeInputs
 					dateField="date"
 					dateLabel={<fbt desc="Label for a date input">Date</fbt>}
@@ -296,6 +260,16 @@ export default function FeedingForm({
 						{...register('duration')}
 					/>
 				</div>
+
+				{isBottle && (
+					<BottleFields
+						amount={register('amount')}
+						contents={contents}
+						onContentsChange={(value) =>
+							setValue('contents', value, { shouldValidate: true })
+						}
+					/>
+				)}
 
 				<div className="space-y-2">
 					<Label htmlFor="edit-notes">

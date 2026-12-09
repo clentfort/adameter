@@ -144,7 +144,7 @@ describe('FeedingForm', () => {
 		);
 
 		fireEvent.click(screen.getByTestId('bottle-radio'));
-		fireEvent.click(screen.getByText('Formula'));
+		fireEvent.click(screen.getByTestId('formula-radio'));
 		fireEvent.change(screen.getByLabelText(/amount/i), {
 			target: { value: '120' },
 		});

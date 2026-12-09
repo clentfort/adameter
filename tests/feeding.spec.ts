@@ -37,7 +37,7 @@ test.describe('Feeding Page', () => {
 
 		await page.getByRole('button', { name: 'End Feeding' }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: 'Formula' }).click();
+		await dialog.getByRole('radio', { name: 'Formula' }).click();
 		await dialog.getByRole('button', { name: 'Save' }).click();
 
 		const entry = page.getByTestId('feeding-history-entry');
