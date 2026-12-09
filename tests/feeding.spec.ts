@@ -45,6 +45,28 @@ test.describe('Feeding Page', () => {
 		await expect(entry.getByText('Formula')).toBeVisible();
 	});
 
+	test('should pump one side while feeding from the other', async ({
+		page,
+	}) => {
+		await page.getByTestId('start-pump-left').click();
+		await expect(page.getByTestId('pump-timer-left')).toBeVisible();
+		await expect(
+			page.getByRole('button', { name: 'Left Breast' }),
+		).toBeHidden();
+
+		await page.getByRole('button', { name: 'Right Breast' }).click();
+		await expect(page.getByTestId('feeding-timer')).toBeVisible();
+
+		await page.getByRole('button', { name: 'End Pumping' }).click();
+		const dialog = page.getByRole('dialog');
+		await dialog.getByTestId('pump-amount').fill('2');
+		await dialog.getByRole('button', { name: 'Save' }).click();
+
+		const entry = page.getByTestId('pumping-history-entry');
+		await expect(entry.getByText('2 fl oz')).toBeVisible();
+		await expect(page.getByTestId('feeding-timer')).toBeVisible();
+	});
+
 	test('should manually add a feeding entry', async ({ page }) => {
 		await addManualFeedingEntry(page, { breast: 'right', minutes: 15 });
 

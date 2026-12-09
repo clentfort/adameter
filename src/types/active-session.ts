@@ -1,5 +1,7 @@
+import type { PumpingSide } from './pumping';
 import { z } from 'zod';
 import { bottleContentsSchema } from './feeding';
+import { pumpingSideSchema } from './pumping';
 
 /**
  * Timers that are running right now live in the active sessions table, one
@@ -31,3 +33,17 @@ export const runningFeedingSchema = z.discriminatedUnion('type', [
 ]);
 
 export type RunningFeeding = z.infer<typeof runningFeedingSchema>;
+
+// Pumping belongs to the household, so there is one pump timer per side
+// for everyone.
+export function getPumpTimerRowId(side: PumpingSide): string {
+	return `pump:${side}`;
+}
+
+export const runningPumpSchema = z.object({
+	sessionId: z.string().min(1), // Id of the pumping session saved on stop.
+	side: pumpingSideSchema,
+	startTime: z.string().min(1),
+});
+
+export type RunningPump = z.infer<typeof runningPumpSchema>;
