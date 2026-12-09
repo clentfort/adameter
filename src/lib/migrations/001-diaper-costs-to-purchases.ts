@@ -1,7 +1,13 @@
 import type { Migration } from 'tinybase-schema-migrations';
 import { format } from 'date-fns';
-import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { readNumber, readTimestamp } from './cells';
+
+// Copied from the app so this migration keeps working when the app changes.
+const TABLE_IDS = {
+	DIAPER_CHANGES: 'diaperChanges',
+	DIAPER_PRODUCTS: 'diaperProducts',
+	DIAPER_PURCHASES: 'diaperPurchases',
+} as const;
 
 export function getEstimatedPurchaseId(productId: string): string {
 	return `estimated-${productId}`;

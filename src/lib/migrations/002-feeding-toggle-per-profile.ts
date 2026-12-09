@@ -1,5 +1,9 @@
 import type { Migration } from 'tinybase-schema-migrations';
-import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
+
+// Copied from the app so this migration keeps working when the app changes.
+const TABLE_IDS = {
+	PROFILES: 'profiles',
+} as const;
 
 export const LEGACY_SHOW_FEEDING_VALUE = 'showFeeding';
 

@@ -1,6 +1,10 @@
 import type { Migration } from 'tinybase-schema-migrations';
-import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { readNumber, readTimestamp } from './cells';
+
+// Copied from the app so this migration keeps working when the app changes.
+const TABLE_IDS = {
+	FEEDING_SESSIONS: 'feedingSessions',
+} as const;
 
 /**
  * Feeding sessions used to be breastfeeds only, without a `type`, and stored

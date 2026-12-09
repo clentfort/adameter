@@ -1,7 +1,15 @@
 import type { Migration } from 'tinybase-schema-migrations';
 import { z } from 'zod';
-import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
-import { getFeedingTimerRowId } from '@/types/active-session';
+
+// Copied from the app so this migration keeps working when the app changes.
+const TABLE_IDS = {
+	ACTIVE_SESSIONS: 'activeSessions',
+	PROFILES: 'profiles',
+} as const;
+
+function getFeedingTimerRowId(profileId: string): string {
+	return `feeding:${profileId}`;
+}
 
 export const LEGACY_FEEDING_IN_PROGRESS_VALUE = 'feedingInProgress';
 
