@@ -18,7 +18,15 @@ export function createAppMigrator(
 	),
 ): { backups: BackupStorage; migrator: Migrator } {
 	const migrator = createMigrator({
-		backups,
+		// Prune after every save: old app versions writing old shapes can
+		// trigger many runs, each with its own backup.
+		backups: {
+			...backups,
+			save: async (backup) => {
+				await backups.save(backup);
+				pruneMigrationBackups(backups);
+			},
+		},
 		onError: (error) => logger.error('[MIGRATIONS]', error),
 		registry: MIGRATION_REGISTRY,
 		store,
