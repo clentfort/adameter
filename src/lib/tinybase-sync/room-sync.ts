@@ -13,9 +13,6 @@ import {
 import { logger } from '@/lib/logger';
 import { PARTYKIT_HOST } from '@/lib/partykit-host';
 import { TINYBASE_PARTYKIT_PARTY } from '@/lib/tinybase-sync/constants';
-import { repairMissingProfileIds } from '@/migrations/2026-06-05-consolidate-duplicate-profiles';
-import { runMigrationsIfNeeded } from '@/migrations/run-if-needed';
-import { getDeviceId } from '@/utils/device-id';
 
 const SNAPSHOT_SAVE_INTERVAL_MS = 30_000;
 
@@ -58,7 +55,6 @@ export function startRoomSync({
 	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let isBootstrapping = false;
 
-	const deviceId = getDeviceId();
 	const initialJoinStrategy = joinStrategy;
 
 	const connectRoomSync = async () => {
@@ -128,11 +124,6 @@ export function startRoomSync({
 					onJoinStrategyApplied();
 				}
 
-				// Run migrations and repair rows written by pre-profile clients after
-				// merging remote data.
-				await runMigrationsIfNeeded(store, { deviceId });
-				repairMissingProfileIds(store);
-
 				if (didLoad) {
 					// Push the merged state back so other clients can pick it up.
 					saveSnapshot('Failed to save snapshot after bootstrap:');
@@ -150,8 +141,6 @@ export function startRoomSync({
 		};
 
 		// Initial bootstrap: load + merge the server snapshot before we start sync.
-		// This runs before we register the reconnect listener so migrations always
-		// complete before the synchronizer starts.
 		const didLoadInitialSnapshot = await bootstrap(true);
 
 		if (isDisposed) return;
@@ -200,9 +189,7 @@ export function startRoomSync({
 		// Re-bootstrap whenever the WebSocket reconnects.  PartySocket
 		// auto-reconnects after network drops; on each reconnect we re-fetch
 		// the server snapshot so we pick up changes from peers that were
-		// online while we were offline.  We register this listener only
-		// after the initial setup is complete so migrations always finish
-		// before the synchronizer starts.
+		// online while we were offline.
 		handleOpen = () => {
 			logger.log(
 				'[SYNC] WebSocket reconnected, re-bootstrapping from server snapshot...',

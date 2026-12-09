@@ -17,9 +17,6 @@ import {
 } from '@/lib/tinybase-sync/constants';
 import { startRoomSync } from '@/lib/tinybase-sync/room-sync';
 import { isStoreDataEmpty } from '@/lib/tinybase-sync/store-utils';
-import { repairMissingProfileIds } from '@/migrations/2026-06-05-consolidate-duplicate-profiles';
-import { runMigrationsIfNeeded } from '@/migrations/run-if-needed';
-import { getDeviceId } from '@/utils/device-id';
 import { DataSynchronizationContext } from './data-synchronization-context';
 
 const defaultStore = createMergeableStore();
@@ -90,13 +87,6 @@ export function TinybaseProvider({ children }: TinybaseProviderProps) {
 			) {
 				setItem(STORAGE_KEYS.SELECTED_PROFILE_ID, localSelectedProfileId);
 			}
-
-			const startMigrations = performance.now();
-			await runMigrationsIfNeeded(store, { deviceId: getDeviceId() });
-			repairMissingProfileIds(store);
-			logger.log(
-				`[PERF] Initial local migrations took ${(performance.now() - startMigrations).toFixed(2)}ms`,
-			);
 
 			if (!isDisposed) {
 				setIsLocalReady(true);
