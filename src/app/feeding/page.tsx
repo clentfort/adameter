@@ -8,7 +8,8 @@ import {
 } from '@/hooks/use-feeding-sessions';
 import { useHistoryRangeParams } from '@/hooks/use-history-range';
 import { useRequireProfileFeature } from '@/hooks/use-profile-features';
-import FeedingForm from './components/feeding-form';
+import { useUpsertPumpingSession } from '@/hooks/use-pumping-sessions';
+import AddEntryDialog from './components/add-entry-dialog';
 import FeedingHistoryList from './components/feeding-history-list';
 import FeedingTracker from './components/feeding-tracker';
 import { useNextBreast } from './hooks/use-next-breast';
@@ -18,6 +19,7 @@ export default function Feedings() {
 	useRequireProfileFeature('feeding');
 	const [isAddEntryDialogOpen, setIsAddEntryDialogOpen] = useState(false);
 	const upsertFeedingSession = useUpsertFeedingSession();
+	const upsertPumpingSession = useUpsertPumpingSession();
 	const nextBreast = useNextBreast();
 	const resumableSession = useResumableSession();
 	const latestFeedingSession = useLatestFeedingSessionRecord();
@@ -48,20 +50,14 @@ export default function Feedings() {
 			</div>
 
 			{isAddEntryDialogOpen && (
-				<FeedingForm
-					defaultType={
+				<AddEntryDialog
+					defaultFeedingType={
 						latestFeedingSession ? latestFeedingSession.type : 'breast'
 					}
+					nextBreast={nextBreast}
 					onClose={() => setIsAddEntryDialogOpen(false)}
-					onSave={(change) => {
-						upsertFeedingSession(change);
-						setIsAddEntryDialogOpen(false);
-					}}
-					title={
-						<fbt desc="Title of the dialog to manually add a previous feeding session">
-							Add Feeding Entry
-						</fbt>
-					}
+					onSaveFeeding={upsertFeedingSession}
+					onSavePumping={upsertPumpingSession}
 				/>
 			)}
 		</>

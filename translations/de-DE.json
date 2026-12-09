@@ -5791,6 +5791,36 @@
           "variations": []
         }
       ]
+    },
+    "xl/2xm/pKqDv7YR3vLTIIg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Stillen",
+          "variations": []
+        }
+      ]
+    },
+    "Qr28f12V35wBlc4Nx/SQew==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Abpumpen",
+          "variations": []
+        }
+      ]
+    },
+    "FtGKfLfqQGH5w+V0d44eTA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Abpump-Eintrag hinzufügen",
+          "variations": []
+        }
+      ]
     }
   }
 }

@@ -25,13 +25,17 @@ import { PUMP_SAVE_BUTTON_CLASS_NAMES } from './pump-finish-dialog';
 import PumpingSideLabel from './pumping-side-label';
 
 interface PumpingFormProps {
+	defaultSide?: PumpingSide; // For new entries.
+	header?: ReactNode; // Shown above the fields.
 	onClose: () => void;
 	onSave: (session: PumpingSession) => void;
-	session: PumpingSession;
+	session?: PumpingSession;
 	title: ReactNode;
 }
 
 export default function PumpingForm({
+	defaultSide = 'left',
+	header,
 	onClose,
 	onSave,
 	session,
@@ -41,16 +45,16 @@ export default function PumpingForm({
 	const amount = useBottleAmount();
 	const defaultValues = useMemo<PumpingFormValues>(
 		() => ({
-			amount: amount.toInput(session.amount),
-			date: dateToDateInputValue(session.startTime),
-			duration: Math.round(
-				getFeedingDurationInSeconds(session) / 60,
-			).toString(),
-			notes: session.notes ?? '',
-			side: session.side,
-			time: dateToTimeInputValue(session.startTime),
+			amount: amount.toInput(session?.amount),
+			date: dateToDateInputValue(session?.startTime ?? new Date()),
+			duration: session
+				? Math.round(getFeedingDurationInSeconds(session) / 60).toString()
+				: '',
+			notes: session?.notes ?? '',
+			side: session?.side ?? defaultSide,
+			time: dateToTimeInputValue(session?.startTime ?? new Date()),
 		}),
-		[amount, session],
+		[amount, defaultSide, session],
 	);
 
 	const form = useEntityForm<PumpingFormValues, undefined, PumpingFormData>(
@@ -65,7 +69,7 @@ export default function PumpingForm({
 			...session,
 			amount: amount.fromInput(values.amount),
 			endTime: values.endTime,
-			id: session.id || nanoid(),
+			id: session?.id ?? nanoid(),
 			notes: values.notes,
 			side: values.side,
 			startTime: values.startTime,
@@ -96,6 +100,7 @@ export default function PumpingForm({
 			title={title}
 		>
 			<div className="grid gap-4 py-4">
+				{header}
 				<div className="space-y-2">
 					<Label>
 						<fbt desc="Label for a radio group to choose which breast was pumped">

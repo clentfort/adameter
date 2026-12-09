@@ -160,4 +160,48 @@ describe('FeedingTracker pumping', () => {
 				Date.parse(saved.startTime as string),
 		).toBe(15 * 60_000);
 	});
+
+	it('resumes a pump stopped a moment ago and keeps its amount', () => {
+		const store = createStore();
+		store.setRow(TABLE_IDS.PUMPING_SESSIONS, 'pump-1', {
+			amount: 40,
+			endTime: new Date(Date.now() - 2 * 60_000).toISOString(),
+			side: 'left',
+			startTime: START_TIME,
+		});
+		renderTracker(store);
+
+		expect(screen.getByText('Resume')).toBeInTheDocument();
+		fireEvent.click(screen.getByTestId('start-pump-left'));
+
+		expect(store.getRow(TABLE_IDS.ACTIVE_SESSIONS, LEFT_PUMP)).toMatchObject({
+			sessionId: 'pump-1',
+			startTime: START_TIME,
+		});
+
+		fireEvent.click(screen.getByText('End Pumping'));
+
+		expect(store.getRow(TABLE_IDS.PUMPING_SESSIONS, 'pump-1')).toMatchObject({
+			amount: 40,
+			side: 'left',
+			startTime: START_TIME,
+		});
+	});
+
+	it("doesn't offer to resume a pump stopped long ago", () => {
+		const store = createStore();
+		store.setRow(TABLE_IDS.PUMPING_SESSIONS, 'pump-1', {
+			endTime: new Date(Date.now() - 10 * 60_000).toISOString(),
+			side: 'left',
+			startTime: START_TIME,
+		});
+		renderTracker(store);
+
+		expect(screen.queryByText('Resume')).toBeNull();
+		fireEvent.click(screen.getByTestId('start-pump-left'));
+
+		expect(
+			store.getCell(TABLE_IDS.ACTIVE_SESSIONS, LEFT_PUMP, 'sessionId'),
+		).not.toBe('pump-1');
+	});
 });

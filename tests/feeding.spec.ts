@@ -67,6 +67,22 @@ test.describe('Feeding Page', () => {
 		await expect(page.getByTestId('feeding-timer')).toBeVisible();
 	});
 
+	test('should add a past pumping session from the history', async ({
+		page,
+	}) => {
+		await page.getByRole('button', { name: 'Add Entry' }).click();
+		const dialog = page.getByRole('dialog');
+		await dialog.getByTestId('add-pumping-tab').click();
+		await dialog.getByTestId('pump-left-radio').click({ force: true });
+		await dialog.getByLabel('Duration (minutes)').fill('20', { force: true });
+		await dialog.getByTestId('pump-amount').fill('3');
+		await dialog.getByRole('button', { name: 'Save' }).click();
+
+		const entry = page.getByTestId('pumping-history-entry');
+		await expect(entry.getByText('3 fl oz')).toBeVisible();
+		await expect(entry.getByText('20 min')).toBeVisible();
+	});
+
 	test('should manually add a feeding entry', async ({ page }) => {
 		await addManualFeedingEntry(page, { breast: 'right', minutes: 15 });
 
