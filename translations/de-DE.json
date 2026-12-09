@@ -5821,6 +5821,96 @@
           "variations": []
         }
       ]
+    },
+    "bQrfhVSlA0XJmNEFqF3O9A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Deine Daten konnten nicht aktualisiert werden",
+          "variations": []
+        }
+      ]
+    },
+    "fBBFubJy11MoagrUB8v2JQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Diese App-Version muss deine Daten aktualisieren, aber die Aktualisierung ist fehlgeschlagen. Deine Daten wurden nicht verändert. Versuche es erneut oder lade deine Daten herunter, um eine Kopie zu behalten.",
+          "variations": []
+        }
+      ]
+    },
+    "mBAcoI5WhzBQKAOhLJj0sQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Der Download ist fehlgeschlagen.",
+          "variations": []
+        }
+      ]
+    },
+    "xIHXfY4//jeTYcy9Ya6AMQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Erneut versuchen",
+          "variations": []
+        }
+      ]
+    },
+    "tVveoDKZxOexLVQTTcC5ug==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Daten herunterladen",
+          "variations": []
+        }
+      ]
+    },
+    "t6Y4ew6NBWG5zhABmA0u9Q==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Aktualisierung erforderlich",
+          "variations": []
+        }
+      ]
+    },
+    "kLS9PdB45lFCledT0fl0Iw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Deine Daten wurden von einer neueren Version von AdaMeter gespeichert. Lade die App neu, um die neueste Version zu erhalten. Bis dahin bleiben deine Daten sicher.",
+          "variations": []
+        }
+      ]
+    },
+    "8YmbG2bp2l3jQd2k9F2M3Q==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "App neu laden",
+          "variations": []
+        }
+      ]
+    },
+    "H/8OaEJmJuoTKhprv7PcGw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Diese Sicherung wurde mit einer neueren Version von AdaMeter erstellt. Lade die App neu, um sie zu aktualisieren, und versuche es dann erneut.",
+          "variations": []
+        }
+      ]
     }
   }
 }

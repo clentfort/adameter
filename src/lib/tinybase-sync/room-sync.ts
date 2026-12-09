@@ -20,6 +20,13 @@ export interface StartRoomSyncOptions {
 	joinStrategy: JoinStrategy;
 	onJoinStrategyApplied: () => void;
 	onReady: () => void;
+	/**
+	 * Runs after a server snapshot was merged into the store and before the
+	 * merged state is saved back, for example to migrate old data. Throwing
+	 * stops the snapshot from being saved; on the initial load it also keeps
+	 * sync from starting.
+	 */
+	prepareMergedSnapshot?: () => Promise<void>;
 	room: string;
 	store: MergeableStore;
 }
@@ -43,6 +50,7 @@ export function startRoomSync({
 	joinStrategy,
 	onJoinStrategyApplied,
 	onReady,
+	prepareMergedSnapshot,
 	room,
 	store,
 }: StartRoomSyncOptions): () => void {
@@ -115,6 +123,11 @@ export function startRoomSync({
 				);
 
 				if (isDisposed) return;
+
+				if (didLoad && prepareMergedSnapshot) {
+					await prepareMergedSnapshot();
+					if (isDisposed) return;
+				}
 
 				if (isInitial) {
 					// After initial merge/clear, revert to overwrite for subsequent reconnects.

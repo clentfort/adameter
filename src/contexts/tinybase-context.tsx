@@ -1,13 +1,28 @@
 'use client';
 
 import type { MergeableStore } from 'tinybase';
+import type { BackupStorage, Migrator } from 'tinybase-schema-migrations';
 import type { Persister } from 'tinybase/persisters';
-import { useContext, useEffect, useRef, useState } from 'react';
+import {
+	useContext,
+	useEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from 'react';
 import { createMergeableStore } from 'tinybase';
 import { createIndexedDbPersister } from 'tinybase/persisters/persister-indexed-db';
 import { Provider } from 'tinybase/ui-react';
+import {
+	MigrationFailedScreen,
+	UpdateRequiredScreen,
+} from '@/components/migration-status-screen';
 import { SplashScreen } from '@/components/splash-screen';
 import { logger } from '@/lib/logger';
+import {
+	createAppMigrator,
+	pruneMigrationBackups,
+} from '@/lib/migrations/app-migrator';
 import { resolvePartykitHost } from '@/lib/partykit-host';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import { cloneRoomData } from '@/lib/tinybase-sync/cloning';
@@ -22,7 +37,23 @@ import { DataSynchronizationContext } from './data-synchronization-context';
 const defaultStore = createMergeableStore();
 
 interface TinybaseProviderProps {
+	/** Where pre-migration copies are kept. Defaults to IndexedDB. */
+	backupStorage?: BackupStorage;
 	children: React.ReactNode;
+}
+
+class MigrationBlockedError extends Error {
+	constructor(state: string) {
+		super(`Data migration did not complete (${state}).`);
+		this.name = 'MigrationBlockedError';
+	}
+}
+
+async function migrateOrThrow(migrator: Migrator, reason: string) {
+	const status = await migrator.run(reason);
+	if (status.state !== 'ready') {
+		throw new MigrationBlockedError(status.state);
+	}
 }
 
 async function clonePreviewDataIfEmpty(
@@ -48,18 +79,30 @@ async function clonePreviewDataIfEmpty(
 	}
 }
 
-export function TinybaseProvider({ children }: TinybaseProviderProps) {
+export function TinybaseProvider({
+	backupStorage,
+	children,
+}: TinybaseProviderProps) {
 	const { isHydrated, joinStrategy, resetJoinStrategy, room } = useContext(
 		DataSynchronizationContext,
 	);
 	const joinStrategyRef = useRef(joinStrategy);
 	joinStrategyRef.current = joinStrategy;
 	const storeRef = useRef<MergeableStore>(defaultStore);
+	const migrationRef = useRef<ReturnType<typeof createAppMigrator>>(null);
+	migrationRef.current ??= createAppMigrator(storeRef.current, backupStorage);
+	const { migrator } = migrationRef.current;
+	const migrationStatus = useSyncExternalStore(
+		migrator.subscribe,
+		migrator.getStatus,
+		migrator.getStatus,
+	);
 	const [isLocalReady, setIsLocalReady] = useState(false);
 	const [isSyncReady, setIsSyncReady] = useState(false);
 
 	useEffect(() => {
 		let isDisposed = false;
+		let stopWatchingMigrations: (() => void) | undefined;
 
 		const store = storeRef.current;
 		const localPersister = createIndexedDbPersister(
@@ -75,6 +118,21 @@ export function TinybaseProvider({ children }: TinybaseProviderProps) {
 			);
 
 			await clonePreviewDataIfEmpty(store, localPersister);
+
+			// Data may be in the shape of any older app version. Never run the
+			// app or save anything before it is migrated.
+			await migrator.revertRevokedMigrations().catch((error: unknown) => {
+				// Without a revert the data stays as the revoked migration left it,
+				// which is no worse than before. Migrating must still go ahead.
+				logger.error(
+					'[MIGRATIONS] Failed to revert revoked migrations:',
+					error,
+				);
+			});
+			await migrateOrThrow(migrator, 'local-load');
+			if (isDisposed) return;
+			stopWatchingMigrations = migrator.watch();
+			pruneMigrationBackups(migrationRef.current!.backups);
 
 			await localPersister.startAutoSave();
 
@@ -93,7 +151,12 @@ export function TinybaseProvider({ children }: TinybaseProviderProps) {
 			}
 		};
 
-		void initialize().catch(() => {
+		void initialize().catch((error: unknown) => {
+			if (error instanceof MigrationBlockedError) {
+				// The migration status screen explains what happened.
+				logger.error('[MIGRATIONS] Local data was not migrated:', error);
+				return;
+			}
 			if (!isDisposed) {
 				setIsLocalReady(true);
 			}
@@ -101,10 +164,11 @@ export function TinybaseProvider({ children }: TinybaseProviderProps) {
 
 		return () => {
 			isDisposed = true;
+			stopWatchingMigrations?.();
 			void localPersister.stopAutoSave();
 			void localPersister.destroy();
 		};
-	}, []);
+	}, [migrator]);
 
 	useEffect(() => {
 		if (!isHydrated || !isLocalReady) {
@@ -122,10 +186,11 @@ export function TinybaseProvider({ children }: TinybaseProviderProps) {
 			joinStrategy: joinStrategyRef.current,
 			onJoinStrategyApplied: resetJoinStrategy,
 			onReady: () => setIsSyncReady(true),
+			prepareMergedSnapshot: () => migrateOrThrow(migrator, 'server-snapshot'),
 			room,
 			store: storeRef.current,
 		});
-	}, [isHydrated, isLocalReady, resetJoinStrategy, room]);
+	}, [isHydrated, isLocalReady, migrator, resetJoinStrategy, room]);
 
 	useEffect(() => {
 		if (typeof window !== 'undefined') {
@@ -142,6 +207,14 @@ export function TinybaseProvider({ children }: TinybaseProviderProps) {
 			}
 		}
 	}, [isLocalReady]);
+
+	if (migrationStatus.state === 'failed') {
+		return <MigrationFailedScreen store={storeRef.current} />;
+	}
+
+	if (migrationStatus.state === 'newer-data') {
+		return <UpdateRequiredScreen />;
+	}
 
 	if (!isHydrated || !isLocalReady || !isSyncReady) {
 		return <SplashScreen />;
