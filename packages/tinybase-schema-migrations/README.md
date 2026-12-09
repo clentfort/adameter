@@ -3,7 +3,7 @@
 Data migrations for a TinyBase store that is synced between devices which may
 run different app versions and stay offline for a long time.
 
-The app's migrations live in `src/lib/migrations/`, registered in
+The app's migrations live in `src/lib/migrations/steps/`, registered in
 `src/lib/migrations/registry.ts`.
 
 ## How it works
@@ -45,8 +45,11 @@ The app's migrations live in `src/lib/migrations/`, registered in
 Those versions run each of their own migrations that has no row in the
 `_migrations` table, and one of them deletes tables and values it doesn't know.
 After every successful run the app marks all of them as applied
-(`src/lib/migrations/legacy-migration-markers.ts`). Remove that once those
-versions are no longer in use.
+(`src/lib/migrations/legacy-migration-markers.ts`).
+
+This is temporary: delete it with the migrations of the same date, one month
+after release. The marker rows already written stay in the data, so rooms opened
+by this release in the meantime stay protected.
 
 ## Before data changes: the on-device copy
 
@@ -70,15 +73,16 @@ prunes on startup and after every backup it saves.
 
 ## Adding a migration
 
-1. Add `src/lib/migrations/NNN-name.ts` exporting a `Migration` with the next
-   `version`, today's `createdAt` and every table and value it reads or writes
-   in `tables` and `values`.
+1. Add `src/lib/migrations/steps/NNN-name.ts` exporting a `Migration` with the
+   next `version`, today's `createdAt` and every table and value it reads or
+   writes in `tables` and `values`.
 2. Make it idempotent and deterministic (see above). Read cells defensively:
    imported backups may hold numbers as text. Don't import app code: copy the
    table ids and helpers you need into the file, so the migration keeps working
    when the app changes (enforced by ESLint).
 3. Append it to `MIGRATION_REGISTRY.migrations`.
-4. Test it on old data, on new data (no change) and running twice.
+4. Add `steps/NNN-name.test.ts`: test it on every old shape, on new data (no
+   change), on unusable data and running twice.
 
 ## Deleting old migrations
 

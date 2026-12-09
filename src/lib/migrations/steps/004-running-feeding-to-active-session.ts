@@ -11,7 +11,7 @@ function getFeedingTimerRowId(profileId: string): string {
 	return `feeding:${profileId}`;
 }
 
-export const LEGACY_FEEDING_IN_PROGRESS_VALUE = 'feedingInProgress';
+const LEGACY_FEEDING_IN_PROGRESS_VALUE = 'feedingInProgress';
 
 const legacyFeedingInProgressSchema = z.object({
 	breast: z.enum(['left', 'right']),

@@ -5,7 +5,7 @@ const TABLE_IDS = {
 	PROFILES: 'profiles',
 } as const;
 
-export const LEGACY_SHOW_FEEDING_VALUE = 'showFeeding';
+const LEGACY_SHOW_FEEDING_VALUE = 'showFeeding';
 
 /**
  * A global `showFeeding` value used to hide feeding for everyone. Each child

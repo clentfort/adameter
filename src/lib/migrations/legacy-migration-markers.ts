@@ -24,7 +24,10 @@ const LEGACY_MIGRATION_IDS = [
  * migrations that has no row in `_migrations`. One of them deletes every
  * table and value it doesn't know, such as the data version. Marking all of
  * them as applied keeps those clients from running them on current data.
- * Remove this once those app versions are no longer in use.
+ *
+ * Temporary: delete this file and its call in `tinybase-context.tsx` together
+ * with the migrations created on 2026-12-09, one month after release. Rows
+ * already written stay in the data.
  */
 export function addLegacyMigrationMarkers(store: Store): void {
 	const missingIds = LEGACY_MIGRATION_IDS.filter(

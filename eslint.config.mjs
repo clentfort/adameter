@@ -27,7 +27,7 @@ const eslintConfig = defineConfig([
 		},
 	},
 	{
-		files: ['src/lib/migrations/[0-9]*.ts', 'src/lib/migrations/cells.ts'],
+		files: ['src/lib/migrations/steps/*.ts'],
 		ignores: ['**/*.test.ts'],
 		rules: {
 			'no-restricted-imports': [
@@ -35,7 +35,7 @@ const eslintConfig = defineConfig([
 				{
 					patterns: [
 						{
-							group: ['@/*', '../*'],
+							group: ['@/*', '../*', './*'],
 							message:
 								'Migrations must not change with the app. Copy constants and helpers into the migration instead.',
 						},

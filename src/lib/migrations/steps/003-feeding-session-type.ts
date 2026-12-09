@@ -1,10 +1,23 @@
+import type { Cell } from 'tinybase';
 import type { Migration } from 'tinybase-schema-migrations';
-import { readNumber, readTimestamp } from './cells';
 
 // Copied from the app so this migration keeps working when the app changes.
 const TABLE_IDS = {
 	FEEDING_SESSIONS: 'feedingSessions',
 } as const;
+
+/** Reads a number cell that older versions or CSV imports stored as text. */
+function readNumber(cell: Cell | undefined): number | undefined {
+	if (typeof cell === 'number') return cell;
+	if (typeof cell !== 'string' || cell.trim().length === 0) return undefined;
+	return Number(cell.trim());
+}
+
+function readTimestamp(cell: Cell | undefined): number | undefined {
+	if (typeof cell !== 'string' || cell.length === 0) return undefined;
+	const time = Date.parse(cell);
+	return Number.isFinite(time) ? time : undefined;
+}
 
 /**
  * Feeding sessions used to be breastfeeds only, without a `type`, and stored
