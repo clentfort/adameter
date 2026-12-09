@@ -28,6 +28,7 @@ describe('planMigrations', () => {
 					cellId: 'kind',
 					rowId: 'fido',
 					tableId: 'pets',
+					version: 1,
 				},
 				{
 					after: 'dog',
@@ -35,6 +36,7 @@ describe('planMigrations', () => {
 					cellId: 'species',
 					rowId: 'fido',
 					tableId: 'pets',
+					version: 1,
 				},
 				{
 					after: 'Ada',
@@ -42,11 +44,12 @@ describe('planMigrations', () => {
 					cellId: 'name',
 					rowId: 'default',
 					tableId: 'owners',
+					version: 2,
 				},
 			]),
 		);
 		expect(plan.changes.values).toEqual([
-			{ after: undefined, before: 'Ada', valueId: 'defaultOwner' },
+			{ after: undefined, before: 'Ada', valueId: 'defaultOwner', version: 2 },
 		]);
 	});
 

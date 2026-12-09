@@ -1,4 +1,5 @@
 import type { Content, Id, Store } from 'tinybase';
+import type { MigrationTouches } from './stamps';
 import type {
 	CellChange,
 	MigrationChanges,
@@ -15,6 +16,7 @@ import {
 	setDataVersion,
 	VERSION_TABLE_ID,
 } from './registry';
+import { isMergeableStore, stampChanges, toMergeableChanges } from './stamps';
 
 interface Scope {
 	tableIds: Id[];
@@ -49,18 +51,41 @@ export function touchesScope(
 	return false;
 }
 
+const getCellKey = (tableId: Id, rowId: Id, cellId: Id) =>
+	JSON.stringify([tableId, rowId, cellId]);
+const getValueKey = (valueId: Id) => JSON.stringify([valueId]);
+
 /**
  * Runs every migration in order on `store`. Returns the versions of the
- * migrations that changed something.
+ * migrations that changed something, and what each of them changed.
  */
-function runMigrations(store: Store, registry: MigrationRegistry): number[] {
+function runMigrations(
+	store: Store,
+	registry: MigrationRegistry,
+): { changedVersions: number[]; touches: MigrationTouches[] } {
 	const changedVersions: number[] = [];
+	const touches: MigrationTouches[] = [];
 	for (const migration of registry.migrations) {
-		let changed = false;
+		const touched: MigrationTouches = {
+			keys: new Set(),
+			rows: [],
+			valueIds: [],
+			version: migration.version,
+		};
 		const listenerId = store.addDidFinishTransactionListener(() => {
 			const [tables, values] = store.getTransactionChanges();
-			changed ||=
-				Object.keys(tables).length > 0 || Object.keys(values).length > 0;
+			for (const [tableId, rows] of Object.entries(tables)) {
+				for (const [rowId, cells] of Object.entries(rows ?? {})) {
+					touched.rows.push([tableId, rowId]);
+					for (const cellId of Object.keys(cells ?? {})) {
+						touched.keys.add(getCellKey(tableId, rowId, cellId));
+					}
+				}
+			}
+			for (const valueId of Object.keys(values)) {
+				touched.valueIds.push(valueId);
+				touched.keys.add(getValueKey(valueId));
+			}
 		});
 		try {
 			store.transaction(() => migration.migrate(store));
@@ -69,9 +94,33 @@ function runMigrations(store: Store, registry: MigrationRegistry): number[] {
 		} finally {
 			store.delListener(listenerId);
 		}
-		if (changed) changedVersions.push(migration.version);
+		if (touched.rows.length > 0 || touched.valueIds.length > 0) {
+			changedVersions.push(migration.version);
+			touches.push(touched);
+		}
 	}
-	return changedVersions;
+	return { changedVersions, touches };
+}
+
+/** The version of the last migration that touched each cell or value. */
+function attribute(
+	changes: MigrationChanges,
+	touches: readonly MigrationTouches[],
+): MigrationChanges {
+	const findVersion = (key: string) =>
+		[...touches].reverse().find(({ keys }) => keys.has(key))?.version;
+	return {
+		cells: changes.cells.map((change) => ({
+			...change,
+			version: findVersion(
+				getCellKey(change.tableId, change.rowId, change.cellId),
+			),
+		})),
+		values: changes.values.map((change) => ({
+			...change,
+			version: findVersion(getValueKey(change.valueId)),
+		})),
+	};
 }
 
 function copyScope(source: Store, scope: Scope): Store {
@@ -133,6 +182,10 @@ function diff(source: Store, scratch: Store, scope: Scope): MigrationChanges {
  * Only the tables and values the migrations declare are copied, so a run on
  * data that is already up to date stays cheap.
  *
+ * For a MergeableStore, every change gets the timestamp of the data it was
+ * derived from (see `stampChanges`), and changes that lose against newer
+ * data are left out.
+ *
  * Throws a MigrationFailedError if a migration throws.
  */
 export function planMigrations(
@@ -141,30 +194,44 @@ export function planMigrations(
 ): MigrationPlan {
 	const scope = getScope(registry);
 	const scratch = copyScope(store, scope);
-	const changedVersions = runMigrations(scratch, registry);
-	return { changedVersions, changes: diff(store, scratch, scope) };
+	const { changedVersions, touches } = runMigrations(scratch, registry);
+	const changes = attribute(diff(store, scratch, scope), touches);
+	if (!hasChanges(changes) || !isMergeableStore(store)) {
+		return { changedVersions, changes };
+	}
+	return {
+		changedVersions,
+		changes: stampChanges(store.getMergeableContent(), changes, touches),
+	};
 }
 
 export function hasChanges({ cells, values }: MigrationChanges): boolean {
 	return cells.length > 0 || values.length > 0;
 }
 
-/** Writes `after` of every change. Call inside a transaction. */
+/**
+ * Writes `after` of every change. Changes with a timestamp are merged into a
+ * MergeableStore with that timestamp. Call inside a transaction.
+ */
 export function applyChanges(store: Store, changes: MigrationChanges): void {
-	for (const { after, cellId, rowId, tableId } of changes.cells) {
+	const isMergeable = isMergeableStore(store);
+	for (const { after, cellId, hlc, rowId, tableId } of changes.cells) {
+		if (isMergeable && hlc !== undefined) continue;
 		if (after === undefined) {
 			store.delCell(tableId, rowId, cellId, true);
 		} else {
 			store.setCell(tableId, rowId, cellId, after);
 		}
 	}
-	for (const { after, valueId } of changes.values) {
+	for (const { after, hlc, valueId } of changes.values) {
+		if (isMergeable && hlc !== undefined) continue;
 		if (after === undefined) {
 			store.delValue(valueId);
 		} else {
 			store.setValue(valueId, after);
 		}
 	}
+	if (isMergeable) store.applyMergeableChanges(toMergeableChanges(changes));
 }
 
 /**

@@ -47,14 +47,23 @@ export type CellChange = {
 	after?: Cell;
 	before?: Cell;
 	cellId: Id;
+	/**
+	 * Timestamp the change is written with in a MergeableStore. Derived from
+	 * the data it came from, so later edits made elsewhere win the merge.
+	 */
+	hlc?: string;
 	rowId: Id;
 	tableId: Id;
+	/** The migration that made the change. */
+	version?: number;
 };
 
 export type ValueChange = {
 	after?: Value;
 	before?: Value;
+	hlc?: string;
 	valueId: Id;
+	version?: number;
 };
 
 export interface MigrationChanges {

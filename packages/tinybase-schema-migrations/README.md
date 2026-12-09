@@ -21,22 +21,24 @@ The app's migrations live in `src/lib/migrations/`, registered in
   values are copied into a scratch store, all migrations run there and the
   difference is applied to the real store in a single transaction. A throwing
   migration leaves the real store untouched.
-- **Local writes win, even with clock skew.** Migrated cells are new local
-  writes. TinyBase advances its clock past every timestamp it has seen, so they
-  are newer than the old data they replace. If old data still wins a merge (an
-  old app with a fast clock edits it later), `watch` sees the old shape and
-  migrates it again.
+- **Migrated cells are as old as their source.** In a MergeableStore every
+  migrated cell gets a timestamp just after the data it was derived from: the
+  newest cell of its row (and any value the same migration changed), or, for a
+  new row, everything its migration changed. So an edit made elsewhere after
+  that data was written wins the merge, even when a device that was offline
+  migrates its old copy later. Changes that lose against newer data on the
+  device, like re-adding a row deleted since, are left out. The stamps keep the
+  client part of the source timestamp, so devices migrating the same data write
+  identical cells. Data with nothing to derive a timestamp from is written with
+  the current time.
+- **Old data written later is migrated again.** If an old app writes the old
+  shape after the migration, its timestamp is newer, `watch` sees the old shape
+  and migrates it again with timestamps after that write.
 - **Data version.** Every run stamps the latest version as a row in the
   `migrationVersions` table. Rows are only added, so a merge keeps the highest
   version. An app that finds a version above its own stops with "Update
   required" instead of working on data it does not understand. Exports include
   the table, so imports can reject backups from newer app versions.
-
-## Known limitation
-
-A device that migrates old data later than another device writes newer cells, so
-it can overwrite edits made in between to the same cells. This needs a device
-that holds old data offline while the user edits the migrated data elsewhere.
 
 ## App versions from before this system
 

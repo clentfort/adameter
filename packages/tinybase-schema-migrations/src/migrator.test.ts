@@ -214,6 +214,78 @@ describe('createMigrator', () => {
 		stopWatching();
 	});
 
+	describe('edits made while another device still holds old data', () => {
+		const start = Date.parse('2026-12-09T10:00:00Z');
+
+		// Both devices hold the same old data. `early` migrates and the user
+		// edits there; `late` stays offline and migrates its copy afterwards.
+		async function setUp() {
+			let time = start;
+			const early = createDevice('early', testRegistry, () => time);
+			const late = createDevice('late', testRegistry, () => time);
+			early.store
+				.setRow('pets', 'fido', { kind: 'dog' })
+				.setValue('defaultOwner', 'Ada');
+			late.store.merge(early.store);
+
+			time += 60_000;
+			await early.migrator.run('load');
+			time += 60_000;
+			const advance = () => (time += 60_000);
+			return { advance, early, late };
+		}
+
+		it('keeps edits to migrated cells and new rows', async () => {
+			const { advance, early, late } = await setUp();
+			early.store.setCell('pets', 'fido', 'species', 'wolf');
+			early.store.setCell('owners', 'default', 'name', 'Grace');
+
+			advance();
+			await late.migrator.run('load');
+			late.store.merge(early.store);
+
+			for (const { store } of [early, late]) {
+				expect(store.getRow('pets', 'fido')).toEqual({ species: 'wolf' });
+				expect(store.getRow('owners', 'default')).toEqual({ name: 'Grace' });
+				expect(store.getValues()).toEqual({});
+			}
+		});
+
+		it('does not bring back rows deleted since', async () => {
+			const { advance, early, late } = await setUp();
+			early.store.delRow('owners', 'default');
+
+			advance();
+			await late.migrator.run('load');
+			late.store.merge(early.store);
+
+			for (const { store } of [early, late]) {
+				expect(store.hasRow('owners', 'default')).toBe(false);
+				expect(store.getValues()).toEqual({});
+			}
+		});
+
+		it('drops changes that lose against newer data on the device', async () => {
+			const { early, late } = await setUp();
+			early.store.delRow('owners', 'default');
+			// Only the deletion arrives before `late` migrates its old value.
+			const [[tables]] = early.store.getMergeableContent();
+			late.store.applyMergeableChanges([
+				[{ owners: tables.owners }, '', 0],
+				[{}, '', 0],
+			]);
+
+			await late.migrator.run('merge');
+			expect(late.store.hasRow('owners', 'default')).toBe(false);
+			expect(late.store.getValues()).toEqual({});
+
+			// Nothing is left to do, so no further copies are taken.
+			const backupCount = late.backups.backups.size;
+			await late.migrator.run('load');
+			expect(late.backups.backups.size).toBe(backupCount);
+		});
+	});
+
 	describe('revoked migrations', () => {
 		// Released with a bug: it takes the wrong cell.
 		const buggy: Migration = {

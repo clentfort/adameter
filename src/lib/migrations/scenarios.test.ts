@@ -143,6 +143,49 @@ describe('migration scenarios', () => {
 		expect(deviceA.backups.backups.size).toBe(1);
 	});
 
+	it('4b. a device migrating its old copy later keeps edits made elsewhere', async () => {
+		let time = Date.parse('2026-12-09T10:00:00.000Z');
+		const early = createDevice('early', MIGRATION_REGISTRY, () => time);
+		const late = createDevice('late', MIGRATION_REGISTRY, () => time);
+		early.store.setContent(LEGACY_CONTENT);
+		late.store.merge(early.store);
+
+		time += 60_000;
+		await early.migrator.run('local-load');
+		time += 60_000;
+		early.store.setCell(
+			TABLE_IDS.FEEDING_SESSIONS,
+			'f1',
+			'endTime',
+			'2026-03-01T09:20:00.000Z',
+		);
+		early.store.setCell(TABLE_IDS.PROFILES, 'kid', 'trackFeeding', true);
+		early.store.setCell(
+			TABLE_IDS.DIAPER_PURCHASES,
+			'estimated-p1',
+			'totalPrice',
+			1,
+		);
+		early.store.delRow(TABLE_IDS.ACTIVE_SESSIONS, 'feeding:kid');
+
+		// `late` was offline the whole time and updates the app afterwards.
+		time += 60_000;
+		await late.migrator.run('local-load');
+		late.store.merge(early.store);
+
+		expect(late.store.getContent()).toEqual(early.store.getContent());
+		const store = late.store;
+		expect(store.getCell(TABLE_IDS.FEEDING_SESSIONS, 'f1', 'endTime')).toBe(
+			'2026-03-01T09:20:00.000Z',
+		);
+		expect(store.getCell(TABLE_IDS.PROFILES, 'kid', 'trackFeeding')).toBe(true);
+		expect(
+			store.getCell(TABLE_IDS.DIAPER_PURCHASES, 'estimated-p1', 'totalPrice'),
+		).toBe(1);
+		expect(store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, 'feeding:kid')).toBe(false);
+		expect(store.getValues()).toEqual({});
+	});
+
 	describe('5. mixed app versions', () => {
 		it('re-migrates old-shape data written by an app without migrations', async () => {
 			const upgraded = createDevice('upgraded');
