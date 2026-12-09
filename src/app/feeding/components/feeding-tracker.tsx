@@ -18,6 +18,7 @@ import { useTimeFormat } from '@/hooks/use-time-format';
 import { formatDurationShort } from '@/utils/format-duration-short';
 import { useFeedingTimer } from '../hooks/use-feeding-timer';
 import { usePumpTimer } from '../hooks/use-pump-timer';
+import { useResumablePump } from '../hooks/use-resumable-session';
 import { toFeedingSession } from '../state/feeding-timer';
 import { toPumpingSession } from '../state/pump-timer';
 import BottleFinishDialog from './bottle-finish-dialog';
@@ -104,14 +105,25 @@ export default function FeedingTracker({
 	const [timer, dispatch] = useFeedingTimer();
 	const [leftPumpTimer, dispatchLeftPump] = usePumpTimer('left');
 	const [rightPumpTimer, dispatchRightPump] = usePumpTimer('right');
+	const resumableLeftPump = useResumablePump('left');
+	const resumableRightPump = useResumablePump('right');
 	const pumps: Record<
 		Breast,
-		{ dispatch: (event: PumpTimerEvent) => void; pump?: RunningPump }
+		{
+			dispatch: (event: PumpTimerEvent) => void;
+			pump?: RunningPump;
+			resumable?: PumpingSession;
+		}
 	> = {
-		left: { dispatch: dispatchLeftPump, pump: getRunningPump(leftPumpTimer) },
+		left: {
+			dispatch: dispatchLeftPump,
+			pump: getRunningPump(leftPumpTimer),
+			resumable: resumableLeftPump,
+		},
 		right: {
 			dispatch: dispatchRightPump,
 			pump: getRunningPump(rightPumpTimer),
+			resumable: resumableRightPump,
 		},
 	};
 	const feedingInProgress =
@@ -168,8 +180,14 @@ export default function FeedingTracker({
 		setManualSession(null);
 	};
 
-	const startPump = (side: PumpingSide) => {
-		pumps[side].dispatch({
+	const startOrResumePump = (side: PumpingSide) => {
+		const { dispatch, resumable } = pumps[side];
+		if (resumable) {
+			dispatch({ session: resumable, type: 'resume' });
+			return;
+		}
+
+		dispatch({
 			pump: { sessionId: nanoid(), side, startTime: new Date().toISOString() },
 			type: 'start',
 		});
@@ -204,7 +222,7 @@ export default function FeedingTracker({
 			<div className="grid gap-4">
 				<div className="grid grid-cols-2 gap-4 items-start">
 					{BREASTS.map((breast) => {
-						const { pump } = pumps[breast];
+						const { pump, resumable } = pumps[breast];
 
 						if (feedingInProgress && runningKind === breast) {
 							return (
@@ -252,23 +270,31 @@ export default function FeedingTracker({
 										onClick={() => startOrResume(breast)}
 									/>
 								)}
-								<Button
-									className={`w-full h-10 bg-transparent hover:bg-transparent border-2 ${KIND_CLASS_NAMES[breast].outline}`}
-									data-testid={`start-pump-${breast}`}
-									onClick={() => startPump(breast)}
-									variant="outline"
-								>
-									<Droplet aria-hidden="true" className="size-4" />
-									{breast === 'left' ? (
-										<fbt desc="Label on a button that starts pumping the left breast">
-											Pump left
-										</fbt>
-									) : (
-										<fbt desc="Label on a button that starts pumping the right breast">
-											Pump right
-										</fbt>
+								<div className="relative">
+									<Button
+										className={`w-full h-10 bg-transparent hover:bg-transparent border-2 ${KIND_CLASS_NAMES[breast].outline}`}
+										data-testid={`start-pump-${breast}`}
+										onClick={() => startOrResumePump(breast)}
+										variant="outline"
+									>
+										<Droplet aria-hidden="true" className="size-4" />
+										{breast === 'left' ? (
+											<fbt desc="Label on a button that starts pumping the left breast">
+												Pump left
+											</fbt>
+										) : (
+											<fbt desc="Label on a button that starts pumping the right breast">
+												Pump right
+											</fbt>
+										)}
+									</Button>
+									{resumable && (
+										<StatusBadge
+											className={KIND_CLASS_NAMES[breast].badge}
+											type="resume"
+										/>
 									)}
-								</Button>
+								</div>
 							</div>
 						);
 					})}

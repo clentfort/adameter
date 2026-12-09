@@ -7,6 +7,7 @@ export type PumpTimerState =
 export type PumpTimerEvent =
 	| { endTime: string; type: 'stop' }
 	| { pump: RunningPump; type: 'start' }
+	| { session: PumpingSession; type: 'resume' }
 	| { session: PumpingSession; type: 'finish' };
 
 export interface PumpTimerTransition {
@@ -40,9 +41,25 @@ export function transitionPumpTimer(
 	event: PumpTimerEvent,
 ): PumpTimerTransition {
 	if (state.status === 'idle') {
-		return event.type === 'start'
-			? { save: null, state: { pump: event.pump, status: 'running' } }
-			: { save: null, state };
+		switch (event.type) {
+			case 'start': {
+				return { save: null, state: { pump: event.pump, status: 'running' } };
+			}
+			case 'resume': {
+				const { id, side, startTime } = event.session;
+				return {
+					save: null,
+					state: {
+						pump: { sessionId: id, side, startTime },
+						status: 'running',
+					},
+				};
+			}
+			case 'finish':
+			case 'stop': {
+				return { save: null, state };
+			}
+		}
 	}
 
 	switch (event.type) {
@@ -55,6 +72,7 @@ export function transitionPumpTimer(
 		case 'finish': {
 			return { save: event.session, state: PUMP_IDLE };
 		}
+		case 'resume':
 		case 'start': {
 			return { save: null, state };
 		}

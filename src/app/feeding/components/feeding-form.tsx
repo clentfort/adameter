@@ -30,6 +30,7 @@ import BottleFields, { isPickableBottleContents } from './bottle-fields';
 interface FeedingFormProps {
 	defaultType?: FeedingSession['type']; // For new entries.
 	feeding?: FeedingSession;
+	header?: ReactNode; // Shown above the fields.
 	onClose: () => void;
 	onSave: (session: FeedingSession) => void;
 	title: ReactNode;
@@ -68,6 +69,7 @@ function getDefaultValues(
 export default function FeedingForm({
 	defaultType = 'breast',
 	feeding,
+	header,
 	onClose,
 	onSave,
 	title,
@@ -162,6 +164,7 @@ export default function FeedingForm({
 			title={title}
 		>
 			<div className="grid gap-4 py-4">
+				{header}
 				{(!feeding || feeding.type === 'breast') && (
 					<div className="space-y-2">
 						<Label>

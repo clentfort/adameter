@@ -50,6 +50,21 @@ describe('transitionPumpTimer', () => {
 		});
 	});
 
+	it('continues a stopped session when resumed', () => {
+		expect(
+			transitionPumpTimer(PUMP_IDLE, {
+				session: {
+					amount: 40,
+					endTime: '2026-12-09T07:10:00.000Z',
+					id: 'pump-1',
+					side: 'left',
+					startTime: '2026-12-09T07:00:00.000Z',
+				},
+				type: 'resume',
+			}),
+		).toEqual({ save: null, state: RUNNING });
+	});
+
 	it('ignores a second start while pumping', () => {
 		const other = { ...PUMP, sessionId: 'pump-2' };
 

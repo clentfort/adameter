@@ -1,39 +1,40 @@
 import type { FeedingSession } from '@/types/feeding';
+import type { PumpingSession, PumpingSide } from '@/types/pumping';
 import { differenceInMinutes } from 'date-fns';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
+import { usePumpingSessionsSnapshot } from '@/hooks/use-pumping-sessions';
 
 const RESUME_WINDOW_IN_MINUTES = 5;
 
-const getIsResumable = (session: FeedingSession) =>
+const getIsResumable = (session: { endTime: string }) =>
 	differenceInMinutes(new Date(), new Date(session.endTime)) <
 	RESUME_WINDOW_IN_MINUTES;
 
-export function useResumableSession(): FeedingSession | undefined {
-	// Only the latest feed can be resumed, whether breast or bottle.
-	const latestFeedingSession = useLatestFeedingSessionRecord();
-	const [resumableSession, setResumableSession] = useState<
-		FeedingSession | undefined
-	>();
+/**
+ * Returns the session while it ended less than five minutes ago.
+ */
+function useWithinResumeWindow<T extends { endTime: string }>(
+	latestSession: T | undefined,
+): T | undefined {
+	const [resumableSession, setResumableSession] = useState<T | undefined>();
 
 	const manageTimeout = useCallback(() => {
-		if (!latestFeedingSession || !getIsResumable(latestFeedingSession)) {
+		if (!latestSession || !getIsResumable(latestSession)) {
 			setResumableSession(undefined);
 			return;
 		}
 
-		setResumableSession(latestFeedingSession);
+		setResumableSession(latestSession);
 
 		const timeUntilExpiry =
 			RESUME_WINDOW_IN_MINUTES * 60 * 1000 -
-			(new Date().getTime() - new Date(latestFeedingSession.endTime).getTime());
+			(Date.now() - new Date(latestSession.endTime).getTime());
 
-		const timer = setTimeout(() => {
+		return setTimeout(() => {
 			setResumableSession(undefined);
 		}, timeUntilExpiry);
-
-		return timer;
-	}, [latestFeedingSession]);
+	}, [latestSession]);
 
 	useEffect(() => {
 		let timer = manageTimeout();
@@ -55,4 +56,31 @@ export function useResumableSession(): FeedingSession | undefined {
 	}, [manageTimeout]);
 
 	return resumableSession;
+}
+
+export function useResumableSession(): FeedingSession | undefined {
+	// Only the latest feed can be resumed, whether breast or bottle.
+	return useWithinResumeWindow(useLatestFeedingSessionRecord());
+}
+
+/**
+ * The latest pumping session of one side, while it can be resumed.
+ */
+export function useResumablePump(
+	side: PumpingSide,
+): PumpingSession | undefined {
+	const pumpingSessions = usePumpingSessionsSnapshot();
+	const latest = useMemo(
+		() =>
+			pumpingSessions
+				.filter((session) => session.side === side)
+				.reduce<PumpingSession | undefined>(
+					(latest, session) =>
+						!latest || session.endTime > latest.endTime ? session : latest,
+					undefined,
+				),
+		[pumpingSessions, side],
+	);
+
+	return useWithinResumeWindow(latest);
 }
