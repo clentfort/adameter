@@ -1,4 +1,5 @@
-import type { Row } from 'tinybase';
+import type { Row, Store } from 'tinybase';
+import type { FeedingSession } from '@/types/feeding';
 import type {
 	FeedingTimerEvent,
 	FeedingTimerState,
@@ -12,6 +13,7 @@ import {
 	getFeedingTimerRowId,
 	runningFeedingSchema,
 } from '@/types/active-session';
+import { feedingSessionSchema } from '@/types/feeding';
 import { IDLE, transitionFeedingTimer } from '../state/feeding-timer';
 
 function toFeedingTimerState(row: Row): FeedingTimerState {
@@ -25,6 +27,23 @@ function toFeedingTimerState(row: Row): FeedingTimerState {
 	}
 
 	return { feeding: result.data, status: 'running' };
+}
+
+/**
+ * A resumed feed is saved again under its id; it keeps what was added after
+ * it was first saved, like notes or the amount of a bottle.
+ */
+function withSavedDetails(
+	store: Store,
+	session: FeedingSession,
+): FeedingSession {
+	const row = store.getRow(TABLE_IDS.FEEDING_SESSIONS, session.id);
+	if (Object.keys(row).length === 0) return session;
+
+	const saved = feedingSessionSchema.safeParse({ ...row, id: session.id });
+	if (!saved.success || saved.data.type !== session.type) return session;
+
+	return { ...saved.data, ...session } as FeedingSession;
 }
 
 /**
@@ -58,7 +77,7 @@ export function useFeedingTimer() {
 				} else {
 					store.delRow(TABLE_IDS.ACTIVE_SESSIONS, rowId);
 				}
-				if (save) upsertFeedingSession(save);
+				if (save) upsertFeedingSession(withSavedDetails(store, save));
 			});
 		},
 		[profileId, rowId, store, upsertFeedingSession],

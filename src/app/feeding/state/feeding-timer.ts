@@ -5,12 +5,7 @@ export type FeedingTimerState =
 	{ status: 'idle' } | { feeding: RunningFeeding; status: 'running' };
 
 export type FeedingTimerEvent =
-	| {
-			breast: 'left' | 'right';
-			sessionId: string;
-			startTime: string;
-			type: 'start';
-	  }
+	| { feeding: RunningFeeding; type: 'start' }
 	| { session: FeedingSession; type: 'resume' }
 	| { endTime: string; type: 'stop' }
 	| { session: FeedingSession; type: 'finish' };
@@ -29,13 +24,23 @@ export function toFeedingSession(
 	feeding: RunningFeeding,
 	endTime: string,
 ): FeedingSession {
-	return {
-		breast: feeding.breast,
+	const timing = {
 		endTime,
 		id: feeding.sessionId,
 		startTime: feeding.startTime,
-		type: feeding.type,
 	};
+
+	return feeding.type === 'breast'
+		? { ...timing, breast: feeding.breast, type: 'breast' }
+		: { ...timing, contents: feeding.contents, type: 'bottle' };
+}
+
+function toRunningFeeding(session: FeedingSession): RunningFeeding {
+	const timer = { sessionId: session.id, startTime: session.startTime };
+
+	return session.type === 'breast'
+		? { ...timer, breast: session.breast, type: 'breast' }
+		: { ...timer, contents: session.contents, type: 'bottle' };
 }
 
 function unchanged(state: FeedingTimerState): FeedingTimerTransition {
@@ -50,31 +55,13 @@ function transitionIdle(
 		case 'start': {
 			return {
 				save: null,
-				state: {
-					feeding: {
-						breast: event.breast,
-						sessionId: event.sessionId,
-						startTime: event.startTime,
-						type: 'breast',
-					},
-					status: 'running',
-				},
+				state: { feeding: event.feeding, status: 'running' },
 			};
 		}
 		case 'resume': {
-			// Only breastfeeds can be resumed until bottles get a timer.
-			if (event.session.type !== 'breast') return unchanged(state);
 			return {
 				save: null,
-				state: {
-					feeding: {
-						breast: event.session.breast,
-						sessionId: event.session.id,
-						startTime: event.session.startTime,
-						type: 'breast',
-					},
-					status: 'running',
-				},
+				state: { feeding: toRunningFeeding(event.session), status: 'running' },
 			};
 		}
 		case 'finish':

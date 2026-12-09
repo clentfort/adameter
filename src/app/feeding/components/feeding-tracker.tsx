@@ -1,18 +1,66 @@
-import type { BreastFeedingSession, FeedingSession } from '@/types/feeding';
+import type { RunningFeeding } from '@/types/active-session';
+import type { FeedingSession } from '@/types/feeding';
 import { Duration, format, intervalToDuration } from 'date-fns';
+import { Milk } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+	useFeedingSession,
+	useLastBottleContents,
+} from '@/hooks/use-feeding-sessions';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { formatDurationShort } from '@/utils/format-duration-short';
 import { useFeedingTimer } from '../hooks/use-feeding-timer';
 import { toFeedingSession } from '../state/feeding-timer';
+import BottleFinishDialog from './bottle-finish-dialog';
 import FeedingForm from './feeding-form';
 
-interface BreastfeedingTrackerProps {
+type FeedingKind = 'bottle' | 'left' | 'right';
+
+const KIND_CLASS_NAMES: Record<
+	FeedingKind,
+	{ badge: string; button: string; card: string; text: string }
+> = {
+	bottle: {
+		badge: 'bg-bottle-dark',
+		button: 'bg-bottle hover:bg-bottle-dark',
+		card: 'bg-bottle/10 border border-bottle/30',
+		text: 'text-bottle-dark dark:text-bottle-light',
+	},
+	left: {
+		badge: 'bg-left-breast',
+		button: 'bg-left-breast hover:bg-left-breast-dark',
+		card: 'bg-left-breast/10 border border-left-breast/30',
+		text: 'text-left-breast-dark dark:text-left-breast-light',
+	},
+	right: {
+		badge: 'bg-right-breast',
+		button: 'bg-right-breast hover:bg-right-breast-dark',
+		card: 'bg-right-breast/10 border border-right-breast/30',
+		text: 'text-right-breast-dark dark:text-right-breast-light',
+	},
+};
+
+function getKind(feeding: FeedingSession | RunningFeeding): FeedingKind {
+	return feeding.type === 'bottle' ? 'bottle' : feeding.breast;
+}
+
+function getBreastBadge(
+	breast: 'left' | 'right',
+	nextBreast: 'left' | 'right',
+	resumableKind: FeedingKind | undefined,
+): 'next' | 'resume' | undefined {
+	if (resumableKind === breast) return 'resume';
+	// A breastfeed that can be resumed replaces the hint for the next breast.
+	if (resumableKind === 'left' || resumableKind === 'right') return undefined;
+	return nextBreast === breast ? 'next' : undefined;
+}
+
+interface FeedingTrackerProps {
 	nextBreast: 'left' | 'right';
-	resumableSession?: BreastFeedingSession;
+	resumableSession?: FeedingSession;
 }
 
 function useElapsedTime(startTime: string | undefined): Duration {
@@ -33,36 +81,61 @@ function useElapsedTime(startTime: string | undefined): Duration {
 	return elapsedTime;
 }
 
-export default function BreastfeedingTracker({
+export default function FeedingTracker({
 	nextBreast,
 	resumableSession,
-}: BreastfeedingTrackerProps) {
+}: FeedingTrackerProps) {
 	const [manualSession, setManualSession] = useState<FeedingSession | null>(
+		null,
+	);
+	const [finishingBottleId, setFinishingBottleId] = useState<string | null>(
 		null,
 	);
 	const [timer, dispatch] = useFeedingTimer();
 	const feedingInProgress =
 		timer.status === 'running' ? timer.feeding : undefined;
-	const elapsedTime = useElapsedTime(
-		feedingInProgress ? feedingInProgress.startTime : undefined,
+	const savedSession = useFeedingSession(
+		feedingInProgress ? feedingInProgress.sessionId : undefined,
 	);
-	const [timeFormat] = useTimeFormat();
+	const lastBottleContents = useLastBottleContents();
 
-	const startFeeding = (breast: 'left' | 'right') => {
+	const resumableKind = resumableSession
+		? getKind(resumableSession)
+		: undefined;
+
+	const startOrResume = (kind: FeedingKind) => {
+		if (resumableSession && resumableKind === kind) {
+			dispatch({ session: resumableSession, type: 'resume' });
+			return;
+		}
+
+		const base = { sessionId: nanoid(), startTime: new Date().toISOString() };
 		dispatch({
-			breast,
-			sessionId: nanoid(),
-			startTime: new Date().toISOString(),
+			feeding:
+				kind === 'bottle'
+					? { ...base, contents: lastBottleContents, type: 'bottle' }
+					: { ...base, breast: kind, type: 'breast' },
 			type: 'start',
 		});
 	};
 
-	const resumeFeeding = (session: BreastFeedingSession) => {
-		dispatch({ session, type: 'resume' });
+	const endFeeding = () => {
+		if (!feedingInProgress) return;
+
+		dispatch({ endTime: new Date().toISOString(), type: 'stop' });
+		if (feedingInProgress.type === 'bottle') {
+			setFinishingBottleId(feedingInProgress.sessionId);
+		}
 	};
 
-	const endFeeding = () => {
-		dispatch({ endTime: new Date().toISOString(), type: 'stop' });
+	const enterTimeManually = () => {
+		if (!feedingInProgress) return;
+
+		// A resumed feed keeps what was saved with it before.
+		setManualSession({
+			...savedSession,
+			...toFeedingSession(feedingInProgress, new Date().toISOString()),
+		} as FeedingSession);
 	};
 
 	const handleManualSave = (session: FeedingSession) => {
@@ -73,110 +146,31 @@ export default function BreastfeedingTracker({
 	return (
 		<div className="w-full">
 			{!feedingInProgress ? (
-				<div className="grid grid-cols-2 gap-4">
-					<BreastTrackerButton
-						breast="left"
-						nextBreast={nextBreast}
-						onClick={() =>
-							resumableSession && resumableSession.breast === 'left'
-								? resumeFeeding(resumableSession)
-								: startFeeding('left')
-						}
-						resumableSession={resumableSession}
-					/>
-					<BreastTrackerButton
-						breast="right"
-						nextBreast={nextBreast}
-						onClick={() =>
-							resumableSession && resumableSession.breast === 'right'
-								? resumeFeeding(resumableSession)
-								: startFeeding('right')
-						}
-						resumableSession={resumableSession}
+				<div className="grid gap-4">
+					<div className="grid grid-cols-2 gap-4">
+						{(['left', 'right'] as const).map((breast) => (
+							<TrackerButton
+								badge={getBreastBadge(breast, nextBreast, resumableKind)}
+								className="h-24 text-lg"
+								key={breast}
+								kind={breast}
+								onClick={() => startOrResume(breast)}
+							/>
+						))}
+					</div>
+					<TrackerButton
+						badge={resumableKind === 'bottle' ? 'resume' : undefined}
+						className="h-16 text-lg"
+						kind="bottle"
+						onClick={() => startOrResume('bottle')}
 					/>
 				</div>
 			) : (
-				<div className="flex flex-col items-center gap-4">
-					<div className="text-center mb-2 w-full">
-						<div
-							className={`p-3 rounded-lg ${
-								feedingInProgress.breast === 'left'
-									? 'bg-left-breast/10 border border-left-breast/30'
-									: 'bg-right-breast/10 border border-right-breast/30'
-							}`}
-						>
-							<p
-								className={`text-lg font-medium ${
-									feedingInProgress.breast === 'left'
-										? 'text-left-breast-dark'
-										: 'text-right-breast-dark'
-								}`}
-							>
-								{feedingInProgress.breast === 'left' ? (
-									<fbt desc="Label that shows that there is a feeding session in progress with the left breast">
-										Left Breast
-									</fbt>
-								) : (
-									<fbt desc="Label that shows that there is a feeding session in progress with the right breast">
-										Right Breast
-									</fbt>
-								)}
-							</p>
-							<div className="mt-2">
-								<p className="text-3xl font-bold" data-testid="feeding-timer">
-									{formatDurationShort(elapsedTime)}
-								</p>
-								{feedingInProgress.startTime && (
-									<p className="text-xs text-muted-foreground mt-1">
-										<fbt desc="Label indicating the start time of the current feeding session">
-											Start
-										</fbt>
-										:{' '}
-										{format(
-											feedingInProgress.startTime,
-											timeFormat === '24h' ? 'HH:mm' : 'p',
-										)}
-									</p>
-								)}
-							</div>
-						</div>
-					</div>
-
-					<div className="grid grid-cols-2 gap-4 w-full">
-						<Button
-							className={`h-16 ${
-								feedingInProgress.breast === 'left'
-									? 'bg-left-breast hover:bg-left-breast-dark'
-									: 'bg-right-breast hover:bg-right-breast-dark'
-							}`}
-							onClick={endFeeding}
-							size="lg"
-						>
-							<fbt desc="Label on a button to mark the current feeding session as done">
-								End Feeding
-							</fbt>
-						</Button>
-						<Button
-							className="h-16"
-							onClick={() => {
-								if (feedingInProgress) {
-									setManualSession(
-										toFeedingSession(
-											feedingInProgress,
-											new Date().toISOString(),
-										),
-									);
-								}
-							}}
-							size="lg"
-							variant="outline"
-						>
-							<fbt desc="Label on a button to mark the current feeding session as done and to enter the duration of the session by manually">
-								Enter Time Manually
-							</fbt>
-						</Button>
-					</div>
-				</div>
+				<RunningFeedingView
+					feeding={feedingInProgress}
+					onEnd={endFeeding}
+					onEnterTimeManually={enterTimeManually}
+				/>
 			)}
 			{manualSession && (
 				<FeedingForm
@@ -190,25 +184,111 @@ export default function BreastfeedingTracker({
 					}
 				/>
 			)}
+			{finishingBottleId && (
+				<BottleFinishDialog
+					onClose={() => setFinishingBottleId(null)}
+					sessionId={finishingBottleId}
+				/>
+			)}
 		</div>
 	);
 }
 
-interface BreastStatusBadgeProps {
-	breast: 'left' | 'right';
-	type: 'next' | 'resume';
+function RunningFeedingView({
+	feeding,
+	onEnd,
+	onEnterTimeManually,
+}: {
+	feeding: RunningFeeding;
+	onEnd: () => void;
+	onEnterTimeManually: () => void;
+}) {
+	const elapsedTime = useElapsedTime(feeding.startTime);
+	const [timeFormat] = useTimeFormat();
+	const classNames = KIND_CLASS_NAMES[getKind(feeding)];
+
+	return (
+		<div className="flex flex-col items-center gap-4">
+			<div className="text-center mb-2 w-full">
+				<div className={`p-3 rounded-lg ${classNames.card}`}>
+					<p className={`text-lg font-medium ${classNames.text}`}>
+						<RunningFeedingLabel feeding={feeding} />
+					</p>
+					<div className="mt-2">
+						<p className="text-3xl font-bold" data-testid="feeding-timer">
+							{formatDurationShort(elapsedTime)}
+						</p>
+						<p className="text-xs text-muted-foreground mt-1">
+							<fbt desc="Label indicating the start time of the current feeding session">
+								Start
+							</fbt>
+							:{' '}
+							{format(feeding.startTime, timeFormat === '24h' ? 'HH:mm' : 'p')}
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<div className="grid grid-cols-2 gap-4 w-full">
+				<Button
+					className={`h-16 ${classNames.button}`}
+					onClick={onEnd}
+					size="lg"
+				>
+					<fbt desc="Label on a button to mark the current feeding session as done">
+						End Feeding
+					</fbt>
+				</Button>
+				<Button
+					className="h-16"
+					onClick={onEnterTimeManually}
+					size="lg"
+					variant="outline"
+				>
+					<fbt desc="Label on a button to mark the current feeding session as done and to enter the duration of the session by manually">
+						Enter Time Manually
+					</fbt>
+				</Button>
+			</div>
+		</div>
+	);
 }
 
-function BreastStatusBadge({ breast, type }: BreastStatusBadgeProps) {
-	const bg = breast === 'left' ? 'bg-left-breast' : 'bg-right-breast';
+function RunningFeedingLabel({ feeding }: { feeding: RunningFeeding }) {
+	if (feeding.type === 'bottle') {
+		return (
+			<fbt desc="Label that shows that there is a bottle feeding in progress">
+				Bottle
+			</fbt>
+		);
+	}
+
+	return feeding.breast === 'left' ? (
+		<fbt desc="Label that shows that there is a feeding session in progress with the left breast">
+			Left Breast
+		</fbt>
+	) : (
+		<fbt desc="Label that shows that there is a feeding session in progress with the right breast">
+			Right Breast
+		</fbt>
+	);
+}
+
+function StatusBadge({
+	className,
+	type,
+}: {
+	className: string;
+	type: 'next' | 'resume';
+}) {
 	return (
-		<Badge className={`absolute -top-2 -right-2 ${bg} text-white`}>
+		<Badge className={`absolute -top-2 -right-2 ${className} text-white`}>
 			{type === 'next' ? (
 				<fbt desc="Badge on a button that tells the user that they should use this breast for the next feeding session">
 					Next
 				</fbt>
 			) : (
-				<fbt desc="Badge on a button that tells the user that they can resume the last feeding session on this breast">
+				<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
 					Resume
 				</fbt>
 			)}
@@ -216,48 +296,60 @@ function BreastStatusBadge({ breast, type }: BreastStatusBadgeProps) {
 	);
 }
 
-interface BreastTrackerButtonProps {
-	breast: 'left' | 'right';
-	nextBreast: 'left' | 'right';
+interface TrackerButtonProps {
+	badge?: 'next' | 'resume';
+	className: string;
+	kind: FeedingKind;
 	onClick: () => void;
-	resumableSession?: BreastFeedingSession;
 }
 
-function BreastTrackerButton({
-	breast,
-	nextBreast,
+function TrackerButton({
+	badge,
+	className,
+	kind,
 	onClick,
-	resumableSession,
-}: BreastTrackerButtonProps) {
-	const isResumable = resumableSession && resumableSession.breast === breast;
-	const isNext = !resumableSession && nextBreast === breast;
+}: TrackerButtonProps) {
+	const classNames = KIND_CLASS_NAMES[kind];
 
 	return (
 		<div className="relative">
 			<Button
-				className={`h-24 text-lg w-full ${
-					breast === 'left'
-						? 'bg-left-breast hover:bg-left-breast-dark'
-						: 'bg-right-breast hover:bg-right-breast-dark'
-				} text-white`}
+				className={`w-full text-white ${className} ${classNames.button}`}
 				onClick={onClick}
 				size="lg"
 			>
-				{breast === 'left' ? (
-					<fbt desc="Label on a button that starts a feeding session with the left breast">
-						Left Breast
-					</fbt>
-				) : (
-					<fbt desc="Label on a button that starts a feeding session with the right breast">
-						Right Breast
-					</fbt>
-				)}
+				<TrackerButtonLabel kind={kind} />
 			</Button>
-			{isResumable ? (
-				<BreastStatusBadge breast={breast} type="resume" />
-			) : (
-				isNext && <BreastStatusBadge breast={breast} type="next" />
-			)}
+			{badge && <StatusBadge className={classNames.badge} type={badge} />}
 		</div>
 	);
+}
+
+function TrackerButtonLabel({ kind }: { kind: FeedingKind }) {
+	switch (kind) {
+		case 'bottle': {
+			return (
+				<>
+					<Milk aria-hidden="true" className="size-5" />
+					<fbt desc="Label on a button that starts a bottle feeding">
+						Bottle
+					</fbt>
+				</>
+			);
+		}
+		case 'left': {
+			return (
+				<fbt desc="Label on a button that starts a feeding session with the left breast">
+					Left Breast
+				</fbt>
+			);
+		}
+		case 'right': {
+			return (
+				<fbt desc="Label on a button that starts a feeding session with the right breast">
+					Right Breast
+				</fbt>
+			);
+		}
+	}
 }

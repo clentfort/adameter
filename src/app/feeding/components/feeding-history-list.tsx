@@ -17,6 +17,7 @@ import { useFeedingSessionsByDate } from '@/hooks/use-tinybase-indexes';
 import { getFeedingDurationInSeconds } from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import { formatEntryTime } from '@/utils/format-history-date';
+import { useBottleAmount } from '../hooks/use-bottle-amount';
 import FeedingForm from './feeding-form';
 
 function FeedingHistoryEntry({
@@ -30,6 +31,7 @@ function FeedingHistoryEntry({
 }) {
 	const session = useFeedingSession(sessionId);
 	const [timeFormat] = useTimeFormat();
+	const bottleAmount = useBottleAmount();
 
 	if (!session) {
 		return null;
@@ -63,11 +65,20 @@ function FeedingHistoryEntry({
 			onEdit={() => onEdit(session.id)}
 		>
 			<div className="text-sm space-y-1">
-				{session.type === 'bottle' && session.contents !== 'unspecified' && (
-					<p>
-						<BottleContentsLabel contents={session.contents} />
-					</p>
-				)}
+				{session.type === 'bottle' &&
+					(session.contents !== 'unspecified' || session.amount) && (
+						<p>
+							{session.contents !== 'unspecified' && (
+								<BottleContentsLabel contents={session.contents} />
+							)}
+							{session.contents !== 'unspecified' && session.amount && ' · '}
+							{session.amount && (
+								<span className="font-medium">
+									{bottleAmount.format(session.amount)}
+								</span>
+							)}
+						</p>
+					)}
 				{durationInSeconds > 0 && (
 					<div className="flex items-center gap-1">
 						<span>⏳</span>

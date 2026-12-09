@@ -1,21 +1,19 @@
-import type { BreastFeedingSession } from '@/types/feeding';
+import type { FeedingSession } from '@/types/feeding';
 import { differenceInMinutes } from 'date-fns';
 import { useCallback, useEffect, useState } from 'react';
 import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
 
 const RESUME_WINDOW_IN_MINUTES = 5;
 
-const getIsResumable = (session: BreastFeedingSession) =>
+const getIsResumable = (session: FeedingSession) =>
 	differenceInMinutes(new Date(), new Date(session.endTime)) <
 	RESUME_WINDOW_IN_MINUTES;
 
-export function useResumableSession(): BreastFeedingSession | undefined {
-	const latestRecord = useLatestFeedingSessionRecord();
-	// Only the latest feed can be resumed; a bottle after a breastfeed ends it.
-	const latestFeedingSession =
-		latestRecord && latestRecord.type === 'breast' ? latestRecord : undefined;
+export function useResumableSession(): FeedingSession | undefined {
+	// Only the latest feed can be resumed, whether breast or bottle.
+	const latestFeedingSession = useLatestFeedingSessionRecord();
 	const [resumableSession, setResumableSession] = useState<
-		BreastFeedingSession | undefined
+		FeedingSession | undefined
 	>();
 
 	const manageTimeout = useCallback(() => {

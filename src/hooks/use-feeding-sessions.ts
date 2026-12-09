@@ -1,4 +1,8 @@
-import type { BreastFeedingSession, FeedingSession } from '@/types/feeding';
+import type {
+	BottleContents,
+	BreastFeedingSession,
+	FeedingSession,
+} from '@/types/feeding';
 import { useMemo } from 'react';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { sanitizeFeedingSessionForStore } from '@/lib/tinybase-sync/entity-row-schemas';
@@ -43,4 +47,20 @@ export function useLatestBreastFeedingSession():
 		() => getLatest(feedingSessions.filter(isBreastFeedingSession)),
 		[feedingSessions],
 	);
+}
+
+/**
+ * What the latest bottle contained, to preselect it for the next one.
+ */
+export function useLastBottleContents(): BottleContents {
+	const feedingSessions = useFeedingSessionsSnapshot();
+
+	return useMemo(() => {
+		const latestBottle = getLatest(
+			feedingSessions.filter((session) => session.type === 'bottle'),
+		);
+		return latestBottle && latestBottle.type === 'bottle'
+			? latestBottle.contents
+			: 'unspecified';
+	}, [feedingSessions]);
 }

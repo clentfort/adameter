@@ -1101,16 +1101,6 @@
         }
       ]
     },
-    "jLTcu4olMc+AWrRF183/lQ==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Fortsetzen",
-          "variations": []
-        }
-      ]
-    },
     "mwtErJHH4PdDkFgLKbYkbA==": {
       "tokens": [],
       "types": [],
@@ -5519,6 +5509,116 @@
         {
           "translation": "Muttermilch und Säuglingsnahrung",
           "variations": {}
+        }
+      ]
+    },
+    "QgFj+sQZHswWbOuorp8fRA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fortsetzen",
+          "variations": []
+        }
+      ]
+    },
+    "+sFgb1kLofRmWCAatZX/mA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Muttermilch",
+          "variations": []
+        }
+      ]
+    },
+    "Guin5UtdoaKw4Et0xL/9Bw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Säuglingsnahrung",
+          "variations": []
+        }
+      ]
+    },
+    "rYzMafK+4JhRbjeIU/7a3Q==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fläschchen fertig",
+          "variations": []
+        }
+      ]
+    },
+    "SlIQjOKhvDHr4uVrJ58PpQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Gefüttert mit",
+          "variations": []
+        }
+      ]
+    },
+    "T8QXlZzBEpoankP0+e81cA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fläschchen",
+          "variations": []
+        }
+      ]
+    },
+    "/z/5r6kXcJrwVk+NtclDPw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fläschchen",
+          "variations": []
+        }
+      ]
+    },
+    "4ooxaquiM3QqdVnWLk+fig==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fläschchen",
+          "variations": []
+        }
+      ]
+    },
+    "LBbotmag/la4+eBLVviJRA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Inhalt",
+          "variations": []
+        }
+      ]
+    },
+    "EwNsLkhweP/YHVWdULQ9Fw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Getrunkene Menge (fl oz)",
+          "variations": []
+        }
+      ]
+    },
+    "+a3zHDQm1FXf4T2xS2q+Hg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Getrunkene Menge (ml)",
+          "variations": []
         }
       ]
     }
