@@ -285,6 +285,45 @@ describe('createMigrator', () => {
 			expect(await fixedRelease.revertRevokedMigrations()).toBe(0);
 		});
 
+		it('does not bring back rows deleted since the revoked migration ran', async () => {
+			const dropLegacy: Migration = {
+				createdAt: '2026-01-03',
+				migrate: (scratch) => {
+					scratch.forEachRow('pets', (rowId) =>
+						scratch.delCell('pets', rowId, 'legacy'),
+					);
+				},
+				name: 'drop legacy',
+				tables: ['pets'],
+				version: 3,
+			};
+			const store = createMergeableStore('a');
+			const backups = createMemoryBackupStorage();
+			store.setRow('pets', 'fido', { legacy: 1, name: 'Fido' });
+			store.setRow('pets', 'ghost', { legacy: 1 });
+
+			await createMigrator({
+				backups,
+				registry: { migrations: [renameKind, moveOwner, dropLegacy] },
+				store,
+			}).run('load');
+			expect(store.hasRow('pets', 'ghost')).toBe(false);
+			store.delRow('pets', 'fido');
+
+			await createMigrator({
+				backups,
+				registry: {
+					migrations: [renameKind, moveOwner, fixed],
+					revokedVersions: [3],
+				},
+				store,
+			}).revertRevokedMigrations();
+
+			// Deleted by the user: stays deleted. Removed by the migration: restored.
+			expect(store.hasRow('pets', 'fido')).toBe(false);
+			expect(store.getRow('pets', 'ghost')).toEqual({ legacy: 1 });
+		});
+
 		it('locks out devices still running the buggy migration', async () => {
 			const fixedDevice = createDevice('fixed', {
 				migrations: [renameKind, moveOwner, fixed],

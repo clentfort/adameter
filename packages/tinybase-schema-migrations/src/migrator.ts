@@ -170,8 +170,21 @@ export function createMigrator({
 		return result;
 	};
 
+	// A missing row was either removed by the run itself (every cell it had
+	// was deleted) or deleted by someone since. Only the first is restored.
+	const wasDeletedSince = (backup: MigrationBackup, changes: CellChange[]) => {
+		const { rowId, tableId } = changes[0];
+		if (store.hasRow(tableId, rowId)) return false;
+		const rowBefore = backup.content[0][tableId]?.[rowId] ?? {};
+		return !Object.keys(rowBefore).every((cellId) =>
+			changes.some(
+				(change) => change.cellId === cellId && change.after === undefined,
+			),
+		);
+	};
+
 	// Rows are reverted as a whole, and only if no cell the run changed was
-	// edited since. A row someone fixed by hand stays as it is.
+	// edited since. A row someone fixed or deleted by hand stays as it is.
 	const revertBackup = (backup: MigrationBackup) => {
 		const rows = new Map<string, CellChange[]>();
 		for (const change of backup.changes.cells) {
@@ -181,6 +194,7 @@ export function createMigrator({
 
 		applyOwn(() => {
 			for (const changes of rows.values()) {
+				if (wasDeletedSince(backup, changes)) continue;
 				const isUnchanged = changes.every(
 					({ after, cellId, rowId, tableId }) =>
 						store.getCell(tableId, rowId, cellId) === after,
