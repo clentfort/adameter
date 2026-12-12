@@ -1,38 +1,8 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { useTheme } from 'next-themes';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { mockChart, mockDestroy, runIdleCallback } from '@/test-utils/chart';
 import BarChart from './bar-chart';
-
-const mockDestroy = vi.fn();
-const mockChartInstance = {
-	data: {
-		datasets: [],
-		labels: [],
-	},
-	destroy: mockDestroy,
-	options: {
-		plugins: {
-			title: {
-				text: '',
-			},
-		},
-		scales: {
-			y: {
-				max: undefined as number | undefined,
-				min: undefined as number | undefined,
-			},
-		},
-	},
-};
-const mockChart = vi.fn((...args: unknown[]) => mockChartInstance);
-
-vi.mock('chart.js/auto', () => ({
-	default: class Chart {
-		constructor(...args: unknown[]) {
-			return mockChart(...args);
-		}
-	},
-}));
 
 vi.mock('chartjs-adapter-date-fns', () => ({}));
 
@@ -41,21 +11,7 @@ vi.mock('next-themes', () => ({
 }));
 
 describe('BarChart', () => {
-	let mockCanvasContext: CanvasRenderingContext2D;
-
-	beforeEach(() => {
-		mockCanvasContext = {} as unknown as CanvasRenderingContext2D;
-		HTMLCanvasElement.prototype.getContext = vi.fn(
-			() => mockCanvasContext,
-		) as unknown as typeof HTMLCanvasElement.prototype.getContext;
-	});
-
-	afterEach(() => {
-		cleanup();
-		vi.clearAllMocks();
-	});
-
-	it('should render and initialize chart with datasets and labels', async () => {
+	it('should render and initialize chart with datasets and labels', () => {
 		const datasets = [
 			{ backgroundColor: 'red', data: [10, 20], label: 'Set 1' },
 			{ backgroundColor: 'blue', data: [5, 15], label: 'Set 2' },
@@ -73,9 +29,7 @@ describe('BarChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(screen.getByRole('graphics-document')).toBeInTheDocument();
 		expect(mockChart).toHaveBeenCalledTimes(1);
@@ -134,7 +88,7 @@ describe('BarChart', () => {
 		expect(mockChart).not.toHaveBeenCalled();
 	});
 
-	it('should exercise vertical lines, tooltips, and axis labels', async () => {
+	it('should exercise vertical lines, tooltips, and axis labels', () => {
 		const datasets = [{ backgroundColor: 'red', data: [10], label: 'Set 1' }];
 		const labels = ['Day 1'];
 		const verticalLines = [{ color: 'blue', label: 'Event', x: 0 }];
@@ -153,9 +107,7 @@ describe('BarChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		const chartConfig = mockChart.mock.calls[0][1] as unknown as {
 			options: {
@@ -227,7 +179,7 @@ describe('BarChart', () => {
 		expect(tickCallback(10)).toBe('10h');
 	});
 
-	it('should return early if datasets become empty after initial mount', async () => {
+	it('should return early if datasets become empty after initial mount', () => {
 		const { rerender } = render(
 			<BarChart
 				datasets={[{ backgroundColor: 'red', data: [10], label: 'Set 1' }]}
@@ -239,9 +191,7 @@ describe('BarChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(mockChart).toHaveBeenCalledTimes(1);
 
@@ -256,14 +206,12 @@ describe('BarChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(screen.getByText('No data')).toBeInTheDocument();
 	});
 
-	it('should rebuild chart with new theme colors when resolvedTheme changes', async () => {
+	it('should rebuild chart with new theme colors when resolvedTheme changes', () => {
 		const mockUseTheme = vi.mocked(useTheme);
 		mockUseTheme.mockReturnValue({
 			resolvedTheme: 'light',
@@ -280,9 +228,7 @@ describe('BarChart', () => {
 
 		const { rerender } = render(<BarChart {...props} />);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(mockChart).toHaveBeenCalledTimes(1);
 
@@ -292,9 +238,7 @@ describe('BarChart', () => {
 
 		rerender(<BarChart {...props} />);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(mockChart).toHaveBeenCalledTimes(2);
 		expect(mockChart.mock.calls[1][1]).toEqual(
@@ -312,7 +256,7 @@ describe('BarChart', () => {
 		);
 	});
 
-	it('should exercise chart updates, dark mode, default tooltips, and vertical line edge cases', async () => {
+	it('should exercise chart updates, dark mode, default tooltips, and vertical line edge cases', () => {
 		document.documentElement.classList.add('dark');
 
 		const initialDatasets = [
@@ -341,9 +285,7 @@ describe('BarChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		type MockChartConfig = {
 			data: {
@@ -459,9 +401,7 @@ describe('BarChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(mockChart).toHaveBeenCalledTimes(2);
 		expect(mockDestroy).toHaveBeenCalledTimes(1);

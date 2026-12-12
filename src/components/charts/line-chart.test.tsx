@@ -1,63 +1,12 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { mockChart, mockDestroy, runIdleCallback } from '@/test-utils/chart';
 import LineChart from './line-chart';
-
-const mockDestroy = vi.fn();
-const mockUpdate = vi.fn();
-const mockChartInstance = {
-	data: {
-		datasets: [],
-		labels: [],
-	},
-	destroy: mockDestroy,
-	options: {
-		plugins: {
-			legend: {
-				labels: {},
-			},
-			tooltip: {
-				callbacks: {},
-			},
-		},
-		scales: {
-			x: {
-				ticks: {},
-			},
-			y: {
-				ticks: {},
-			},
-		},
-	},
-	update: mockUpdate,
-};
-const mockChart = vi.fn((...args: unknown[]) => mockChartInstance);
-
-vi.mock('chart.js/auto', () => ({
-	default: class Chart {
-		constructor(...args: unknown[]) {
-			return mockChart(...args);
-		}
-	},
-}));
 
 vi.mock('chartjs-adapter-date-fns', () => ({}));
 
 describe('LineChart', () => {
-	let mockCanvasContext: CanvasRenderingContext2D;
-
-	beforeEach(() => {
-		mockCanvasContext = {} as unknown as CanvasRenderingContext2D;
-		HTMLCanvasElement.prototype.getContext = vi.fn(
-			() => mockCanvasContext,
-		) as unknown as typeof HTMLCanvasElement.prototype.getContext;
-	});
-
-	afterEach(() => {
-		cleanup();
-		vi.clearAllMocks();
-	});
-
-	it('should render and initialize chart with minimal props', async () => {
+	it('should render and initialize chart with minimal props', () => {
 		const mockData = [{ x: new Date(), y: 10 }];
 		render(
 			<LineChart
@@ -70,9 +19,7 @@ describe('LineChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(screen.getByRole('graphics-document')).toBeInTheDocument();
 		expect(mockChart).toHaveBeenCalledTimes(1);
@@ -104,7 +51,7 @@ describe('LineChart', () => {
 		);
 	});
 
-	it('should destroy chart instance on unmount', async () => {
+	it('should destroy chart instance on unmount', () => {
 		const mockData = [{ x: new Date(), y: 10 }];
 		const { unmount } = render(
 			<LineChart
@@ -117,9 +64,7 @@ describe('LineChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(mockChart).toHaveBeenCalledTimes(1);
 		unmount();
@@ -142,7 +87,7 @@ describe('LineChart', () => {
 		expect(mockChart).not.toHaveBeenCalled();
 	});
 
-	it('should provide maximum coverage by exercising optional props and internal callbacks', async () => {
+	it('formats range legends, axis ticks and time tooltips', () => {
 		const mockData = [
 			{ x: new Date('2023-01-01'), y: 10.56 },
 			{ x: 1_672_617_600_000, y: 11 }, // number timestamp
@@ -165,9 +110,7 @@ describe('LineChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(mockChart).toHaveBeenCalled();
 		const chartConfig = mockChart.mock.calls.at(-1)![1] as {
@@ -213,11 +156,11 @@ describe('LineChart', () => {
 				yAxisLabel="Y"
 			/>,
 		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
-		// Rerender to hit forecastAge number path
+		expect(screen.getByText('No data')).toBeInTheDocument();
+		expect(mockDestroy).toHaveBeenCalledTimes(1);
+
 		rerender(
 			<LineChart
 				data={[{ x: 50, y: 15 }]}
@@ -230,11 +173,11 @@ describe('LineChart', () => {
 				yAxisLabel="Y Axis"
 			/>,
 		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
-		// Default callbacks and Time axis
+		expect(mockChart.mock.calls.at(-1)![1]).toMatchObject({
+			options: { scales: { x: { max: 300 } } },
+		});
 		rerender(
 			<LineChart
 				data={mockData}
@@ -248,9 +191,7 @@ describe('LineChart', () => {
 				yAxisUnit="kg"
 			/>,
 		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 		const timeConfig = mockChart.mock.calls.at(-1)![1] as typeof chartConfig;
 		const defaultTooltip = timeConfig.options.plugins.tooltip.callbacks;
 
@@ -281,27 +222,9 @@ describe('LineChart', () => {
 		).toBe(false);
 
 		expect(timeConfig.options.scales.y.ticks.callback(10.23)).toBe('10.2 kg');
-
-		// Mock Dark mode
-		document.documentElement.classList.add('dark');
-
-		rerender(
-			<LineChart
-				data={mockData}
-				datasetLabel="Main Dataset"
-				emptyStateMessage="No data"
-				title="Test Chart"
-				xAxisLabel="X"
-				yAxisLabel="Y"
-			/>,
-		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
-		document.documentElement.classList.remove('dark');
 	});
 
-	it('exercises additional reachable branches for maximum coverage', async () => {
+	it('handles missing tooltip values and forecast bounds', () => {
 		const mockData = [{ x: new Date('2023-01-01'), y: 10.56 }];
 		const mockRangeData = [{ x: new Date('2023-01-01'), yMax: 12, yMin: 8 }];
 
@@ -320,9 +243,7 @@ describe('LineChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		type MockChartConfig = {
 			data: { datasets: { pointHoverRadius: number }[] };
@@ -391,9 +312,7 @@ describe('LineChart', () => {
 				yAxisLabel="Value"
 			/>,
 		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 		chartConfig = getLatestConfig();
 		expect(chartConfig.options.scales.y.ticks.callback(10.55)).toBe(10.6);
 
@@ -411,9 +330,7 @@ describe('LineChart', () => {
 				yAxisLabel="Value"
 			/>,
 		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 		chartConfig = getLatestConfig();
 		expect(chartConfig.options.scales.x.max).toBe(
 			new Date('2023-01-02').getTime(),
@@ -432,60 +349,16 @@ describe('LineChart', () => {
 				yAxisLabel="Value"
 			/>,
 		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 		chartConfig = getLatestConfig();
 		expect(
 			chartConfig.options.plugins.tooltip.callbacks.title([
 				{ parsed: { x: 10.5 } },
 			]),
 		).toBe('10.5 mo');
-
-		// Hit dark mode colors for range
-		document.documentElement.classList.add('dark');
-		rerender(
-			<LineChart
-				data={mockData}
-				datasetLabel="Main"
-				emptyStateMessage="No data"
-				rangeData={mockRangeData}
-				title="Test Chart"
-				xAxisLabel="Time"
-				yAxisLabel="Value"
-			/>,
-		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
-
-		document.documentElement.classList.remove('dark');
-
-		// Hit null context branch
-		const originalGetContext = HTMLCanvasElement.prototype.getContext;
-		HTMLCanvasElement.prototype.getContext = vi.fn(
-			() => null,
-		) as unknown as typeof HTMLCanvasElement.prototype.getContext;
-
-		rerender(
-			<LineChart
-				data={[{ x: new Date(), y: 20 }]}
-				datasetLabel="Main"
-				emptyStateMessage="No data"
-				title="Test"
-				xAxisLabel="X"
-				yAxisLabel="Y"
-			/>,
-		);
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
-
-		// Restore context for other tests
-		HTMLCanvasElement.prototype.getContext = originalGetContext;
 	});
 
-	it('re-creations destroy previous chart instance', async () => {
+	it('re-creations destroy previous chart instance', () => {
 		const initialData = [{ x: new Date('2023-01-01'), y: 10 }];
 		const { rerender } = render(
 			<LineChart
@@ -498,9 +371,7 @@ describe('LineChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		const updatedData = [
 			{ x: new Date('2023-01-01'), y: 10 },
@@ -519,9 +390,7 @@ describe('LineChart', () => {
 			/>,
 		);
 
-		await act(async () => {
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		});
+		runIdleCallback();
 
 		expect(mockChart).toHaveBeenCalledTimes(2);
 		expect(mockDestroy).toHaveBeenCalledTimes(1);
