@@ -109,7 +109,7 @@ test('clear and join keeps local data if the snapshot fails', async ({
 	expect(await rowCount(page, 'profiles')).toBe(1);
 });
 
-test('a failed room load offers retry when connectivity returns', async ({
+test('a failed room load retries automatically while local data stays available', async ({
 	page,
 }) => {
 	const room = await createSavedRoom(page);
@@ -119,9 +119,11 @@ test('a failed room load offers retry when connectivity returns', async ({
 	const failed = page.waitForResponse((r) => r.status() === 503);
 	await page.reload();
 	await failed;
-	await page
-		.getByRole('button', { name: 'Try again' })
-		.click({ timeout: 5000 });
+	await expect(page.getByTestId('room-sync-status')).toContainText('Offline');
+	await expect(page.getByTestId('room-sync-status')).toContainText(
+		'All changes synced',
+		{ timeout: 15_000 },
+	);
 	await expect(page.getByTestId('settings-room-name')).toHaveText(room);
 });
 
@@ -167,13 +169,15 @@ test('leaving during reconnect discards the delayed snapshot', async ({
 		await socket.close({ code: 1012 });
 		await fetched.promise;
 		expect(await rowCount(peer, 'activeSessions')).toBe(0);
+		const cancelled = peer.waitForEvent(
+			'requestfailed',
+			(request) =>
+				request.url().endsWith('/store') && request.method() === 'GET',
+		);
 		await peer.getByRole('button', { name: 'Leave Room' }).click();
 		await expect(peer.getByRole('tab', { name: 'Join room' })).toBeVisible();
-		const done = peer.waitForResponse(
-			(r) => r.url().endsWith('/store') && r.request().method() === 'GET',
-		);
 		release.resolve();
-		await done;
+		expect((await cancelled).failure()?.errorText).toContain('ERR_ABORTED');
 		await openFeedingFromSharing(peer);
 		await expect(
 			peer.getByRole('button', { name: 'Left Breast' }),

@@ -3,6 +3,7 @@
 import type { MergeableStore } from 'tinybase';
 import type { BackupStorage, Migrator } from 'tinybase-schema-migrations';
 import type { Persister } from 'tinybase/persisters';
+import type { RoomSyncStatus } from '@/lib/tinybase-sync/room-sync';
 import {
 	useContext,
 	useEffect,
@@ -35,6 +36,7 @@ import {
 import { startRoomSync } from '@/lib/tinybase-sync/room-sync';
 import { isStoreDataEmpty } from '@/lib/tinybase-sync/store-utils';
 import { DataSynchronizationContext } from './data-synchronization-context';
+import { RoomSyncStatusContext } from './room-sync-status-context';
 
 const defaultStore = createMergeableStore();
 
@@ -105,9 +107,7 @@ export function TinybaseProvider({
 		migrator.getStatus,
 	);
 	const [isLocalReady, setIsLocalReady] = useState(false);
-	const [syncStatus, setSyncStatus] = useState<'loading' | 'ready' | 'failed'>(
-		'loading',
-	);
+	const [syncStatus, setSyncStatus] = useState<RoomSyncStatus>();
 
 	useEffect(() => {
 		let isDisposed = false;
@@ -185,17 +185,14 @@ export function TinybaseProvider({
 		}
 
 		if (!room) {
-			setSyncStatus('ready');
+			setSyncStatus(undefined);
 			return;
 		}
 
-		setSyncStatus('loading');
-
 		return startRoomSync({
 			joinStrategy: joinStrategyRef.current,
-			onError: () => setSyncStatus('failed'),
 			onJoinStrategyApplied: resetJoinStrategy,
-			onReady: () => setSyncStatus('ready'),
+			onStatusChange: setSyncStatus,
 			prepareMergedSnapshot: () =>
 				migrateOrThrow(storeRef.current, migrator, 'server-snapshot'),
 			room,
@@ -227,11 +224,24 @@ export function TinybaseProvider({
 		return <UpdateRequiredScreen />;
 	}
 
-	if (syncStatus === 'failed') return <RoomLoadFailedScreen />;
+	// A destructive join must finish before the user can edit the new room.
+	if (room && joinStrategy === 'clear') {
+		return syncStatus === 'offline' ? (
+			<RoomLoadFailedScreen />
+		) : (
+			<SplashScreen />
+		);
+	}
 
-	if (!isHydrated || !isLocalReady || syncStatus === 'loading') {
+	if (!isHydrated || !isLocalReady) {
 		return <SplashScreen />;
 	}
 
-	return <Provider store={storeRef.current}>{children}</Provider>;
+	return (
+		<Provider store={storeRef.current}>
+			<RoomSyncStatusContext.Provider value={syncStatus}>
+				{children}
+			</RoomSyncStatusContext.Provider>
+		</Provider>
+	);
 }

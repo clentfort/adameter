@@ -76,6 +76,15 @@ function buildEventRow(index: number, prefix: string) {
 	};
 }
 
+// A real snapshot is applied in a single transaction.
+function mergeEvents(store: Store, remote: Store) {
+	const rows = Object.entries(remote.getTable(TABLE_IDS.EVENTS));
+	store.transaction(() => {
+		for (const [id, row] of rows) store.setRow(TABLE_IDS.EVENTS, id, row);
+	});
+	return rows.length > 0;
+}
+
 function seedEvents(store: Store, count: number, prefix: string) {
 	for (let index = 0; index < count; index++) {
 		store.setRow(
@@ -187,14 +196,7 @@ export function setupSyncHarness({
 			return Promise.resolve(false);
 		}
 
-		// Simulate CRDT merge: add remote rows without replacing local ones
-		const remoteEvents = remoteStore.getTable(TABLE_IDS.EVENTS);
-		if (remoteEvents) {
-			for (const [rowId, row] of Object.entries(remoteEvents)) {
-				store.setRow(TABLE_IDS.EVENTS, rowId, row);
-			}
-		}
-		return Promise.resolve(remoteCount > 0);
+		return Promise.resolve(mergeEvents(store, remoteStore));
 	});
 
 	// saveServerSnapshot captures current store state to remoteStore.
@@ -240,15 +242,7 @@ export function setupMultiDeviceHarness(localSeeds: LocalSeed[]) {
 
 	// loadServerSnapshot merges remote data into local store
 	mocks.loadServerSnapshot.mockImplementation((store: Store) => {
-		const remoteEvents = remoteStore.getTable(TABLE_IDS.EVENTS);
-		const hasData =
-			remoteEvents != null && Object.keys(remoteEvents).length > 0;
-		if (hasData) {
-			for (const [rowId, row] of Object.entries(remoteEvents!)) {
-				store.setRow(TABLE_IDS.EVENTS, rowId, row);
-			}
-		}
-		return Promise.resolve(hasData);
+		return Promise.resolve(mergeEvents(store, remoteStore));
 	});
 
 	// saveServerSnapshot captures current store state.
@@ -289,6 +283,7 @@ export async function runDeviceSession({
 	shouldAddOneEntry?: boolean;
 	shouldImportData?: boolean;
 }) {
+	const initialSaves = mocks.saveServerSnapshot.mock.calls.length;
 	renderRoomSyncProbe(importCount);
 
 	if (expectedInitial !== undefined) {
@@ -303,6 +298,9 @@ export async function runDeviceSession({
 
 	await waitFor(() => {
 		expectEventCount(expectedAfterConnect);
+		expect(mocks.saveServerSnapshot.mock.calls.length).toBeGreaterThan(
+			initialSaves,
+		);
 	});
 
 	if (shouldImportData) {
@@ -322,7 +320,7 @@ export async function runDeviceSession({
 	}
 
 	// Flush the snapshot before cleanup so the remote store has the
-	// final state (simulates the periodic snapshot save firing).
+	// final state before the debounced save fires.
 	flushSnapshot?.();
 	cleanup();
 }
