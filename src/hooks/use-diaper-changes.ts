@@ -1,5 +1,4 @@
 import type { DiaperChange } from '@/types/diaper';
-import { useMemo } from 'react';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { sanitizeDiaperChangeForStore } from '@/lib/tinybase-sync/entity-row-schemas';
 import { diaperChangeSchema } from '@/types/diaper';
@@ -24,15 +23,5 @@ export function useDiaperChangesTotal() {
 }
 
 export function useLatestDiaperChangeRecord(): DiaperChange | undefined {
-	const diaperChanges = useDiaperChangesSnapshot();
-
-	return useMemo(
-		() =>
-			diaperChanges.reduce<DiaperChange | undefined>(
-				(latest, change) =>
-					!latest || change.timestamp > latest.timestamp ? change : latest,
-				undefined,
-			),
-		[diaperChanges],
-	);
+	return diaperChangeHooks.useLatest('timestamp');
 }

@@ -1,9 +1,9 @@
 import type { FeedingSession } from '@/types/feeding';
 import type { PumpingSession, PumpingSide } from '@/types/pumping';
 import { differenceInMinutes } from 'date-fns';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
-import { usePumpingSessionsSnapshot } from '@/hooks/use-pumping-sessions';
+import { useLatestPump } from '@/hooks/use-pumping-sessions';
 
 const RESUME_WINDOW_IN_MINUTES = 5;
 
@@ -69,18 +69,5 @@ export function useResumableSession(): FeedingSession | undefined {
 export function useResumablePump(
 	side: PumpingSide,
 ): PumpingSession | undefined {
-	const pumpingSessions = usePumpingSessionsSnapshot();
-	const latest = useMemo(
-		() =>
-			pumpingSessions
-				.filter((session) => session.side === side)
-				.reduce<PumpingSession | undefined>(
-					(latest, session) =>
-						!latest || session.endTime > latest.endTime ? session : latest,
-					undefined,
-				),
-		[pumpingSessions, side],
-	);
-
-	return useWithinResumeWindow(latest);
+	return useWithinResumeWindow(useLatestPump(side));
 }

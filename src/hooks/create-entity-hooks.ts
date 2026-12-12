@@ -21,20 +21,6 @@ interface EntityHooksConfig<T extends { id: string }> {
 	toEntity: (id: string, row: Row) => T | null;
 }
 
-function isInSelectedProfile(
-	tableId: string,
-	row: Row | undefined,
-	selectedProfileId: string | undefined,
-	household: boolean,
-): boolean {
-	return (
-		household ||
-		tableId === TABLE_IDS.PROFILES ||
-		!selectedProfileId ||
-		row?.profileId === selectedProfileId
-	);
-}
-
 export function createRowParser<T>(
 	schema: ZodType<T>,
 	label: string,
@@ -60,6 +46,10 @@ export function createEntityHooks<T extends { id: string }>(
 ) {
 	const { household = false, sanitize, tableId, toEntity } = config;
 	const isProfileScoped = !household && tableId !== TABLE_IDS.PROFILES;
+
+	function inProfile(row: Row, profileId?: string) {
+		return !isProfileScoped || !profileId || row.profileId === profileId;
+	}
 
 	function useUpsert() {
 		const [selectedProfileId] = useSelectedProfileId();
@@ -99,12 +89,50 @@ export function createEntityHooks<T extends { id: string }>(
 				return undefined;
 			}
 
-			if (!isInSelectedProfile(tableId, row, selectedProfileId, household)) {
+			if (!inProfile(row, selectedProfileId)) {
 				return undefined;
 			}
 
 			return toEntity(entityId, row) ?? undefined;
 		}, [entityId, row, selectedProfileId]);
+	}
+
+	function useLatest(
+		timeField: keyof T & string,
+		filterField?: keyof T & string,
+		filterValue?: string,
+	) {
+		const table = useTable(tableId);
+		const [profileId] = useSelectedProfileId();
+
+		return useMemo(() => {
+			const ids = Object.keys(table).filter((id) => {
+				const row = table[id];
+				return (
+					inProfile(row, profileId) &&
+					(!filterField || row[filterField] === filterValue)
+				);
+			});
+			if (!ids.length) return undefined;
+
+			const time = (id: string) => {
+				const value = table[id][timeField];
+				return typeof value === 'string' ? value : '';
+			};
+			const newest = ids.reduce((a, b) => (time(b) > time(a) ? b : a));
+			const entity = toEntity(newest, table[newest]);
+			if (entity) return entity;
+
+			// Only sort the history if the newest row is malformed.
+			ids.sort((a, b) =>
+				time(a) === time(b) ? 0 : time(a) > time(b) ? -1 : 1,
+			);
+			for (const id of ids.slice(1)) {
+				const candidate = toEntity(id, table[id]);
+				if (candidate) return candidate;
+			}
+			return undefined;
+		}, [table, profileId, timeField, filterField, filterValue]);
 	}
 
 	function useSnapshot() {
@@ -115,9 +143,7 @@ export function createEntityHooks<T extends { id: string }>(
 		return useMemo(
 			() =>
 				Object.entries(table)
-					.filter(([, row]) =>
-						isInSelectedProfile(tableId, row, selectedProfileId, household),
-					)
+					.filter(([, row]) => inProfile(row, selectedProfileId))
 					.map(([id, row]) => toEntity(id, row))
 					.filter((entity): entity is T => entity !== null),
 			[table, selectedProfileId],
@@ -131,14 +157,13 @@ export function createEntityHooks<T extends { id: string }>(
 		const table = useTable(tableId, store);
 
 		return useMemo(() => {
-			return allIds.filter((id) =>
-				isInSelectedProfile(tableId, table[id], selectedProfileId, household),
-			);
+			return allIds.filter((id) => inProfile(table[id], selectedProfileId));
 		}, [allIds, selectedProfileId, table]);
 	}
 
 	return {
 		useIds,
+		useLatest,
 		useOne,
 		useRemove,
 		useSnapshot,

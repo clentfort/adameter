@@ -1,4 +1,4 @@
-import type { PumpingSession } from '@/types/pumping';
+import type { PumpingSession, PumpingSide } from '@/types/pumping';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { sanitizePumpingSessionForStore } from '@/lib/tinybase-sync/entity-row-schemas';
 import { pumpingSessionSchema } from '@/types/pumping';
@@ -14,4 +14,6 @@ const pumpingSessionHooks = createEntityHooks<PumpingSession>({
 export const useUpsertPumpingSession = pumpingSessionHooks.useUpsert;
 export const useRemovePumpingSession = pumpingSessionHooks.useRemove;
 export const usePumpingSession = pumpingSessionHooks.useOne;
-export const usePumpingSessionsSnapshot = pumpingSessionHooks.useSnapshot;
+export function useLatestPump(side: PumpingSide) {
+	return pumpingSessionHooks.useLatest('endTime', 'side', side);
+}
