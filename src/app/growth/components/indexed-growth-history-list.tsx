@@ -3,7 +3,6 @@
 import type { GrowthMeasurement } from '@/types/growth';
 import type { Tooth } from '@/types/teething';
 import { fbs, fbt } from 'fbtee';
-import { useState } from 'react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
 import Markdown from '@/components/markdown';
@@ -13,6 +12,7 @@ import {
 	useRemoveGrowthMeasurement,
 	useUpsertGrowthMeasurement,
 } from '@/hooks/use-growth-measurements';
+import { useHistoryDialog } from '@/hooks/use-history-dialog';
 import { useTooth, useUpsertTooth } from '@/hooks/use-teething';
 import { useUnitSystem } from '@/hooks/use-unit-system';
 import { formatSectionDate } from '@/utils/format-history-date';
@@ -169,13 +169,10 @@ function TeethingHistoryEntry({
 }
 
 export default function IndexedGrowthHistoryList() {
-	const [measurementToDelete, setMeasurementToDelete] = useState<string | null>(
-		null,
-	);
-	const [measurementToEdit, setMeasurementToEdit] =
-		useState<GrowthMeasurement | null>(null);
-	const [toothToEdit, setToothToEdit] = useState<Tooth | null>(null);
-
+	const { close, confirmDelete, dialog, edit } = useHistoryDialog<
+		| { type: 'measurement'; value: GrowthMeasurement }
+		| { type: 'tooth'; value: Tooth }
+	>();
 	const upsertGrowthMeasurement = useUpsertGrowthMeasurement();
 	const removeGrowthMeasurement = useRemoveGrowthMeasurement();
 	const upsertTooth = useUpsertTooth();
@@ -199,25 +196,25 @@ export default function IndexedGrowthHistoryList() {
 					<DateSection
 						dateKey={dateKey}
 						key={dateKey}
-						onMeasurementDelete={setMeasurementToDelete}
-						onMeasurementEdit={setMeasurementToEdit}
+						onMeasurementDelete={confirmDelete}
+						onMeasurementEdit={(value) => edit({ type: 'measurement', value })}
 						onToothDelete={(tooth) => upsertTooth(clearToothEruption(tooth))}
-						onToothEdit={setToothToEdit}
+						onToothEdit={(value) => edit({ type: 'tooth', value })}
 					/>
 				))}
 			</div>
 
-			{measurementToDelete && (
+			{dialog.type === 'delete' && (
 				<DeleteEntryDialog
-					entry={measurementToDelete}
-					onClose={() => setMeasurementToDelete(null)}
+					entry={dialog.entry}
+					onClose={close}
 					onDelete={removeGrowthMeasurement}
 				/>
 			)}
-			{measurementToEdit && (
+			{dialog.type === 'edit' && dialog.entry.type === 'measurement' && (
 				<MeasurementForm
-					measurement={measurementToEdit}
-					onClose={() => setMeasurementToEdit(null)}
+					measurement={dialog.entry.value}
+					onClose={close}
 					onSave={upsertGrowthMeasurement}
 					title={
 						<fbt desc="Title for dialog to edit a growth measurement">
@@ -226,11 +223,11 @@ export default function IndexedGrowthHistoryList() {
 					}
 				/>
 			)}
-			{toothToEdit && (
+			{dialog.type === 'edit' && dialog.entry.type === 'tooth' && (
 				<TeethingForm
-					onClose={() => setToothToEdit(null)}
+					onClose={close}
 					onSave={upsertTooth}
-					tooth={toothToEdit}
+					tooth={dialog.entry.value}
 				/>
 			)}
 		</>

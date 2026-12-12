@@ -1,6 +1,6 @@
 import type { BottleContents, FeedingSession } from '@/types/feeding';
 import { isSameDay } from 'date-fns';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useStore } from 'tinybase/ui-react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
@@ -12,6 +12,7 @@ import {
 	useRemoveFeedingSession,
 	useUpsertFeedingSession,
 } from '@/hooks/use-feeding-sessions';
+import { useHistoryDialog } from '@/hooks/use-history-dialog';
 import { useHistoryRange } from '@/hooks/use-history-range';
 import {
 	usePumpingSession,
@@ -210,17 +211,27 @@ function BottleContentsLabel({
 	}
 }
 
+type SessionTarget = { id: string; kind: 'pump' | 'feed' };
+
 export default function FeedingHistoryList() {
-	const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
-	const [sessionToEditId, setSessionToEditId] = useState<string | null>(null);
+	const { close, confirmDelete, dialog, edit } = useHistoryDialog<
+		SessionTarget,
+		SessionTarget
+	>();
 	const removeFeedingSession = useRemoveFeedingSession();
 	const upsertFeedingSession = useUpsertFeedingSession();
-	const sessionToEdit = useFeedingSession(sessionToEditId ?? undefined);
-	const [pumpingToDelete, setPumpingToDelete] = useState<string | null>(null);
-	const [pumpingToEditId, setPumpingToEditId] = useState<string | null>(null);
+	const sessionToEdit = useFeedingSession(
+		dialog.type === 'edit' && dialog.entry.kind === 'feed'
+			? dialog.entry.id
+			: undefined,
+	);
 	const removePumpingSession = useRemovePumpingSession();
 	const upsertPumpingSession = useUpsertPumpingSession();
-	const pumpingToEdit = usePumpingSession(pumpingToEditId ?? undefined);
+	const pumpingToEdit = usePumpingSession(
+		dialog.type === 'edit' && dialog.entry.kind === 'pump'
+			? dialog.entry.id
+			: undefined,
+	);
 	const { dateKeys: feedingDateKeys, indexId } = useFeedingSessionsByDate();
 	const { dateKeys: pumpingDateKeys } = usePumpingSessionsByDate();
 	const dateKeys = useMemo(
@@ -249,36 +260,33 @@ export default function FeedingHistoryList() {
 				{(rowId) =>
 					rowId.startsWith(PUMPING_ROW_PREFIX) ? (
 						<PumpingHistoryEntry
-							onDelete={setPumpingToDelete}
-							onEdit={setPumpingToEditId}
+							onDelete={(id) => confirmDelete({ id, kind: 'pump' })}
+							onEdit={(id) => edit({ id, kind: 'pump' })}
 							sessionId={rowId.slice(PUMPING_ROW_PREFIX.length)}
 						/>
 					) : (
 						<FeedingHistoryEntry
-							onDelete={setSessionToDelete}
-							onEdit={setSessionToEditId}
+							onDelete={(id) => confirmDelete({ id, kind: 'feed' })}
+							onEdit={(id) => edit({ id, kind: 'feed' })}
 							sessionId={rowId}
 						/>
 					)
 				}
 			</IndexedHistoryList>
-			{sessionToDelete && (
+			{dialog.type === 'delete' && (
 				<DeleteEntryDialog
-					entry={sessionToDelete}
-					onClose={() => setSessionToDelete(null)}
-					onDelete={removeFeedingSession}
-				/>
-			)}
-			{pumpingToDelete && (
-				<DeleteEntryDialog
-					entry={pumpingToDelete}
-					onClose={() => setPumpingToDelete(null)}
-					onDelete={removePumpingSession}
+					entry={dialog.entry.id}
+					onClose={close}
+					onDelete={
+						dialog.entry.kind === 'pump'
+							? removePumpingSession
+							: removeFeedingSession
+					}
 				/>
 			)}
 			{pumpingToEdit && (
 				<PumpingForm
-					onClose={() => setPumpingToEditId(null)}
+					onClose={close}
 					onSave={upsertPumpingSession}
 					session={pumpingToEdit}
 					title={
@@ -291,7 +299,7 @@ export default function FeedingHistoryList() {
 			{sessionToEdit && (
 				<FeedingForm
 					feeding={sessionToEdit}
-					onClose={() => setSessionToEditId(null)}
+					onClose={close}
 					onSave={upsertFeedingSession}
 					title={
 						<fbt desc="Title of a dialog that allows the user to edit a feeding session">

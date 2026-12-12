@@ -1,6 +1,5 @@
 import { cn } from 'cn';
 import { fbt } from 'fbtee';
-import { useState } from 'react';
 import { useCell, useStore } from 'tinybase/ui-react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
@@ -12,6 +11,7 @@ import {
 	useRemoveDiaperChange,
 	useUpsertDiaperChange,
 } from '@/hooks/use-diaper-changes';
+import { useHistoryDialog } from '@/hooks/use-history-dialog';
 import { useHistoryRange } from '@/hooks/use-history-range';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { useDiaperChangesByDate } from '@/hooks/use-tinybase-indexes';
@@ -176,11 +176,12 @@ function DiaperHistoryEntry({
 }
 
 export default function DiaperHistoryList() {
-	const [changeToDelete, setChangeToDelete] = useState<string | null>(null);
-	const [changeToEditId, setChangeToEditId] = useState<string | null>(null);
+	const { close, confirmDelete, dialog, edit } = useHistoryDialog();
 	const removeDiaperChange = useRemoveDiaperChange();
 	const upsertDiaperChange = useUpsertDiaperChange();
-	const changeToEdit = useDiaperChange(changeToEditId ?? undefined);
+	const changeToEdit = useDiaperChange(
+		dialog.type === 'edit' ? dialog.entry : undefined,
+	);
 	const { dateKeys, indexId } = useDiaperChangesByDate();
 
 	const { historyFilterIndicatorProps, indexedHistoryListProps } =
@@ -198,22 +199,22 @@ export default function DiaperHistoryList() {
 					<DiaperHistoryEntry
 						changeId={changeId}
 						key={changeId}
-						onDelete={setChangeToDelete}
-						onEdit={setChangeToEditId}
+						onDelete={confirmDelete}
+						onEdit={edit}
 					/>
 				)}
 			</IndexedHistoryList>
-			{changeToDelete && (
+			{dialog.type === 'delete' && (
 				<DeleteEntryDialog
-					entry={changeToDelete}
-					onClose={() => setChangeToDelete(null)}
+					entry={dialog.entry}
+					onClose={close}
 					onDelete={removeDiaperChange}
 				/>
 			)}
 			{changeToEdit && (
 				<DiaperForm
 					change={changeToEdit}
-					onClose={() => setChangeToEditId(null)}
+					onClose={close}
 					onSave={upsertDiaperChange}
 					title={
 						<fbt desc="Title for the edit diaper entry dialog">

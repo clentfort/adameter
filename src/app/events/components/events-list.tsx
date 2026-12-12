@@ -2,7 +2,6 @@ import type { Event } from '@/types/event';
 import { format } from 'date-fns';
 import { ArrowRight, Baby, Calendar, Milk } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
 import IndexedHistoryList from '@/components/indexed-history-list';
@@ -12,6 +11,7 @@ import {
 	DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useEvent, useRemoveEvent, useUpsertEvent } from '@/hooks/use-events';
+import { useHistoryDialog } from '@/hooks/use-history-dialog';
 import { useEventsByDate } from '@/hooks/use-tinybase-indexes';
 import AddEventDialog from './event-form';
 
@@ -117,12 +117,13 @@ function EventListItem({
 }
 
 export default function EventsList() {
-	const [eventToDelete, setEventToDelete] = useState<string | null>(null);
-	const [eventToEditId, setEventToEditId] = useState<string | null>(null);
+	const { close, confirmDelete, dialog, edit } = useHistoryDialog();
 	const removeEvent = useRemoveEvent();
 	const upsertEvent = useUpsertEvent();
 	const { dateKeys, indexId } = useEventsByDate();
-	const eventToEdit = useEvent(eventToEditId ?? undefined);
+	const eventToEdit = useEvent(
+		dialog.type === 'edit' ? dialog.entry : undefined,
+	);
 
 	const searchParams = useSearchParams();
 	const from = searchParams.get('from');
@@ -139,22 +140,22 @@ export default function EventsList() {
 					<EventListItem
 						eventId={eventId}
 						key={eventId}
-						onDelete={setEventToDelete}
-						onEdit={setEventToEditId}
+						onDelete={confirmDelete}
+						onEdit={edit}
 					/>
 				)}
 			</IndexedHistoryList>
-			{eventToDelete && (
+			{dialog.type === 'delete' && (
 				<DeleteEntryDialog
-					entry={eventToDelete}
-					onClose={() => setEventToDelete(null)}
+					entry={dialog.entry}
+					onClose={close}
 					onDelete={removeEvent}
 				/>
 			)}
 			{eventToEdit && (
 				<AddEventDialog
 					event={eventToEdit}
-					onClose={() => setEventToEditId(null)}
+					onClose={close}
 					onSave={upsertEvent}
 					title={
 						<fbt desc="Title of the dialog to edit an event">
