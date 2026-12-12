@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import type { RunningFeeding, RunningPump } from '@/types/active-session';
 import type { FeedingSession } from '@/types/feeding';
 import type { PumpingSession, PumpingSide } from '@/types/pumping';
-import type { PumpTimerEvent, PumpTimerState } from '../state/pump-timer';
 import { format } from 'date-fns';
 import { Droplet, Milk } from 'lucide-react';
 import { nanoid } from 'nanoid';
@@ -81,8 +80,23 @@ function getBreastBadge(
 	return nextBreast === breast ? 'next' : undefined;
 }
 
-function getRunningPump(state: PumpTimerState): RunningPump | undefined {
-	return state.status === 'running' ? state.pump : undefined;
+type TrackerDialog =
+	| { session: FeedingSession; type: 'manualFeed' }
+	| { session: PumpingSession; type: 'manualPump' }
+	| { id: string; type: 'finishBottle' | 'finishPump' };
+
+function usePump(side: PumpingSide) {
+	const [state, dispatch] = usePumpTimer(side);
+	const resumable = useResumablePump(side);
+	return {
+		dispatch,
+		pump: state.status === 'running' ? state.pump : undefined,
+		resumable,
+	};
+}
+
+function newTimer() {
+	return { sessionId: nanoid(), startTime: new Date().toISOString() };
 }
 
 interface FeedingTrackerProps {
@@ -94,38 +108,10 @@ export default function FeedingTracker({
 	nextBreast,
 	resumableSession,
 }: FeedingTrackerProps) {
-	const [manualSession, setManualSession] = useState<FeedingSession | null>(
-		null,
-	);
-	const [finishingBottleId, setFinishingBottleId] = useState<string | null>(
-		null,
-	);
-	const [manualPump, setManualPump] = useState<PumpingSession | null>(null);
-	const [finishingPumpId, setFinishingPumpId] = useState<string | null>(null);
+	const [dialog, setDialog] = useState<TrackerDialog | null>(null);
+	const closeDialog = () => setDialog(null);
 	const [timer, dispatch] = useFeedingTimer();
-	const [leftPumpTimer, dispatchLeftPump] = usePumpTimer('left');
-	const [rightPumpTimer, dispatchRightPump] = usePumpTimer('right');
-	const resumableLeftPump = useResumablePump('left');
-	const resumableRightPump = useResumablePump('right');
-	const pumps: Record<
-		Breast,
-		{
-			dispatch: (event: PumpTimerEvent) => void;
-			pump?: RunningPump;
-			resumable?: PumpingSession;
-		}
-	> = {
-		left: {
-			dispatch: dispatchLeftPump,
-			pump: getRunningPump(leftPumpTimer),
-			resumable: resumableLeftPump,
-		},
-		right: {
-			dispatch: dispatchRightPump,
-			pump: getRunningPump(rightPumpTimer),
-			resumable: resumableRightPump,
-		},
-	};
+	const pumps = { left: usePump('left'), right: usePump('right') };
 	const feedingInProgress =
 		timer.status === 'running' ? timer.feeding : undefined;
 	const runningKind = feedingInProgress
@@ -146,7 +132,7 @@ export default function FeedingTracker({
 			return;
 		}
 
-		const base = { sessionId: nanoid(), startTime: new Date().toISOString() };
+		const base = newTimer();
 		dispatch({
 			feeding:
 				kind === 'bottle'
@@ -161,7 +147,7 @@ export default function FeedingTracker({
 
 		dispatch({ endTime: new Date().toISOString(), type: 'stop' });
 		if (feedingInProgress.type === 'bottle') {
-			setFinishingBottleId(feedingInProgress.sessionId);
+			setDialog({ id: feedingInProgress.sessionId, type: 'finishBottle' });
 		}
 	};
 
@@ -169,15 +155,11 @@ export default function FeedingTracker({
 		if (!feedingInProgress) return;
 
 		// A resumed feed keeps what was saved with it before.
-		setManualSession({
-			...savedSession,
-			...toFeedingSession(feedingInProgress, new Date().toISOString()),
-		} as FeedingSession);
-	};
-
-	const handleManualSave = (session: FeedingSession) => {
-		dispatch({ session, type: 'finish' });
-		setManualSession(null);
+		const session = toFeedingSession(
+			feedingInProgress,
+			new Date().toISOString(),
+		);
+		setDialog({ session: { ...savedSession, ...session }, type: 'manualFeed' });
 	};
 
 	const startOrResumePump = (side: PumpingSide) => {
@@ -188,7 +170,7 @@ export default function FeedingTracker({
 		}
 
 		dispatch({
-			pump: { sessionId: nanoid(), side, startTime: new Date().toISOString() },
+			pump: { ...newTimer(), side },
 			type: 'start',
 		});
 	};
@@ -198,7 +180,7 @@ export default function FeedingTracker({
 			endTime: new Date().toISOString(),
 			type: 'stop',
 		});
-		setFinishingPumpId(pump.sessionId);
+		setDialog({ id: pump.sessionId, type: 'finishPump' });
 	};
 
 	const feedingView = (kind: FeedingKind, feeding: RunningFeeding) => (
@@ -250,9 +232,10 @@ export default function FeedingTracker({
 									kind={breast}
 									onEnd={() => endPump(pump)}
 									onEnterTimeManually={() =>
-										setManualPump(
-											toPumpingSession(pump, new Date().toISOString()),
-										)
+										setDialog({
+											session: toPumpingSession(pump, new Date().toISOString()),
+											type: 'manualPump',
+										})
 									}
 									startTime={pump.startTime}
 									testId={`pump-timer-${breast}`}
@@ -312,11 +295,11 @@ export default function FeedingTracker({
 						)}
 			</div>
 
-			{manualSession && (
+			{dialog?.type === 'manualFeed' && (
 				<FeedingForm
-					feeding={manualSession}
-					onClose={() => setManualSession(null)}
-					onSave={handleManualSave}
+					feeding={dialog.session}
+					onClose={closeDialog}
+					onSave={(session) => dispatch({ session, type: 'finish' })}
 					title={
 						<fbt desc="Title of the dialog to add a feeding entry manually">
 							Add Feeding Entry
@@ -324,19 +307,16 @@ export default function FeedingTracker({
 					}
 				/>
 			)}
-			{finishingBottleId && (
-				<BottleFinishDialog
-					onClose={() => setFinishingBottleId(null)}
-					sessionId={finishingBottleId}
-				/>
+			{dialog?.type === 'finishBottle' && (
+				<BottleFinishDialog onClose={closeDialog} sessionId={dialog.id} />
 			)}
-			{manualPump && (
+			{dialog?.type === 'manualPump' && (
 				<PumpingForm
-					onClose={() => setManualPump(null)}
+					onClose={closeDialog}
 					onSave={(session) =>
-						pumps[manualPump.side].dispatch({ session, type: 'finish' })
+						pumps[dialog.session.side].dispatch({ session, type: 'finish' })
 					}
-					session={manualPump}
+					session={dialog.session}
 					title={
 						<fbt desc="Title of the dialog to enter a pumping session by hand">
 							Add Pumping Entry
@@ -344,11 +324,8 @@ export default function FeedingTracker({
 					}
 				/>
 			)}
-			{finishingPumpId && (
-				<PumpFinishDialog
-					onClose={() => setFinishingPumpId(null)}
-					sessionId={finishingPumpId}
-				/>
+			{dialog?.type === 'finishPump' && (
+				<PumpFinishDialog onClose={closeDialog} sessionId={dialog.id} />
 			)}
 		</div>
 	);

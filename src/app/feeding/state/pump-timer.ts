@@ -32,49 +32,27 @@ export function toPumpingSession(
 	};
 }
 
-/**
- * The household's pump timer for one side. Events that don't apply to the current state
- * are ignored, e.g. a second device pressing start while the pump runs.
- */
+function toRunningPump({ id, side, startTime }: PumpingSession): RunningPump {
+	return { sessionId: id, side, startTime };
+}
+
 export function transitionPumpTimer(
 	state: PumpTimerState,
 	event: PumpTimerEvent,
 ): PumpTimerTransition {
 	if (state.status === 'idle') {
-		switch (event.type) {
-			case 'start': {
-				return { save: null, state: { pump: event.pump, status: 'running' } };
-			}
-			case 'resume': {
-				const { id, side, startTime } = event.session;
-				return {
-					save: null,
-					state: {
-						pump: { sessionId: id, side, startTime },
-						status: 'running',
-					},
-				};
-			}
-			case 'finish':
-			case 'stop': {
-				return { save: null, state };
-			}
-		}
-	}
-
-	switch (event.type) {
-		case 'stop': {
-			return {
-				save: toPumpingSession(state.pump, event.endTime),
-				state: PUMP_IDLE,
-			};
-		}
-		case 'finish': {
-			return { save: event.session, state: PUMP_IDLE };
-		}
-		case 'resume':
-		case 'start': {
+		if (event.type !== 'start' && event.type !== 'resume')
 			return { save: null, state };
-		}
+		const pump =
+			event.type === 'start' ? event.pump : toRunningPump(event.session);
+		return { save: null, state: { pump, status: 'running' } };
 	}
+	if (event.type === 'finish') return { save: event.session, state: PUMP_IDLE };
+	if (event.type === 'stop') {
+		return {
+			save: toPumpingSession(state.pump, event.endTime),
+			state: PUMP_IDLE,
+		};
+	}
+	return { save: null, state };
 }

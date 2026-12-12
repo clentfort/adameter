@@ -43,65 +43,23 @@ function toRunningFeeding(session: FeedingSession): RunningFeeding {
 		: { ...timer, contents: session.contents, type: 'bottle' };
 }
 
-function unchanged(state: FeedingTimerState): FeedingTimerTransition {
-	return { save: null, state };
-}
-
-function transitionIdle(
-	state: FeedingTimerState,
-	event: FeedingTimerEvent,
-): FeedingTimerTransition {
-	switch (event.type) {
-		case 'start': {
-			return {
-				save: null,
-				state: { feeding: event.feeding, status: 'running' },
-			};
-		}
-		case 'resume': {
-			return {
-				save: null,
-				state: { feeding: toRunningFeeding(event.session), status: 'running' },
-			};
-		}
-		case 'finish':
-		case 'stop': {
-			return unchanged(state);
-		}
-	}
-}
-
-function transitionRunning(
-	state: Extract<FeedingTimerState, { status: 'running' }>,
-	event: FeedingTimerEvent,
-): FeedingTimerTransition {
-	switch (event.type) {
-		case 'stop': {
-			return {
-				save: toFeedingSession(state.feeding, event.endTime),
-				state: IDLE,
-			};
-		}
-		case 'finish': {
-			return { save: event.session, state: IDLE };
-		}
-		case 'resume':
-		case 'start': {
-			return unchanged(state);
-		}
-	}
-}
-
-/**
- * The feeding timer of one child. Events that don't apply to the current
- * state are ignored, e.g. a second device pressing start while a timer
- * already runs.
- */
 export function transitionFeedingTimer(
 	state: FeedingTimerState,
 	event: FeedingTimerEvent,
 ): FeedingTimerTransition {
-	return state.status === 'idle'
-		? transitionIdle(state, event)
-		: transitionRunning(state, event);
+	if (state.status === 'idle') {
+		if (event.type !== 'start' && event.type !== 'resume')
+			return { save: null, state };
+		const feeding =
+			event.type === 'start' ? event.feeding : toRunningFeeding(event.session);
+		return { save: null, state: { feeding, status: 'running' } };
+	}
+	if (event.type === 'finish') return { save: event.session, state: IDLE };
+	if (event.type === 'stop') {
+		return {
+			save: toFeedingSession(state.feeding, event.endTime),
+			state: IDLE,
+		};
+	}
+	return { save: null, state };
 }
