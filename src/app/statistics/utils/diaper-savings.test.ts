@@ -1,7 +1,7 @@
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
 import { describe, expect, it } from 'vitest';
 import {
-	getDisposableAverageAround,
+	getDisposableAverages,
 	getDisposableChanges,
 	isSavedByPotty,
 } from './diaper-savings';
@@ -142,29 +142,29 @@ describe('diaper-savings utils', () => {
 		});
 	});
 
-	describe('getDisposableAverageAround', () => {
+	describe('getDisposableAverages', () => {
 		const disposableChanges = [
 			{ cost: 0.2, timestamp: new Date('2025-01-01T10:00:00.000Z') },
 			{ cost: 0.4, timestamp: new Date('2025-01-05T10:00:00.000Z') },
 			{ cost: 0.6, timestamp: new Date('2025-01-20T10:00:00.000Z') },
 		];
 
-		it('averages costs within 7 days of target date', () => {
-			const targetDate = new Date('2025-01-03T10:00:00.000Z');
-			const avg = getDisposableAverageAround(targetDate, disposableChanges);
-			expect(avg).toBeCloseTo(0.3);
-		});
-
-		it('returns null if no disposable changes are within 7 days', () => {
-			const targetDate = new Date('2025-02-01T10:00:00.000Z');
-			const avg = getDisposableAverageAround(targetDate, disposableChanges);
-			expect(avg).toBeNull();
-		});
-
-		it('returns null if disposable changes list is empty', () => {
-			const targetDate = new Date('2025-01-03T10:00:00.000Z');
-			const avg = getDisposableAverageAround(targetDate, []);
-			expect(avg).toBeNull();
+		it('slides across unordered targets, including partial days and duplicate dates', () => {
+			const dates = [
+				'2025-01-28T10:00:00Z',
+				'2025-01-03T10:00:00Z',
+				'2025-01-28T09:59:59Z',
+				'2025-01-03T10:00:00Z',
+			];
+			const changes = dates.map((timestamp) => ({ timestamp }));
+			const averages = getDisposableAverages(
+				changes,
+				[...disposableChanges].reverse(),
+			);
+			expect(averages.get(Date.parse(dates[0]))).toBeUndefined();
+			expect(averages.get(Date.parse(dates[1]))).toBeCloseTo(0.3);
+			expect(averages.get(Date.parse(dates[2]))).toBeCloseTo(0.6);
+			expect(getDisposableAverages(changes, []).size).toBe(0);
 		});
 	});
 });

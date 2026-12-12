@@ -1,8 +1,7 @@
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
-import type { DisposableChange } from './diaper-savings';
 import { addDays, differenceInDays } from 'date-fns';
 import {
-	getDisposableAverageAround,
+	getDisposableAverages,
 	getDisposableChanges,
 	getDisposableCostPerDiaper,
 	isSavedByPotty,
@@ -119,28 +118,18 @@ export function estimateBreakEvenDate(
 export function getHypotheticalDisposableCost(
 	allDiaperChanges: DiaperChange[],
 	productById: Map<string, DiaperProduct>,
-	disposableChanges: DisposableChange[],
+	averages = getDisposableAverages(
+		allDiaperChanges,
+		getDisposableChanges(allDiaperChanges, productById),
+	),
 ): number {
-	let hypotheticalDisposableCost = 0;
-	for (const change of allDiaperChanges) {
-		const productId = change.diaperProductId;
-		const product = productId ? productById.get(productId) : null;
-
-		const timestamp = new Date(change.timestamp);
-		const averageDisposable = getDisposableAverageAround(
-			timestamp,
-			disposableChanges,
-		);
-
-		if (averageDisposable !== null) {
-			hypotheticalDisposableCost += averageDisposable;
-		} else {
-			const fallbackCost = getDisposableCostPerDiaper(product);
-			if (fallbackCost !== null) hypotheticalDisposableCost += fallbackCost;
-		}
-	}
-
-	return hypotheticalDisposableCost;
+	return allDiaperChanges.reduce((sum, change) => {
+		const average = averages.get(Date.parse(change.timestamp));
+		const product = change.diaperProductId
+			? productById.get(change.diaperProductId)
+			: undefined;
+		return sum + (average ?? getDisposableCostPerDiaper(product) ?? 0);
+	}, 0);
 }
 
 export function calculateReusableSavingsMetrics(
@@ -155,7 +144,10 @@ export function calculateReusableSavingsMetrics(
 	}
 
 	const upfrontCostTotal = getUpfrontCostTotal(reusableProducts);
-	const disposableChanges = getDisposableChanges(allDiaperChanges, productById);
+	const averages = getDisposableAverages(
+		allDiaperChanges,
+		getDisposableChanges(allDiaperChanges, productById),
+	);
 	const reusableChanges = getReusableChanges(allDiaperChanges, productById);
 
 	const pottyEvents = allDiaperChanges
@@ -166,11 +158,8 @@ export function calculateReusableSavingsMetrics(
 	const savingsEvents: SavingsEvent[] = [];
 
 	for (const reusableChange of reusableChanges) {
-		const averageDisposable = getDisposableAverageAround(
-			reusableChange.timestamp,
-			disposableChanges,
-		);
-		if (averageDisposable === null) continue;
+		const averageDisposable = averages.get(reusableChange.timestamp.getTime());
+		if (averageDisposable === undefined) continue;
 
 		const contribution = averageDisposable - reusableChange.reusableCost;
 		reusableSavingsWithoutUpfront += contribution;
@@ -179,11 +168,8 @@ export function calculateReusableSavingsMetrics(
 
 	let pottySavings = 0;
 	for (const pottyEvent of pottyEvents) {
-		const averageDisposable = getDisposableAverageAround(
-			pottyEvent.timestamp,
-			disposableChanges,
-		);
-		if (averageDisposable === null) continue;
+		const averageDisposable = averages.get(pottyEvent.timestamp.getTime());
+		if (averageDisposable === undefined) continue;
 
 		pottySavings += averageDisposable;
 		savingsEvents.push({
@@ -216,7 +202,7 @@ export function calculateReusableSavingsMetrics(
 	const hypotheticalDisposableCost = getHypotheticalDisposableCost(
 		allDiaperChanges,
 		productById,
-		disposableChanges,
+		averages,
 	);
 
 	return {

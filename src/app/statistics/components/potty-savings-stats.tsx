@@ -4,10 +4,7 @@ import { useMemo } from 'react';
 import { useLanguage } from '@/contexts/i18n-context';
 import { useCurrency } from '@/hooks/use-currency';
 import { formatCurrency } from '@/utils/format-currency';
-import {
-	getDisposableAverageAround,
-	isSavedByPotty,
-} from '../utils/diaper-savings';
+import { getDisposableAverages, isSavedByPotty } from '../utils/diaper-savings';
 import ComparisonValue from './comparison-value';
 import StatsCard, { StatHeadline } from './stats-card';
 
@@ -22,13 +19,13 @@ function calculatePottySavings(
 	diaperChanges: DiaperChange[],
 	disposableChanges: DisposableChange[],
 ) {
-	return diaperChanges.filter(isSavedByPotty).reduce((total, change) => {
-		const avg = getDisposableAverageAround(
-			new Date(change.timestamp),
-			disposableChanges,
-		);
-		return total + (avg || 0);
-	}, 0);
+	const events = diaperChanges.filter(isSavedByPotty);
+	if (!events.length) return 0;
+	const averages = getDisposableAverages(events, disposableChanges);
+	return events.reduce(
+		(total, event) => total + (averages.get(Date.parse(event.timestamp)) ?? 0),
+		0,
+	);
 }
 
 export default function PottySavingsStats({

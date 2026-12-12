@@ -91,10 +91,7 @@ describe('reusable-savings utils', () => {
 
 	describe('getHypotheticalDisposableCost', () => {
 		it('calculates hypothetical disposable cost using 7-day average or non-reusable product fallback', () => {
-			const cost = getHypotheticalDisposableCost(allChanges, productById, [
-				{ cost: 0.3, timestamp: new Date('2026-02-01T10:00:00.000Z') },
-				{ cost: 0.5, timestamp: new Date('2026-02-03T10:00:00.000Z') },
-			]);
+			const cost = getHypotheticalDisposableCost(allChanges, productById);
 			expect(cost).toBeCloseTo(2.0, 2);
 		});
 
@@ -114,7 +111,7 @@ describe('reusable-savings utils', () => {
 				},
 			]);
 			const map = new Map([[infProduct.id, infProduct]]);
-			expect(getHypotheticalDisposableCost(infChange, map, [])).toBe(0);
+			expect(getHypotheticalDisposableCost(infChange, map)).toBe(0);
 		});
 
 		it('ignores non-reusable products with costPerDiaper of -1', () => {
@@ -133,7 +130,7 @@ describe('reusable-savings utils', () => {
 				},
 			]);
 			const map = new Map([[negProduct.id, negProduct]]);
-			expect(getHypotheticalDisposableCost(negChange, map, [])).toBe(0);
+			expect(getHypotheticalDisposableCost(negChange, map)).toBe(0);
 		});
 	});
 

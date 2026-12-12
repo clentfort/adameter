@@ -48,20 +48,39 @@ export function getDisposableChanges(
 		.filter((item): item is DisposableChange => item !== null);
 }
 
-export function getDisposableAverageAround(
-	timestamp: Date,
-	disposableChanges: DisposableChange[],
-): number | null {
-	const costs = disposableChanges
-		.filter(
-			(disposableChange) =>
-				Math.abs(differenceInDays(disposableChange.timestamp, timestamp)) <= 7,
-		)
-		.map((disposableChange) => disposableChange.cost);
+// differenceInDays compares local days, including across daylight-saving changes.
+function localTime(date: Date) {
+	return date.getTime() - date.getTimezoneOffset() * 60_000;
+}
 
-	if (costs.length === 0) {
-		return null;
+export function getDisposableAverages(
+	changes: readonly Pick<DiaperChange, 'timestamp'>[],
+	disposables: readonly DisposableChange[],
+) {
+	const targets = changes
+		.map(({ timestamp }) => new Date(timestamp))
+		.filter((date) => Number.isFinite(date.getTime()))
+		.sort((a, b) => localTime(a) - localTime(b));
+	const costs = disposables
+		.filter(({ timestamp }) => Number.isFinite(timestamp.getTime()))
+		.sort((a, b) => localTime(a.timestamp) - localTime(b.timestamp));
+	const averages = new Map<number, number>();
+	let start = 0;
+	let end = 0;
+	let sum = 0;
+	// Both edges only move forward. Each cost enters and leaves at most once.
+	for (const date of targets) {
+		while (
+			end < costs.length &&
+			differenceInDays(costs[end].timestamp, date) <= 7
+		) {
+			sum += costs[end++].cost;
+		}
+		while (start < end && differenceInDays(costs[start].timestamp, date) < -7) {
+			sum -= costs[start++].cost;
+		}
+		if (start === end) sum = 0;
+		else averages.set(date.getTime(), sum / (end - start));
 	}
-
-	return costs.reduce((sum, cost) => sum + cost, 0) / costs.length;
+	return averages;
 }
