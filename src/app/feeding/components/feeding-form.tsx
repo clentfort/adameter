@@ -8,24 +8,20 @@ import type {
 import { fbs } from 'fbtee';
 import { nanoid } from 'nanoid';
 import { useMemo } from 'react';
-import { DateTimeInputs } from '@/components/form/date-time-inputs';
 import { EntityFormDialog } from '@/components/form/entity-form-dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Textarea } from '@/components/ui/textarea';
 import { useAutomaticLocation } from '@/hooks/use-automatic-location';
 import { useEntityForm } from '@/hooks/use-entity-form';
 import { useLastBottleContents } from '@/hooks/use-feeding-sessions';
-import {
-	feedingSessionFormToDataSchema,
-	getFeedingDurationInSeconds,
-} from '@/types/feeding';
-import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
-import { dateToTimeInputValue } from '@/utils/date-to-time-input-value';
+import { feedingSessionFormToDataSchema } from '@/types/feeding';
 import { useBottleAmount } from '../hooks/use-bottle-amount';
 import BottleFields, { isPickableBottleContents } from './bottle-fields';
+import {
+	sessionDefaults,
+	SessionFields,
+	SessionFooter,
+} from './session-fields';
 
 interface FeedingFormProps {
 	defaultType?: FeedingSession['type']; // For new entries.
@@ -54,14 +50,9 @@ function getDefaultValues(
 		amount: bottle ? amountToInput(bottle.amount) : '',
 		breast: feeding && feeding.type === 'breast' ? feeding.breast : 'left',
 		contents: bottle ? bottle.contents : defaultContents,
-		date: dateToDateInputValue(feeding?.startTime ?? new Date()),
-		duration: feeding
-			? Math.round(getFeedingDurationInSeconds(feeding) / 60).toString()
-			: '',
+		...sessionDefaults(feeding),
 		locationLatitude: feeding?.locationLatitude?.toString() ?? '',
 		locationLongitude: feeding?.locationLongitude?.toString() ?? '',
-		notes: feeding?.notes ?? '',
-		time: dateToTimeInputValue(feeding?.startTime ?? new Date()),
 		type: feeding ? feeding.type : defaultType,
 	};
 }
@@ -141,22 +132,15 @@ export default function FeedingForm({
 	return (
 		<EntityFormDialog
 			footer={
-				<div className="flex justify-end gap-2 mt-6">
-					<Button onClick={onClose} type="button" variant="outline">
-						<fbt common>Cancel</fbt>
-					</Button>
-					<Button
-						className={SAVE_BUTTON_CLASS_NAMES[kind]}
-						data-testid="save-button"
-						disabled={
-							formState.isSubmitting ||
-							(isBottle && !isPickableBottleContents(contents))
-						}
-						type="submit"
-					>
-						<fbt common>Save</fbt>
-					</Button>
-				</div>
+				<SessionFooter
+					className={SAVE_BUTTON_CLASS_NAMES[kind]}
+
+					disabled={
+						formState.isSubmitting ||
+						(isBottle && !isPickableBottleContents(contents))
+					}
+					onClose={onClose}
+				/>
 			}
 			form={form}
 			onClose={onClose}
@@ -237,56 +221,24 @@ export default function FeedingForm({
 					</div>
 				)}
 
-				<DateTimeInputs
-					dateField="date"
-					dateLabel={<fbt desc="Label for a date input">Date</fbt>}
+				<SessionFields
 					errors={formState.errors}
+					placeholder={fbs(
+						'e.g. good latch, sleepy, etc.',
+						'Placeholder text for a textbox to note any notes during feeding',
+					)}
 					register={register}
-					timeField="time"
-					timeLabel={
-						<fbt desc="Label for a time input that sets the starting time of a feeding session">
-							Start Time
-						</fbt>
-					}
-				/>
-
-				<div className="space-y-2">
-					<Label htmlFor="edit-duration">
-						<fbt desc="Label for a number input that sets the duration of a feeding session in minutes">
-							Duration (minutes)
-						</fbt>
-					</Label>
-					<Input
-						id="edit-duration"
-						min="0"
-						type="number"
-						{...register('duration')}
-					/>
-				</div>
-
-				{isBottle && (
-					<BottleFields
-						amount={register('amount')}
-						contents={contents}
-						onContentsChange={(value) =>
-							setValue('contents', value, { shouldValidate: true })
-						}
-					/>
-				)}
-
-				<div className="space-y-2">
-					<Label htmlFor="edit-notes">
-						<fbt desc="Label for a textbox to note any notes">Notes</fbt>
-					</Label>
-					<Textarea
-						id="edit-notes"
-						placeholder={fbs(
-							'e.g. good latch, sleepy, etc.',
-							'Placeholder text for a textbox to note any notes during feeding',
-						)}
-						{...register('notes')}
-					/>
-				</div>
+				>
+					{isBottle && (
+						<BottleFields
+							amount={register('amount')}
+							contents={contents}
+							onContentsChange={(value) =>
+								setValue('contents', value, { shouldValidate: true })
+							}
+						/>
+					)}
+				</SessionFields>
 			</div>
 		</EntityFormDialog>
 	);

@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { baseEntitySchema } from './base-entity';
 import {
-	combineLocalDateAndTime,
 	locationFormFields,
 	optionalNumberCell,
 	optionalPositiveNumberCell,
 	optionalStringCell,
 	parseLocationFormFields,
 } from './schema-utils';
+import { parseSessionFields, sessionFormSchema } from './session-form';
 
 const breastSchema = z.enum(['left', 'right']);
 
@@ -71,46 +71,23 @@ export function getFeedingDurationInSeconds(
 	);
 }
 
-export const feedingFormSchema = z.object({
-	amount: z.string().refine((value) => value === '' || Number(value) > 0, {
-		message: 'Amount must be positive',
-	}),
+export const feedingFormSchema = sessionFormSchema.extend({
 	breast: breastSchema,
 	contents: bottleContentsSchema,
-	date: z.string().min(1),
-	duration: z.string().refine((value) => value === '' || Number(value) >= 0, {
-		message: 'Duration must not be negative',
-	}),
 	...locationFormFields,
-	notes: z.string().optional(),
-	time: z.string().min(1),
 	type: z.enum(['breast', 'bottle']),
 });
 
 export type FeedingFormValues = z.infer<typeof feedingFormSchema>;
 
 export const feedingSessionFormToDataSchema = feedingFormSchema.transform(
-	(values) => {
-		// An empty duration means none was recorded.
-		const durationInMinutes = Number(values.duration);
-		const startTime = combineLocalDateAndTime(values.date, values.time);
-		const endTime = new Date(
-			startTime.getTime() + durationInMinutes * 60 * 1000,
-		);
-
-		return {
-			amount: values.amount, // In the unit the user entered it.
-			breast: values.breast,
-			contents: values.contents,
-			type: values.type,
-			...feedingSessionTimingSchema.parse({
-				endTime: endTime.toISOString(),
-				...parseLocationFormFields(values),
-				notes: values.notes,
-				startTime: startTime.toISOString(),
-			}),
-		};
-	},
+	(values) => ({
+		...parseSessionFields(values),
+		...parseLocationFormFields(values),
+		breast: values.breast,
+		contents: values.contents,
+		type: values.type,
+	}),
 );
 
 export type FeedingSessionFormData = z.infer<
