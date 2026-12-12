@@ -56,6 +56,45 @@ async function share(owner: Page, peer: Page) {
 	await expect(peer.getByTestId('settings-room-name')).toHaveText(room);
 }
 
+test('a session ending in the future cannot be resumed', async ({ page }) => {
+	await setup(page);
+	await page.goto('/feeding');
+	await page.getByRole('button', { name: 'Add Entry' }).click();
+	await page.getByLabel('Duration (minutes)').fill('15');
+	await page.getByTestId('save-button').click();
+	await expect(page.getByTestId('feeding-history-entry')).toBeVisible();
+	await expect(page.getByText('Resume', { exact: true })).toBeHidden();
+});
+
+test('saving an old manual form leaves a newer timer running', async ({
+	browser,
+	page,
+}) => {
+	const peer = await browser.newPage();
+	try {
+		await share(page, peer);
+		await Promise.all([page.goto('/feeding'), peer.goto('/feeding')]);
+		await page.getByRole('button', { name: 'Left Breast' }).click();
+		await peer.getByRole('button', { name: 'Enter Time Manually' }).click();
+		await peer.getByLabel('Duration (minutes)').fill('12');
+		await page.getByRole('button', { name: 'End Feeding' }).click();
+		await page.getByRole('button', { name: 'Right Breast' }).click();
+		await expect(peer.getByTestId('feeding-timer').locator('..')).toContainText(
+			'Right',
+		);
+		await peer.getByTestId('save-button').click();
+		await expect(peer.getByRole('dialog')).toBeHidden();
+		await expect(peer.getByTestId('feeding-history-entry')).toContainText(
+			'12 min',
+		);
+		await expect(peer.getByTestId('feeding-timer').locator('..')).toContainText(
+			'Right',
+		);
+	} finally {
+		await peer.close();
+	}
+});
+
 test('clear and join keeps local data if the snapshot fails', async ({
 	page,
 }) => {

@@ -54,7 +54,13 @@ export function transitionFeedingTimer(
 			event.type === 'start' ? event.feeding : toRunningFeeding(event.session);
 		return { save: null, state: { feeding, status: 'running' } };
 	}
-	if (event.type === 'finish') return { save: event.session, state: IDLE };
+	if (event.type === 'finish') {
+		// Another device may have started a new timer while the form was open.
+		return {
+			save: event.session,
+			state: event.session.id === state.feeding.sessionId ? IDLE : state,
+		};
+	}
 	if (event.type === 'stop') {
 		return {
 			save: toFeedingSession(state.feeding, event.endTime),

@@ -1,15 +1,10 @@
 import type { FeedingSession } from '@/types/feeding';
 import type { PumpingSession, PumpingSide } from '@/types/pumping';
-import { differenceInMinutes } from 'date-fns';
 import { useCallback, useEffect, useState } from 'react';
 import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
 import { useLatestPump } from '@/hooks/use-pumping-sessions';
 
-const RESUME_WINDOW_IN_MINUTES = 5;
-
-const getIsResumable = (session: { endTime: string }) =>
-	differenceInMinutes(new Date(), new Date(session.endTime)) <
-	RESUME_WINDOW_IN_MINUTES;
+const RESUME_WINDOW_MS = 5 * 60_000;
 
 /**
  * Returns the session while it ended less than five minutes ago.
@@ -20,20 +15,18 @@ function useWithinResumeWindow<T extends { endTime: string }>(
 	const [resumableSession, setResumableSession] = useState<T | undefined>();
 
 	const manageTimeout = useCallback(() => {
-		if (!latestSession || !getIsResumable(latestSession)) {
+		const elapsed = latestSession
+			? Date.now() - Date.parse(latestSession.endTime)
+			: Number.NaN;
+		if (!latestSession || !(elapsed >= 0 && elapsed < RESUME_WINDOW_MS)) {
 			setResumableSession(undefined);
 			return;
 		}
 
 		setResumableSession(latestSession);
-
-		const timeUntilExpiry =
-			RESUME_WINDOW_IN_MINUTES * 60 * 1000 -
-			(Date.now() - new Date(latestSession.endTime).getTime());
-
 		return setTimeout(() => {
 			setResumableSession(undefined);
-		}, timeUntilExpiry);
+		}, RESUME_WINDOW_MS - elapsed);
 	}, [latestSession]);
 
 	useEffect(() => {
