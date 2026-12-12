@@ -159,4 +159,16 @@ describe('DataSynchronizationContext', () => {
 			'overwrite',
 		);
 	});
+	it('ignores a previous room finishing its initial sync after switching rooms', () => {
+		const { result } = renderHook(
+			() => useContext(DataSynchronizationContext),
+			{ wrapper: DataSynchronizationProvider },
+		);
+		act(() => result.current.joinRoom('first', 'merge'));
+		const completeFirstJoin = result.current.resetJoinStrategy;
+		act(() => result.current.joinRoom('second', 'clear'));
+		act(completeFirstJoin);
+		expect(result.current.joinStrategy).toBe('clear');
+		expect(mockStorage[STORAGE_KEYS.ROOM_JOIN_STRATEGY]).toBe('clear');
+	});
 });

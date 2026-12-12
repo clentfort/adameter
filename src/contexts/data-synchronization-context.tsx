@@ -5,7 +5,7 @@ import {
 	useCallback,
 	useEffect,
 	useMemo,
-	useState,
+	useReducer,
 } from 'react';
 import { getItem, removeItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 
@@ -15,6 +15,35 @@ function isJoinStrategy(candidate: string | null): candidate is JoinStrategy {
 	return (
 		candidate === 'clear' || candidate === 'merge' || candidate === 'overwrite'
 	);
+}
+
+type RoomState =
+	| { status: 'restoring' }
+	| { status: 'local' }
+	| { room: string; status: 'joined'; strategy: JoinStrategy };
+
+type RoomEvent =
+	| { room: string | null; strategy: JoinStrategy; type: 'restore' }
+	| { room: string; strategy: JoinStrategy; type: 'join' }
+	| { type: 'leave' }
+	| { room: string; type: 'applied' };
+
+function transitionRoom(state: RoomState, event: RoomEvent): RoomState {
+	switch (event.type) {
+		case 'restore':
+		case 'join':
+			if (event.type === 'restore' && state.status !== 'restoring')
+				return state;
+			return event.room
+				? { room: event.room, status: 'joined', strategy: event.strategy }
+				: { status: 'local' };
+		case 'leave':
+			return { status: 'local' };
+		case 'applied':
+			return state.status === 'joined' && state.room === event.room
+				? { ...state, strategy: 'overwrite' }
+				: state;
+	}
 }
 
 interface DataSynchronizationContextProps {
@@ -43,37 +72,26 @@ interface DataSynchronizationProviderProps {
 export function DataSynchronizationProvider({
 	children,
 }: DataSynchronizationProviderProps) {
-	const [room, setRoom] = useState<string | undefined>(undefined);
-	const [joinStrategy, setJoinStrategy] = useState<JoinStrategy>('merge');
-	const [isHydrated, setIsHydrated] = useState(false);
+	const [state, dispatch] = useReducer(transitionRoom, { status: 'restoring' });
+	const isHydrated = state.status !== 'restoring';
+	const room = state.status === 'joined' ? state.room : undefined;
+	const joinStrategy = state.status === 'joined' ? state.strategy : 'merge';
 
-	const joinRoom = useCallback((roomId: string, strategy: JoinStrategy) => {
-		setJoinStrategy(strategy);
-		setRoom(roomId);
+	const joinRoom = useCallback((room: string, strategy: JoinStrategy) => {
+		dispatch({ room, strategy, type: 'join' });
 	}, []);
-
-	const leaveRoom = useCallback(() => {
-		setRoom(undefined);
-		setJoinStrategy('merge');
-	}, []);
-
+	const leaveRoom = useCallback(() => dispatch({ type: 'leave' }), []);
 	const resetJoinStrategy = useCallback(() => {
-		setJoinStrategy('overwrite');
-	}, []);
+		if (room) dispatch({ room, type: 'applied' });
+	}, [room]);
 
 	useEffect(() => {
-		const restoredRoom = getItem(STORAGE_KEYS.ROOM);
-		const restoredJoinStrategy = getItem(STORAGE_KEYS.ROOM_JOIN_STRATEGY);
-		if (restoredRoom) {
-			setRoom(restoredRoom);
-			if (isJoinStrategy(restoredJoinStrategy)) {
-				setJoinStrategy(restoredJoinStrategy);
-			} else {
-				setJoinStrategy('merge');
-			}
-		}
-
-		setIsHydrated(true);
+		const strategy = getItem(STORAGE_KEYS.ROOM_JOIN_STRATEGY);
+		dispatch({
+			room: getItem(STORAGE_KEYS.ROOM),
+			strategy: isJoinStrategy(strategy) ? strategy : 'merge',
+			type: 'restore',
+		});
 	}, []);
 
 	useEffect(() => {
