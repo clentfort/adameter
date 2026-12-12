@@ -1,10 +1,10 @@
 'use client';
 
-import type { Chart as ChartJS } from 'chart.js';
+import type { CreateChart } from './use-chart-canvas';
 import Chart from 'chart.js/auto';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useIdleCallback } from '@/hooks/use-idle-callback';
+import { useCallback } from 'react';
 import { legendLabels, useChartTheme } from './chart-theme';
+import { useChartCanvas } from './use-chart-canvas';
 
 interface PieDataset {
 	backgroundColor: (string | CanvasPattern)[];
@@ -24,78 +24,53 @@ export default function PieChart({
 	labels,
 }: PieChartProps) {
 	const theme = useChartTheme();
-	const chartRef = useRef<HTMLCanvasElement | null>(null);
-	const chartInstance = useRef<ChartJS<'pie', number[]> | null>(null);
-	const [isMounted, setIsMounted] = useState(false);
-
-	useIdleCallback(() => {
-		setIsMounted(true);
-	}, []);
-
-	const createChart = useCallback(() => {
-		if (!chartRef.current || !isMounted) return;
-
-		if (datasets.length === 0 || labels.length === 0) {
-			return;
-		}
-
-		const ctx = chartRef.current.getContext('2d');
-		if (!ctx) return;
-
-		chartInstance.current = new Chart<'pie', number[]>(ctx, {
-			data: {
-				datasets: datasets.map((ds) => ({
-					...ds,
-					borderWidth: 1,
-				})),
-				labels,
-			},
-			options: {
-				maintainAspectRatio: false,
-				plugins: {
-					legend: {
-						display: true,
-						labels: legendLabels(theme),
-						position: 'right',
-					},
-					title: {
-						color: theme.foreground,
-						display: false,
-						text: '',
-					},
-					tooltip: {
-						callbacks: {
-							label: (context) => {
-								let label = context.label || '';
-								if (label) {
-									label += ': ';
-								}
-								if (context.parsed !== null) {
-									label += context.parsed.toLocaleString();
-								}
-								return label;
+	const createChart = useCallback<CreateChart>(
+		(ctx) => {
+			return new Chart<'pie', number[]>(ctx, {
+				data: {
+					datasets: datasets.map((ds) => ({
+						...ds,
+						borderWidth: 1,
+					})),
+					labels,
+				},
+				options: {
+					maintainAspectRatio: false,
+					plugins: {
+						legend: {
+							display: true,
+							labels: legendLabels(theme),
+							position: 'right',
+						},
+						title: {
+							color: theme.foreground,
+							display: false,
+							text: '',
+						},
+						tooltip: {
+							callbacks: {
+								label: (context) => {
+									let label = context.label || '';
+									if (label) {
+										label += ': ';
+									}
+									if (context.parsed !== null) {
+										label += context.parsed.toLocaleString();
+									}
+									return label;
+								},
 							},
 						},
 					},
+					responsive: true,
 				},
-				responsive: true,
-			},
-			type: 'pie',
-		});
-	}, [datasets, labels, isMounted, theme]);
+				type: 'pie',
+			});
+		},
+		[datasets, labels, theme],
+	);
 
-	useEffect(() => {
-		if (isMounted) {
-			createChart();
-		}
-
-		return () => {
-			if (chartInstance.current) {
-				chartInstance.current.destroy();
-				chartInstance.current = null;
-			}
-		};
-	}, [createChart, isMounted]);
+	const { chartRef } = useChartCanvas(createChart);
 
 	if (datasets.length === 0 || labels.length === 0) {
 		return (

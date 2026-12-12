@@ -2,10 +2,11 @@
 
 import type { Chart as ChartJS, TooltipItem } from 'chart.js';
 import Chart from 'chart.js/auto';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import 'chartjs-adapter-date-fns';
-import { useIdleCallback } from '@/hooks/use-idle-callback';
+import type { CreateChart } from './use-chart-canvas';
 import { legendLabels, useChartTheme } from './chart-theme';
+import { useChartCanvas } from './use-chart-canvas';
 
 interface BarDataset {
 	backgroundColor: string | CanvasPattern;
@@ -50,176 +51,150 @@ export default function BarChart({
 	yMin,
 }: BarChartProps) {
 	const theme = useChartTheme();
-	const chartRef = useRef<HTMLCanvasElement | null>(null);
-	const chartInstance = useRef<ChartJS<'bar', number[]> | null>(null);
-	const [isMounted, setIsMounted] = useState(false);
+	const createChart = useCallback<CreateChart>(
+		(ctx) => {
+			const verticalLinesPlugin = {
+				beforeDatasetsDraw: (chart: ChartJS) => {
+					if (verticalLines.length === 0) return;
 
-	useIdleCallback(() => {
-		setIsMounted(true);
-	}, []);
+					const {
+						ctx,
+						scales: { x, y },
+					} = chart;
+					ctx.save();
 
-	const createChart = useCallback(() => {
-		if (!chartRef.current || !isMounted) return;
+					verticalLines.forEach((line) => {
+						const xPos = x.getPixelForValue(line.x);
+						if (xPos < x.left || xPos > x.right) return;
 
-		if (datasets.length === 0 || labels.length === 0) {
-			return;
-		}
+						ctx.beginPath();
+						ctx.strokeStyle = line.color || theme.referenceLine;
+						ctx.lineWidth = 1;
+						ctx.setLineDash([5, 5]);
+						ctx.moveTo(xPos, y.top);
+						ctx.lineTo(xPos, y.bottom);
+						ctx.stroke();
 
-		const ctx = chartRef.current.getContext('2d');
-		if (!ctx) return;
+						if (line.label) {
+							ctx.fillStyle = line.color || theme.referenceLabel;
+							ctx.font = '12px sans-serif';
+							ctx.textAlign = 'center';
+							ctx.fillText(line.label, xPos, y.top + 15);
+						}
+					});
 
-		const verticalLinesPlugin = {
-			beforeDatasetsDraw: (chart: ChartJS) => {
-				if (verticalLines.length === 0) return;
-
-				const {
-					ctx,
-					scales: { x, y },
-				} = chart;
-				ctx.save();
-
-				verticalLines.forEach((line) => {
-					const xPos = x.getPixelForValue(line.x);
-					if (xPos < x.left || xPos > x.right) return;
-
-					ctx.beginPath();
-					ctx.strokeStyle = line.color || theme.referenceLine;
-					ctx.lineWidth = 1;
-					ctx.setLineDash([5, 5]);
-					ctx.moveTo(xPos, y.top);
-					ctx.lineTo(xPos, y.bottom);
-					ctx.stroke();
-
-					if (line.label) {
-						ctx.fillStyle = line.color || theme.referenceLabel;
-						ctx.font = '12px sans-serif';
-						ctx.textAlign = 'center';
-						ctx.fillText(line.label, xPos, y.top + 15);
-					}
-				});
-
-				ctx.restore();
-			},
-			id: 'verticalLines',
-		};
-
-		chartInstance.current = new Chart<'bar', number[]>(ctx, {
-			data: {
-				datasets: datasets.map((ds) => ({
-					...ds,
-					borderRadius: ds.stack === 'comparison' ? 0 : 4,
-					categoryPercentage: grouped ? 0.8 : 1.0,
-					grouped,
-				})),
-				labels,
-			},
-			options: {
-				maintainAspectRatio: false,
-				plugins: {
-					legend: {
-						display: true,
-						labels: legendLabels(theme),
-						position: 'bottom',
-					},
-					title: {
-						color: theme.foreground,
-						display: !!title,
-						text: title?.toString() || '',
-					},
-					tooltip: {
-						callbacks: {
-							label: tooltipLabelFormatter
-								? tooltipLabelFormatter
-								: (context) => {
-										let label = context.dataset.label || '';
-										if (label) {
-											label += ': ';
-										}
-										if (context.parsed.y !== null) {
-											label += `${context.parsed.y.toFixed(1)}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
-										}
-										return label;
-									},
-							title: tooltipTitleFormatter
-								? tooltipTitleFormatter
-								: (context) => {
-										return context[0].label;
-									},
-						},
-					},
+					ctx.restore();
 				},
-				responsive: true,
-				scales: {
-					x: {
-						grid: {
-							display: false,
+				id: 'verticalLines',
+			};
+
+			return new Chart<'bar', number[]>(ctx, {
+				data: {
+					datasets: datasets.map((ds) => ({
+						...ds,
+						borderRadius: ds.stack === 'comparison' ? 0 : 4,
+						categoryPercentage: grouped ? 0.8 : 1.0,
+						grouped,
+					})),
+					labels,
+				},
+				options: {
+					maintainAspectRatio: false,
+					plugins: {
+						legend: {
+							display: true,
+							labels: legendLabels(theme),
+							position: 'bottom',
 						},
-						stacked: true,
 						title: {
 							color: theme.foreground,
-							display: !!xAxisLabel,
-							text: xAxisLabel?.toString() || '',
+							display: !!title,
+							text: title?.toString() || '',
 						},
-					},
-					y: {
-						beginAtZero: true,
-						grid: {
-							color: theme.grid,
-						},
-						max: yMax,
-						min: yMin,
-						stacked: true,
-						ticks: {
-							callback: (value) => {
-								const numericVal = Number(value);
-								const val = absYLabels ? Math.abs(numericVal) : numericVal;
-								const roundedVal = Math.round(val * 10) / 10;
-								return yAxisUnit ? `${roundedVal}${yAxisUnit}` : roundedVal;
+						tooltip: {
+							callbacks: {
+								label: tooltipLabelFormatter
+									? tooltipLabelFormatter
+									: (context) => {
+											let label = context.dataset.label || '';
+											if (label) {
+												label += ': ';
+											}
+											if (context.parsed.y !== null) {
+												label += `${context.parsed.y.toFixed(1)}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
+											}
+											return label;
+										},
+								title: tooltipTitleFormatter
+									? tooltipTitleFormatter
+									: (context) => {
+											return context[0].label;
+										},
 							},
 						},
-						title: {
-							color: theme.foreground,
-							display: !!yAxisLabel,
-							text: yAxisLabel?.toString() || '',
+					},
+					responsive: true,
+					scales: {
+						x: {
+							grid: {
+								display: false,
+							},
+							stacked: true,
+							title: {
+								color: theme.foreground,
+								display: !!xAxisLabel,
+								text: xAxisLabel?.toString() || '',
+							},
+						},
+						y: {
+							beginAtZero: true,
+							grid: {
+								color: theme.grid,
+							},
+							max: yMax,
+							min: yMin,
+							stacked: true,
+							ticks: {
+								callback: (value) => {
+									const numericVal = Number(value);
+									const val = absYLabels ? Math.abs(numericVal) : numericVal;
+									const roundedVal = Math.round(val * 10) / 10;
+									return yAxisUnit ? `${roundedVal}${yAxisUnit}` : roundedVal;
+								},
+							},
+							title: {
+								color: theme.foreground,
+								display: !!yAxisLabel,
+								text: yAxisLabel?.toString() || '',
+							},
 						},
 					},
 				},
-			},
-			plugins: [verticalLinesPlugin],
-			type: 'bar',
-		});
-	}, [
-		datasets,
-		labels,
-		xAxisLabel,
-		yAxisLabel,
-		yAxisUnit,
-		yMax,
-		yMin,
-		absYLabels,
-		tooltipTitleFormatter,
-		tooltipLabelFormatter,
-		title,
-		verticalLines,
-		grouped,
-		isMounted,
-		theme,
-	]);
+				plugins: [verticalLinesPlugin],
+				type: 'bar',
+			});
+		},
+		[
+			datasets,
+			labels,
+			xAxisLabel,
+			yAxisLabel,
+			yAxisUnit,
+			yMax,
+			yMin,
+			absYLabels,
+			tooltipTitleFormatter,
+			tooltipLabelFormatter,
+			title,
+			verticalLines,
+			grouped,
+			theme,
+		],
+	);
 
-	useEffect(() => {
-		if (isMounted) {
-			createChart();
-		}
+	const { chartRef, isReady } = useChartCanvas(createChart);
 
-		return () => {
-			if (chartInstance.current) {
-				chartInstance.current.destroy();
-				chartInstance.current = null;
-			}
-		};
-	}, [createChart, isMounted]);
-
-	if (!isMounted || datasets.length === 0 || labels.length === 0) {
+	if (!isReady || datasets.length === 0 || labels.length === 0) {
 		return (
 			<div className="text-muted-foreground text-center py-8">
 				{emptyStateMessage}
