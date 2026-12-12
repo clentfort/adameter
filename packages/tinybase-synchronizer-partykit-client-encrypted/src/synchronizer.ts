@@ -1,10 +1,7 @@
 import type PartySocket from 'partysocket';
-import type {
-	MergeableChanges,
-	MergeableContent,
-	MergeableStore,
-} from 'tinybase';
+import type { MergeableContent, MergeableStore } from 'tinybase';
 import type { Synchronizer } from 'tinybase/synchronizers';
+import { createMergeableStore } from 'tinybase';
 import { createCustomSynchronizer } from 'tinybase/synchronizers';
 import {
 	decrypt,
@@ -31,44 +28,54 @@ type Send = (
 const MAX_SNAPSHOT_SAVE_ATTEMPTS = 6;
 const MESSAGE_SEPARATOR = '\n';
 const REQUEST_TIMEOUT_SECONDS = 1;
+const SNAPSHOT_REQUEST_TIMEOUT_MS = 15_000;
 const SNAPSHOT_RETRY_BASE_DELAY_MS = 100;
 
-interface SnapshotSaveArguments {
-	encryptionKey: CryptoKey;
-	store: MergeableStore;
+/**
+ * A snapshot request that reached the server but was rejected. `status` lets
+ * callers tell rate limits and outages apart from other failures.
+ */
+export class SnapshotRequestError extends Error {
+	readonly status: number;
+
+	constructor(message: string, status: number) {
+		super(message);
+		this.name = 'SnapshotRequestError';
+		this.status = status;
+	}
+}
+
+interface SnapshotRevision {
+	hashes?: string;
 	storeUrl: string;
+	version: string;
 }
 
-interface SnapshotSaveQueue {
-	latest?: SnapshotSaveArguments;
-	running: Promise<void>;
-}
-
-const snapshotOperationQueues = new Map<string, Promise<void>>();
-const snapshotSaveQueues = new Map<string, SnapshotSaveQueue>();
-const snapshotVersions = new Map<string, string>();
-// Serialized content of the last successful save per room. Unchanged content
-// is not uploaded again, since every write costs Durable Object storage rows.
-const lastSavedSnapshots = new Map<string, string>();
+// A revision only authorizes writes from the store that actually merged it.
+// Serialize reads and writes on that store, including conflict retries.
+const revisions = new WeakMap<MergeableStore, SnapshotRevision>();
+const operations = new WeakMap<MergeableStore, Promise<void>>();
 
 function runSnapshotOperation<Result>(
-	storeUrl: string,
+	store: MergeableStore,
 	operation: () => Promise<Result>,
 ): Promise<Result> {
-	const previousOperation =
-		snapshotOperationQueues.get(storeUrl) ?? Promise.resolve();
-	const result = previousOperation.catch(() => {}).then(operation);
-	const completion = result.then(
-		() => undefined,
-		() => undefined,
+	const previous = operations.get(store) ?? Promise.resolve();
+	const result = previous.then(operation);
+	operations.set(
+		store,
+		result.then(
+			() => undefined,
+			() => undefined,
+		),
 	);
-	snapshotOperationQueues.set(storeUrl, completion);
+	return result;
+}
 
-	return result.finally(() => {
-		if (snapshotOperationQueues.get(storeUrl) === completion) {
-			snapshotOperationQueues.delete(storeUrl);
-		}
-	});
+function requestSignal(signal?: AbortSignal) {
+	signal?.throwIfAborted();
+	const timeout = AbortSignal.timeout(SNAPSHOT_REQUEST_TIMEOUT_MS);
+	return signal ? AbortSignal.any([signal, timeout]) : timeout;
 }
 
 function waitForSnapshotRetry(attempt: number): Promise<void> {
@@ -79,15 +86,23 @@ function waitForSnapshotRetry(attempt: number): Promise<void> {
 	});
 }
 
-function updateSnapshotVersion(storeUrl: string, response: Response) {
-	const version = response.headers?.get('ETag');
-	if (version) {
-		// Cloudflare can weaken ETags when compressing responses. The revision is
-		// still exact application metadata, so send its strong form in If-Match.
-		snapshotVersions.set(storeUrl, version.replace(/^W\//, ''));
-	} else {
-		snapshotVersions.delete(storeUrl);
+function rememberRevision(
+	store: MergeableStore,
+	storeUrl: string,
+	response: Response,
+	content?: MergeableContent,
+) {
+	// Cloudflare can weaken ETags when compressing responses.
+	const version = response.headers?.get('ETag')?.replace(/^W\//, '');
+	if (!version) {
+		revisions.delete(store);
+		return;
 	}
+	revisions.set(store, {
+		hashes: content && [content[0][2], content[1][2]].join(':'),
+		storeUrl,
+		version,
+	});
 }
 
 function getStoreProtocol(host: string): 'http' | 'https' {
@@ -102,26 +117,20 @@ function getStoreProtocol(host: string): 'http' | 'https' {
  * Messages are encrypted end-to-end: the server only sees opaque ciphertext
  * and relays messages between clients without being able to read them.
  *
- * The synchronizer also handles bootstrap (loading an encrypted snapshot from
- * the server via HTTP) and periodically saves snapshots for when no other
- * clients are online.
+ * Callers manage encrypted snapshots separately from live peer updates.
  */
 export async function createEncryptedPartyKitSynchronizer(
 	store: MergeableStore,
 	connection: PartySocket,
 	encryptionKey: CryptoKey,
 	onIgnoredError?: (error: unknown) => void,
+	signal?: AbortSignal,
 ): Promise<Synchronizer> {
-	const { host, room } = connection.partySocketOptions;
-	const protocol = getStoreProtocol(host);
-	const storeUrl = `${protocol}://${host}/parties/${connection.name}/${room}/store`;
-
-	// --- Encrypted send/receive over WebSocket ---
-
 	const send: Send = (toClientId, requestId, message, body) => {
 		const payload = jsonStringWithUndefined([requestId, message, body]);
 		void encrypt(payload, encryptionKey)
 			.then((encrypted) => {
+				if (signal?.aborted) return;
 				const wire = (toClientId ?? '') + MESSAGE_SEPARATOR + encrypted;
 				connection.send(wire);
 			})
@@ -141,6 +150,7 @@ export async function createEncryptedPartyKitSynchronizer(
 				const fromClientId = data.slice(0, splitAt);
 				const encrypted = data.slice(splitAt + 1);
 				const decrypted = await decrypt(encrypted, encryptionKey);
+				if (signal?.aborted) return;
 				const [requestId, message, body] =
 					jsonParseWithUndefined<[IdOrNull, Message, unknown]>(decrypted);
 				receive(fromClientId, requestId, message, body);
@@ -181,6 +191,7 @@ export async function createEncryptedPartyKitSynchronizer(
 		const finish = () => {
 			if (timers.poll) clearInterval(timers.poll);
 			if (timers.fallback) clearTimeout(timers.fallback);
+			signal?.removeEventListener('abort', finish);
 			connection.removeEventListener('open', finish);
 			connection.removeEventListener('error', finish);
 			resolve(synchronizer);
@@ -191,6 +202,7 @@ export async function createEncryptedPartyKitSynchronizer(
 			return;
 		}
 
+		signal?.addEventListener('abort', finish, { once: true });
 		connection.addEventListener('open', finish);
 		connection.addEventListener('error', finish);
 		timers.poll = setInterval(() => {
@@ -200,134 +212,131 @@ export async function createEncryptedPartyKitSynchronizer(
 	});
 }
 
-/**
- * Loads an encrypted MergeableContent snapshot from the server and merges
- * it into the store. Used for bootstrap when no other clients are online.
- *
- * Returns true if a snapshot was loaded and applied.
- */
+interface LoadOptions {
+	/** Replace local data only after the entire response has been read and decrypted. */
+	replace?: boolean;
+	signal?: AbortSignal;
+}
+
+interface SaveOptions {
+	/** Run the same migrations as on initial load when a conflict requires another merge. */
+	prepareMergedSnapshot?: () => Promise<void>;
+	signal?: AbortSignal;
+}
+
 async function performSnapshotLoad(
 	store: MergeableStore,
 	storeUrl: string,
 	encryptionKey: CryptoKey,
+	{ replace, signal }: LoadOptions,
 ): Promise<boolean> {
 	const response = await fetch(storeUrl, {
 		cache: 'no-store',
 		mode: 'cors',
+		signal: requestSignal(signal),
 	});
 	if (!response.ok) {
 		const errorBody = await response.text();
-		throw new Error(
+		throw new SnapshotRequestError(
 			`Snapshot GET failed (${response.status}): ${errorBody || response.statusText}`,
+			response.status,
 		);
 	}
-
 	const encrypted = await response.text();
-	if (!encrypted || encrypted === 'null') {
-		updateSnapshotVersion(storeUrl, response);
-		return false;
+	const hasSnapshot = encrypted !== '' && encrypted !== 'null';
+	const content = hasSnapshot
+		? jsonParseWithUndefined<MergeableContent>(
+				await decrypt(encrypted, encryptionKey),
+			)
+		: undefined;
+	// Aborting fetch cannot cancel decryption already in progress.
+	signal?.throwIfAborted();
+	if (
+		hasSnapshot &&
+		(!Array.isArray(content?.[0]) || !Array.isArray(content?.[1]))
+	) {
+		throw new Error('Invalid snapshot content');
 	}
-
-	const decrypted = await decrypt(encrypted, encryptionKey);
-	const mergeableContent = jsonParseWithUndefined(decrypted);
-	if (!mergeableContent) return false;
-
-	store.applyMergeableChanges(
-		mergeableContent as MergeableChanges | MergeableContent,
-	);
-	// Publish the loaded revision only after its content has been applied. A
-	// concurrent save must not use a fresh ETag with stale local data.
-	updateSnapshotVersion(storeUrl, response);
-	return true;
+	if (replace) {
+		store.setMergeableContent(
+			content ?? createMergeableStore().getMergeableContent(),
+		);
+	} else if (content) {
+		store.applyMergeableChanges(content);
+	}
+	rememberRevision(store, storeUrl, response, content);
+	return !!content;
 }
 
 export function loadServerSnapshot(
 	store: MergeableStore,
 	storeUrl: string,
 	encryptionKey: CryptoKey,
+	options: LoadOptions = {},
 ): Promise<boolean> {
-	return runSnapshotOperation(storeUrl, () =>
-		performSnapshotLoad(store, storeUrl, encryptionKey),
+	return runSnapshotOperation(store, () =>
+		performSnapshotLoad(store, storeUrl, encryptionKey, options),
 	);
-}
-
-/**
- * Encrypts the store's MergeableContent and saves it to the server.
- * Used to persist state for clients that connect when no peers are online.
- */
-async function performSnapshotSave({
-	encryptionKey,
-	store,
-	storeUrl,
-}: SnapshotSaveArguments): Promise<void> {
-	for (let attempt = 0; attempt < MAX_SNAPSHOT_SAVE_ATTEMPTS; attempt += 1) {
-		const content = store.getMergeableContent();
-		const serialized = jsonStringWithUndefined(content);
-		if (lastSavedSnapshots.get(storeUrl) === serialized) return;
-		const encrypted = await encrypt(serialized, encryptionKey);
-		const version = snapshotVersions.get(storeUrl);
-
-		const response = await fetch(storeUrl, {
-			body: encrypted,
-			cache: 'no-store',
-			headers: version ? { 'If-Match': version } : undefined,
-			method: 'PUT',
-			mode: 'cors',
-		});
-
-		if (response.status === 412 && attempt < MAX_SNAPSHOT_SAVE_ATTEMPTS - 1) {
-			// Multiple devices can race through the same GET/PUT cycle. Back off
-			// with jitter before reloading so they do not remain in lockstep.
-			await waitForSnapshotRetry(attempt);
-			await performSnapshotLoad(store, storeUrl, encryptionKey);
-			continue;
-		}
-
-		if (!response.ok) {
-			const errorBody = await response.text();
-			throw new Error(
-				`Snapshot PUT failed (${response.status}): ${errorBody || response.statusText}`,
-			);
-		}
-
-		updateSnapshotVersion(storeUrl, response);
-		lastSavedSnapshots.set(storeUrl, serialized);
-		return;
-	}
 }
 
 export function saveServerSnapshot(
 	store: MergeableStore,
 	storeUrl: string,
 	encryptionKey: CryptoKey,
+	{ prepareMergedSnapshot, signal }: SaveOptions = {},
 ): Promise<void> {
-	const snapshotSaveArguments = { encryptionKey, store, storeUrl };
-	const existingQueue = snapshotSaveQueues.get(storeUrl);
-	if (existingQueue) {
-		// Replace any pending save with one that will capture the latest store
-		// state. Every caller awaits the same queue-draining promise.
-		existingQueue.latest = snapshotSaveArguments;
-		return existingQueue.running;
-	}
-
-	const queue: SnapshotSaveQueue = {
-		latest: snapshotSaveArguments,
-		running: Promise.resolve(),
-	};
-	queue.running = (async () => {
-		while (queue.latest) {
-			const latest = queue.latest;
-			queue.latest = undefined;
-			await runSnapshotOperation(storeUrl, () => performSnapshotSave(latest));
-		}
-	})().finally(() => {
-		if (snapshotSaveQueues.get(storeUrl) === queue) {
-			snapshotSaveQueues.delete(storeUrl);
+	return runSnapshotOperation(store, async () => {
+		for (let attempt = 0; attempt < MAX_SNAPSHOT_SAVE_ATTEMPTS; attempt++) {
+			signal?.throwIfAborted();
+			let revision = revisions.get(store);
+			if (revision?.storeUrl !== storeUrl) {
+				const loaded = await performSnapshotLoad(
+					store,
+					storeUrl,
+					encryptionKey,
+					{ signal },
+				);
+				if (loaded && prepareMergedSnapshot) {
+					try {
+						await prepareMergedSnapshot();
+					} catch (error) {
+						revisions.delete(store);
+						throw error;
+					}
+				}
+				signal?.throwIfAborted();
+				revision = revisions.get(store);
+				if (!revision) throw new Error('Missing snapshot ETag');
+			}
+			if (revision.hashes === store.getMergeableContentHashes().join(':'))
+				return;
+			const content = store.getMergeableContent();
+			const response = await fetch(storeUrl, {
+				body: await encrypt(jsonStringWithUndefined(content), encryptionKey),
+				cache: 'no-store',
+				headers: { 'If-Match': revision.version },
+				method: 'PUT',
+				mode: 'cors',
+				signal: requestSignal(signal),
+			});
+			if (response.ok) {
+				rememberRevision(store, storeUrl, response, content);
+				return;
+			}
+			if (response.status === 412) {
+				revisions.delete(store);
+				if (attempt < MAX_SNAPSHOT_SAVE_ATTEMPTS - 1) {
+					await waitForSnapshotRetry(attempt);
+					continue;
+				}
+			}
+			const errorBody = await response.text();
+			throw new SnapshotRequestError(
+				`Snapshot PUT failed (${response.status}): ${errorBody || response.statusText}`,
+				response.status,
+			);
 		}
 	});
-	snapshotSaveQueues.set(storeUrl, queue);
-
-	return queue.running;
 }
 
 /**

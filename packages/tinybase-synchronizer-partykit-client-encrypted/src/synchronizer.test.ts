@@ -1,3 +1,4 @@
+import { createMergeableStore } from 'tinybase';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { encrypt, getEncryptionKey, jsonStringWithUndefined } from './crypto';
 import {
@@ -33,6 +34,14 @@ async function waitForMockCallCount(
 	}
 }
 
+function emptySnapshotResponse(version = '"0"') {
+	return {
+		headers: { get: () => version },
+		ok: true,
+		text: () => Promise.resolve('null'),
+	};
+}
+
 // Minimal mock store
 function createMockStore() {
 	let mergedChanges: unknown = null;
@@ -46,12 +55,17 @@ function createMockStore() {
 		'hash5',
 	];
 
+	const getMergeableContent = vi.fn(() => content);
 	return {
 		applyMergeableChanges: vi.fn((changes: unknown) => {
 			mergedChanges = changes;
 		}),
 		getLastMerged: () => mergedChanges,
-		getMergeableContent: vi.fn(() => content),
+		getMergeableContent,
+		getMergeableContentHashes: () =>
+			getMergeableContent()
+				.slice(0, 2)
+				.map((part) => part[2]),
 	};
 }
 
@@ -229,6 +243,38 @@ describe('loadServerSnapshot', () => {
 		});
 	});
 
+	it('preserves local data when a clear join receives a malformed snapshot', async () => {
+		const local = createMergeableStore().setValue('local', true);
+		mockFetch.mockResolvedValueOnce({
+			...emptySnapshotResponse(),
+			text: () => encrypt('null', encryptionKey),
+		});
+		await expect(
+			loadServerSnapshot(local, 'https://example.com/invalid', encryptionKey, {
+				replace: true,
+			}),
+		).rejects.toThrow('Invalid snapshot content');
+		expect(local.getValues()).toEqual({ local: true });
+	});
+
+	it('replaces local content only on the initial clear join', async () => {
+		const url = 'https://example.com/replace';
+		const local = createMergeableStore().setValue('old', true);
+		const remote = createMergeableStore().setValue('remote', true);
+		const encrypted = await encrypt(
+			jsonStringWithUndefined(remote.getMergeableContent()),
+			encryptionKey,
+		);
+		mockFetch.mockResolvedValue({
+			...emptySnapshotResponse(),
+			text: async () => encrypted,
+		});
+		await loadServerSnapshot(local, url, encryptionKey, { replace: true });
+		local.setValue('offline', true);
+		await loadServerSnapshot(local, url, encryptionKey);
+		expect(local.getValues()).toEqual({ offline: true, remote: true });
+	});
+
 	it('passes correct fetch options', async () => {
 		mockFetch.mockResolvedValue({ ok: true, text: () => Promise.resolve('') });
 		const store = createMockStore();
@@ -242,6 +288,7 @@ describe('loadServerSnapshot', () => {
 		expect(mockFetch).toHaveBeenCalledWith('https://example.com/store', {
 			cache: 'no-store',
 			mode: 'cors',
+			signal: expect.any(AbortSignal),
 		});
 	});
 });
@@ -259,7 +306,9 @@ describe('saveServerSnapshot', () => {
 	});
 
 	it('encrypts store content and PUTs it to the server', async () => {
-		mockFetch.mockResolvedValue({ ok: true });
+		mockFetch
+			.mockResolvedValueOnce(emptySnapshotResponse())
+			.mockResolvedValueOnce({ ok: true });
 		const store = createMockStore();
 
 		await saveServerSnapshot(
@@ -268,16 +317,136 @@ describe('saveServerSnapshot', () => {
 			encryptionKey,
 		);
 
-		expect(store.getMergeableContent).toHaveBeenCalledOnce();
-		expect(mockFetch).toHaveBeenCalledOnce();
+		expect(mockFetch).toHaveBeenCalledTimes(2);
 
-		const [url, options] = mockFetch.mock.calls[0];
+		const [url, options] = mockFetch.mock.calls[1];
 		expect(url).toBe('https://example.com/store');
 		expect(options.method).toBe('PUT');
 		expect(options.cache).toBe('no-store');
 		expect(options.mode).toBe('cors');
 		expect(typeof options.body).toBe('string');
 		expect(options.body.length).toBeGreaterThan(0);
+		expect(options.headers).toEqual({ 'If-Match': '"0"' });
+	});
+
+	it('loads the server snapshot before the first upload', async () => {
+		const storeUrl = 'https://example.com/unseen-store';
+		const remoteContent = [[{}, '', 'remote1'], [{}, '', 'remote2'], ''];
+		mockFetch
+			.mockResolvedValueOnce({
+				headers: { get: () => '"5"' },
+				ok: true,
+				text: async () =>
+					encrypt(jsonStringWithUndefined(remoteContent), encryptionKey),
+			})
+			.mockResolvedValueOnce({
+				headers: { get: () => '"6"' },
+				ok: true,
+				status: 200,
+			});
+		const store = createMockStore();
+
+		await saveServerSnapshot(store as never, storeUrl, encryptionKey);
+
+		expect(mockFetch.mock.calls[0][1].method).toBeUndefined();
+		expect(store.applyMergeableChanges).toHaveBeenCalledWith(remoteContent);
+		expect(mockFetch.mock.calls[1][1].headers).toEqual({ 'If-Match': '"5"' });
+	});
+
+	it('skips the upload when the server already has the same content', async () => {
+		const storeUrl = 'https://example.com/in-sync-store';
+		const store = createMockStore();
+		const sameContent = store.getMergeableContent();
+		mockFetch.mockResolvedValueOnce({
+			headers: { get: () => '"5"' },
+			ok: true,
+			text: async () =>
+				encrypt(jsonStringWithUndefined(sameContent), encryptionKey),
+		});
+
+		await saveServerSnapshot(store as never, storeUrl, encryptionKey);
+
+		expect(mockFetch).toHaveBeenCalledOnce();
+	});
+
+	it('reports the HTTP status of rejected requests', async () => {
+		mockFetch.mockResolvedValueOnce({
+			ok: false,
+			status: 429,
+			statusText: 'Too Many Requests',
+			text: () => Promise.resolve(''),
+		});
+		const store = createMockStore();
+
+		await expect(
+			saveServerSnapshot(
+				store as never,
+				'https://example.com/limited-store',
+				encryptionKey,
+			),
+		).rejects.toMatchObject({ name: 'SnapshotRequestError', status: 429 });
+	});
+
+	it('does not reuse another store’s revision for the same room', async () => {
+		const url = 'https://example.com/shared-room';
+		const remote = createMergeableStore().setValue('remote', true);
+		const encrypted = await encrypt(
+			jsonStringWithUndefined(remote.getMergeableContent()),
+			encryptionKey,
+		);
+		const response = {
+			...emptySnapshotResponse('"4"'),
+			text: async () => encrypted,
+		};
+		mockFetch
+			.mockResolvedValueOnce(response)
+			.mockResolvedValueOnce(response)
+			.mockResolvedValueOnce(emptySnapshotResponse('"5"'));
+		await loadServerSnapshot(createMergeableStore(), url, encryptionKey);
+		const local = createMergeableStore().setValue('local', true);
+		await saveServerSnapshot(local, url, encryptionKey);
+		expect(local.getValues()).toEqual({ local: true, remote: true });
+		expect(mockFetch.mock.calls[2][1].headers).toEqual({ 'If-Match': '"4"' });
+	});
+
+	it('never sends an unconditional PUT when the relay omits the revision', async () => {
+		mockFetch.mockResolvedValue({ ok: true, text: async () => 'null' });
+		await expect(
+			saveServerSnapshot(
+				createMergeableStore(),
+				'https://example.com/missing-etag',
+				encryptionKey,
+			),
+		).rejects.toThrow('ETag');
+		expect(mockFetch).toHaveBeenCalledOnce();
+	});
+
+	it('ignores a conflict response if the device left while reading it', async () => {
+		const url = 'https://example.com/left-room';
+		const controller = new AbortController();
+		const local = createMergeableStore().setValue('local', true);
+		const remote = createMergeableStore().setValue('remote', true);
+		const encrypted = await encrypt(
+			jsonStringWithUndefined(remote.getMergeableContent()),
+			encryptionKey,
+		);
+		mockFetch
+			.mockResolvedValueOnce(emptySnapshotResponse())
+			.mockResolvedValueOnce({ ok: false, status: 412 })
+			.mockResolvedValueOnce({
+				...emptySnapshotResponse('"1"'),
+				text: async () => {
+					controller.abort();
+					return encrypted;
+				},
+			});
+		await expect(
+			saveServerSnapshot(local, url, encryptionKey, {
+				signal: controller.signal,
+			}),
+		).rejects.toMatchObject({ name: 'AbortError' });
+		expect(local.getValues()).toEqual({ local: true });
+		expect(mockFetch).toHaveBeenCalledTimes(3);
 	});
 
 	it('serializes overlapping saves for the same room', async () => {
@@ -288,6 +457,7 @@ describe('saveServerSnapshot', () => {
 			status: number;
 		}) => void;
 		mockFetch
+			.mockResolvedValueOnce(emptySnapshotResponse())
 			.mockImplementationOnce(
 				() =>
 					new Promise((resolve) => {
@@ -306,7 +476,7 @@ describe('saveServerSnapshot', () => {
 			storeUrl,
 			encryptionKey,
 		);
-		await waitForMockCallCount(mockFetch, 1);
+		await waitForMockCallCount(mockFetch, 2);
 		store.getMergeableContent.mockReturnValue([[{}, '', ''], [{}, '', ''], '']);
 		const secondSave = saveServerSnapshot(
 			store as never,
@@ -315,7 +485,7 @@ describe('saveServerSnapshot', () => {
 		);
 		await new Promise((resolve) => setTimeout(resolve, 0));
 
-		expect(mockFetch).toHaveBeenCalledOnce();
+		expect(mockFetch).toHaveBeenCalledTimes(2);
 		resolveFirstSave({
 			headers: { get: () => '"1"' },
 			ok: true,
@@ -323,8 +493,8 @@ describe('saveServerSnapshot', () => {
 		});
 		await Promise.all([firstSave, secondSave]);
 
-		expect(mockFetch).toHaveBeenCalledTimes(2);
-		expect(mockFetch.mock.calls[1][1].headers).toEqual({
+		expect(mockFetch).toHaveBeenCalledTimes(3);
+		expect(mockFetch.mock.calls[2][1].headers).toEqual({
 			'If-Match': '"1"',
 		});
 	});
@@ -390,6 +560,32 @@ describe('saveServerSnapshot', () => {
 		});
 	});
 
+	it('stops a conflict retry if the merged data cannot be migrated', async () => {
+		const url = 'https://example.com/migration';
+		const local = createMergeableStore().setValue('local', true);
+		const remote = createMergeableStore().setValue('legacy', true);
+		const encrypted = await encrypt(
+			jsonStringWithUndefined(remote.getMergeableContent()),
+			encryptionKey,
+		);
+		mockFetch
+			.mockResolvedValueOnce(emptySnapshotResponse())
+			.mockResolvedValueOnce({ ok: false, status: 412 })
+			.mockResolvedValueOnce({
+				...emptySnapshotResponse('"1"'),
+				text: async () => encrypted,
+			});
+		const prepareMergedSnapshot = vi
+			.fn()
+			.mockRejectedValue(new Error('Migration failed'));
+		await expect(
+			saveServerSnapshot(local, url, encryptionKey, { prepareMergedSnapshot }),
+		).rejects.toThrow('Migration failed');
+		expect(local.getValue('legacy')).toBe(true);
+		expect(prepareMergedSnapshot).toHaveBeenCalledOnce();
+		expect(mockFetch).toHaveBeenCalledTimes(3);
+	});
+
 	it('retries repeated conflicts from competing devices', async () => {
 		vi.spyOn(Math, 'random').mockReturnValue(0);
 		const storeUrl = 'https://example.com/repeated-conflicts';
@@ -434,7 +630,7 @@ describe('saveServerSnapshot', () => {
 
 	it('skips the upload when content is unchanged since the last save', async () => {
 		const storeUrl = 'https://example.com/unchanged-store';
-		mockFetch.mockResolvedValue({
+		mockFetch.mockResolvedValueOnce(emptySnapshotResponse()).mockResolvedValue({
 			headers: { get: () => '"1"' },
 			ok: true,
 			status: 200,
@@ -444,12 +640,12 @@ describe('saveServerSnapshot', () => {
 		await saveServerSnapshot(store as never, storeUrl, encryptionKey);
 		await saveServerSnapshot(store as never, storeUrl, encryptionKey);
 
-		expect(mockFetch).toHaveBeenCalledOnce();
+		expect(mockFetch).toHaveBeenCalledTimes(2);
 	});
 
 	it('uploads again once the content changes', async () => {
 		const storeUrl = 'https://example.com/changed-store';
-		mockFetch.mockResolvedValue({
+		mockFetch.mockResolvedValueOnce(emptySnapshotResponse()).mockResolvedValue({
 			headers: { get: () => '"1"' },
 			ok: true,
 			status: 200,
@@ -460,12 +656,13 @@ describe('saveServerSnapshot', () => {
 		store.getMergeableContent.mockReturnValue([[{}, '', ''], [{}, '', ''], '']);
 		await saveServerSnapshot(store as never, storeUrl, encryptionKey);
 
-		expect(mockFetch).toHaveBeenCalledTimes(2);
+		expect(mockFetch).toHaveBeenCalledTimes(3);
 	});
 
 	it('retries an unchanged snapshot after a failed save', async () => {
 		const storeUrl = 'https://example.com/failed-store';
 		mockFetch
+			.mockResolvedValueOnce(emptySnapshotResponse())
 			.mockResolvedValueOnce({
 				ok: false,
 				status: 500,
@@ -484,11 +681,11 @@ describe('saveServerSnapshot', () => {
 		).rejects.toThrow('Snapshot PUT failed (500)');
 		await saveServerSnapshot(store as never, storeUrl, encryptionKey);
 
-		expect(mockFetch).toHaveBeenCalledTimes(2);
+		expect(mockFetch).toHaveBeenCalledTimes(3);
 	});
 
 	it('throws when PUT snapshot fails', async () => {
-		mockFetch.mockResolvedValue({
+		mockFetch.mockResolvedValueOnce(emptySnapshotResponse()).mockResolvedValue({
 			ok: false,
 			status: 500,
 			statusText: 'Internal Server Error',
