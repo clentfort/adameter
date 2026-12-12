@@ -1,87 +1,118 @@
 'use client';
 
 import { Html5Qrcode } from 'html5-qrcode';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { logger } from '@/lib/logger';
 import { parseRoomFromScan } from '@/utils/room-invite';
 
 interface RoomQRScannerProps {
 	onScan: (roomId: string) => void;
 }
 
-export function RoomQRScanner({ onScan }: RoomQRScannerProps) {
-	const [error, setError] = useState<string | null>(null);
-	const [isScanning, setIsScanning] = useState(false);
-	const scannerRef = useRef<Html5Qrcode | null>(null);
-	const containerId = 'qr-reader';
+type ScannerState =
+	| { status: 'idle' | 'starting' | 'stopping' }
+	| { camera: Html5Qrcode; status: 'scanning' }
+	| { error: string; status: 'startFailed' }
+	| { camera: Html5Qrcode; error: string; status: 'stopFailed' };
 
-	const startScanner = async () => {
+const CONTAINER_ID = 'qr-reader';
+
+// Frames can arrive before React renders the previous transition.
+function createScanner(render: (state: ScannerState) => void) {
+	let state: ScannerState = { status: 'idle' };
+	function transition(next: ScannerState) {
+		state = next;
+		render(next);
+	}
+
+	async function release(camera: Html5Qrcode) {
+		transition({ status: 'stopping' });
 		try {
-			setError(null);
-			setIsScanning(true);
-			const html5QrCode = new Html5Qrcode(containerId);
-			scannerRef.current = html5QrCode;
+			await camera.stop();
+			transition({ status: 'idle' });
+		} catch (error) {
+			logger.error('Failed to stop camera', error);
+			transition({ camera, error: String(error), status: 'stopFailed' });
+		}
+	}
 
-			const config = { fps: 10, qrbox: { height: 250, width: 250 } };
+	function stop() {
+		if (state.status === 'starting') {
+			// A pending permission prompt cannot be cancelled. Release on startup.
+			transition({ status: 'stopping' });
+		} else if (state.status === 'scanning' || state.status === 'stopFailed') {
+			void release(state.camera);
+		}
+	}
 
-			await html5QrCode.start(
+	const stopping = () => state.status === 'stopping';
+	async function start(onScan: RoomQRScannerProps['onScan']) {
+		if (state.status !== 'idle' && state.status !== 'startFailed') return;
+		transition({ status: 'starting' });
+		try {
+			const camera = new Html5Qrcode(CONTAINER_ID);
+			await camera.start(
 				{ facingMode: 'environment' },
-				config,
-				(decodedText) => {
-					const roomId = parseRoomFromScan(decodedText);
+				{ fps: 10, qrbox: { height: 250, width: 250 } },
+				(text) => {
+					if (state.status !== 'scanning' || state.camera !== camera) return;
+					const roomId = parseRoomFromScan(text);
 					if (roomId) {
-						void stopScanner();
+						stop();
 						onScan(roomId);
 					}
 				},
 				() => {
-					// Failure callback, ignored to avoid noise
+					/* Frames without a QR code are expected. */
 				},
 			);
-		} catch (error_) {
-			setError(String(error_));
-			setIsScanning(false);
+			if (stopping()) await release(camera);
+			else transition({ camera, status: 'scanning' });
+		} catch (error) {
+			transition(
+				stopping()
+					? { status: 'idle' }
+					: { error: String(error), status: 'startFailed' },
+			);
 		}
-	};
+	}
+	return { start, stop };
+}
 
-	const stopScanner = async () => {
-		if (scannerRef.current) {
-			try {
-				await scannerRef.current.stop();
-				scannerRef.current = null;
-			} catch {
-				// Failed to stop scanner
-			}
-		}
-		setIsScanning(false);
-	};
-
-	useEffect(() => {
-		return () => {
-			if (scannerRef.current) {
-				void scannerRef.current.stop();
-			}
-		};
-	}, []);
+export function RoomQRScanner({ onScan }: RoomQRScannerProps) {
+	const [state, setState] = useState<ScannerState>({ status: 'idle' });
+	const [scanner] = useState(() => createScanner(setState));
+	const canStart = state.status === 'idle' || state.status === 'startFailed';
+	useEffect(() => scanner.stop, [scanner]);
 
 	return (
 		<div className="flex flex-col gap-4">
-			{!isScanning ? (
-				<Button onClick={startScanner} type="button" variant="outline">
+			{canStart ? (
+				<Button
+					onClick={() => void scanner.start(onScan)}
+					type="button"
+					variant="outline"
+				>
 					Start Camera Scanner
 				</Button>
 			) : (
-				<Button onClick={stopScanner} type="button" variant="ghost">
+				<Button
+					disabled={state.status === 'stopping'}
+					onClick={scanner.stop}
+					type="button"
+					variant="ghost"
+				>
 					Stop Scanner
 				</Button>
 			)}
-
-			{error && <p className="text-sm text-red-500">{error}</p>}
-
+			{'error' in state && (
+				<p className="text-sm text-red-500">{state.error}</p>
+			)}
 			<div
 				className="overflow-hidden rounded-lg bg-slate-100"
-				id={containerId}
-				style={{ minHeight: isScanning ? '300px' : '0' }}
+				id={CONTAINER_ID}
+				style={{ minHeight: canStart ? '0' : '300px' }}
 			/>
 		</div>
 	);
