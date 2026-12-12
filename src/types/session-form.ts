@@ -15,11 +15,23 @@ export const sessionFormSchema = z.object({
 
 export type SessionFormValues = z.infer<typeof sessionFormSchema>;
 
-export function parseSessionFields(values: SessionFormValues) {
+export function parseSessionFields(
+	values: SessionFormValues,
+	ctx: z.RefinementCtx,
+) {
 	const startTime = combineLocalDateAndTime(values.date, values.time);
 	const endTime = new Date(
 		startTime.getTime() + Number(values.duration) * 60 * 1000,
 	);
+
+	if (!Number.isFinite(endTime.getTime())) {
+		ctx.addIssue({
+			code: 'custom',
+			message: 'Session end time is out of range',
+			path: ['duration'],
+		});
+		return z.NEVER;
+	}
 
 	return {
 		amount: values.amount, // In the unit the user entered it.

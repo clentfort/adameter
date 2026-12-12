@@ -81,8 +81,8 @@ export const feedingFormSchema = sessionFormSchema.extend({
 export type FeedingFormValues = z.infer<typeof feedingFormSchema>;
 
 export const feedingSessionFormToDataSchema = feedingFormSchema.transform(
-	(values) => ({
-		...parseSessionFields(values),
+	(values, ctx) => ({
+		...parseSessionFields(values, ctx),
 		...parseLocationFormFields(values),
 		breast: values.breast,
 		contents: values.contents,

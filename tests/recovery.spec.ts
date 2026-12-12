@@ -184,3 +184,21 @@ test('leaving during reconnect discards the delayed snapshot', async ({
 		await peer.close();
 	}
 });
+
+test('an overflowing duration can be corrected without crashing validation', async ({
+	page,
+}) => {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await setup(page);
+	await page.goto('/feeding');
+	await page.getByRole('button', { name: 'Add Entry' }).click();
+	const duration = page.getByLabel('Duration (minutes)');
+	await duration.fill('999999999999');
+	await page.getByTestId('save-button').click();
+	await expect(duration).toHaveAttribute('aria-invalid', 'true');
+	await duration.fill('15');
+	await page.getByTestId('save-button').click();
+	await expect(page.getByTestId('feeding-history-entry')).toBeVisible();
+	expect(errors).toEqual([]);
+});

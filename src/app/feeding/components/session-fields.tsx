@@ -88,11 +88,19 @@ export function SessionFields({
 					</fbt>
 				</Label>
 				<Input
+					aria-invalid={!!errors.duration}
 					id={`${id}-duration`}
 					min="0"
 					type="number"
 					{...register('duration')}
 				/>
+				{errors.duration && (
+					<p className="text-sm text-destructive" role="alert">
+						<fbt desc="Validation message for an invalid session duration">
+							Enter a valid duration.
+						</fbt>
+					</p>
+				)}
 			</div>
 
 			{children}

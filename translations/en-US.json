@@ -5315,6 +5315,18 @@
           "variations": {}
         }
       ]
+    },
+    "GrO2c0mz4D7EpKKnEoE3pg==": {
+      "description": "Validation message for an invalid session duration",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Enter a valid duration.",
+          "variations": {}
+        }
+      ]
     }
   }
 }

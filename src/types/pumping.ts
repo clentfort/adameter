@@ -30,8 +30,8 @@ export const pumpingFormSchema = sessionFormSchema.extend({
 export type PumpingFormValues = z.infer<typeof pumpingFormSchema>;
 
 export const pumpingFormToDataSchema = pumpingFormSchema.transform(
-	(values) => ({
-		...parseSessionFields(values),
+	(values, ctx) => ({
+		...parseSessionFields(values, ctx),
 		side: values.side,
 	}),
 );
