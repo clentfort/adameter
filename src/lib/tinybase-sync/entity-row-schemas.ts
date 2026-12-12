@@ -6,7 +6,6 @@ import type { GrowthMeasurement } from '@/types/growth';
 import type { Profile } from '@/types/profile';
 import type { PumpingSession } from '@/types/pumping';
 import type { Tooth } from '@/types/teething';
-import { toTypedFeedingSessionRow } from '@/migrations/2026-12-08-feeding-session-type';
 import {
 	diaperChangeDataSchema,
 	diaperProductDataSchema,
@@ -132,10 +131,7 @@ export function sanitizeImportedRow(
 	}
 
 	if (tableId === TABLE_IDS.FEEDING_SESSIONS) {
-		return sanitizeRowWithSchema(
-			toTypedFeedingSessionRow(row),
-			feedingSessionDataSchema,
-		);
+		return sanitizeRowWithSchema(row, feedingSessionDataSchema);
 	}
 
 	if (tableId === TABLE_IDS.PUMPING_SESSIONS) {

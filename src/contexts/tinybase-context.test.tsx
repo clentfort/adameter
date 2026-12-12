@@ -33,7 +33,6 @@ const mocks = vi.hoisted(() => ({
 	partySocketAddEventListener: vi.fn(),
 	partySocketClose: vi.fn(),
 	partySocketRemoveEventListener: vi.fn(),
-	runMigrationsIfNeeded: vi.fn(),
 	saveServerSnapshot: vi.fn(),
 }));
 
@@ -67,10 +66,6 @@ vi.mock('tinybase-synchronizer-partykit-client-encrypted', () => ({
 	hashRoomId: mocks.hashRoomId,
 	loadServerSnapshot: mocks.loadServerSnapshot,
 	saveServerSnapshot: mocks.saveServerSnapshot,
-}));
-
-vi.mock('@/migrations/run-if-needed', () => ({
-	runMigrationsIfNeeded: mocks.runMigrationsIfNeeded,
 }));
 
 vi.mock('@/lib/tinybase-sync/cloning', () => ({
@@ -114,7 +109,6 @@ describe('TinybaseProvider room sync', () => {
 		mocks.getStoreUrl.mockReset();
 		mocks.hashRoomId.mockReset();
 		mocks.loadServerSnapshot.mockReset();
-		mocks.runMigrationsIfNeeded.mockReset();
 		mocks.saveServerSnapshot.mockReset();
 
 		mocks.getEncryptionKey.mockResolvedValue({} as CryptoKey);
@@ -124,7 +118,6 @@ describe('TinybaseProvider room sync', () => {
 		);
 		mocks.loadServerSnapshot.mockResolvedValue(false);
 		mocks.saveServerSnapshot.mockResolvedValue(undefined);
-		mocks.runMigrationsIfNeeded.mockResolvedValue({ hasChanges: false });
 		mocks.partySocketClose.mockReset();
 
 		mocks.createEncryptedPartyKitSynchronizer.mockResolvedValue({
@@ -368,7 +361,9 @@ describe('TinybaseProvider room sync', () => {
 
 			// Wait for initial hydration and local load to complete
 			await waitFor(() => {
-				expect(mocks.runMigrationsIfNeeded).toHaveBeenCalled();
+				expect(
+					screen.getByRole('button', { name: 'Create room' }),
+				).toBeInTheDocument();
 			});
 
 			fireEvent.click(screen.getByRole('button', { name: 'Create room' }));
@@ -430,7 +425,9 @@ describe('TinybaseProvider room sync', () => {
 
 		// Wait for initial hydration and local load to complete
 		await waitFor(() => {
-			expect(mocks.runMigrationsIfNeeded).toHaveBeenCalled();
+			expect(
+				screen.getByRole('button', { name: 'Create room' }),
+			).toBeInTheDocument();
 		});
 
 		fireEvent.click(screen.getByRole('button', { name: 'Create room' }));
@@ -560,7 +557,9 @@ describe('TinybaseProvider room sync', () => {
 
 		// Wait for initial hydration and local load to complete
 		await waitFor(() => {
-			expect(mocks.runMigrationsIfNeeded).toHaveBeenCalled();
+			expect(
+				screen.getByRole('button', { name: 'Create room' }),
+			).toBeInTheDocument();
 		});
 
 		// Trigger room join
@@ -574,7 +573,6 @@ describe('TinybaseProvider room sync', () => {
 
 		// Reset calls to focus on reconnection-triggered bootstrap
 		mocks.loadServerSnapshot.mockClear();
-		mocks.runMigrationsIfNeeded.mockClear();
 		mocks.saveServerSnapshot.mockClear();
 
 		// Trigger the captured WebSocket 'open' event listener
@@ -585,8 +583,6 @@ describe('TinybaseProvider room sync', () => {
 		await waitFor(() => {
 			// loadServerSnapshot should be called during re-bootstrapping
 			expect(mocks.loadServerSnapshot).toHaveBeenCalledTimes(1);
-			// migrations are run after loading server snapshot
-			expect(mocks.runMigrationsIfNeeded).toHaveBeenCalledTimes(1);
 			// saveServerSnapshot is triggered because loadServerSnapshot resolved to true
 			expect(mocks.saveServerSnapshot).toHaveBeenCalled();
 		});
@@ -595,11 +591,6 @@ describe('TinybaseProvider room sync', () => {
 	it('covers edge cases of getErrorMessage, expected timeout checking, and catch handlers in initialize/bootstrap/save', async () => {
 		const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 		const infoSpy = vi.spyOn(logger, 'info').mockImplementation(() => {});
-
-		// 1. Force runMigrationsIfNeeded to fail to test initialize() catch block
-		mocks.runMigrationsIfNeeded.mockRejectedValueOnce(
-			new Error('Migration failed'),
-		);
 
 		let errorHandler: ((error: unknown) => void) | undefined;
 		mocks.createEncryptedPartyKitSynchronizer.mockImplementation(

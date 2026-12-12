@@ -27,6 +27,24 @@ const eslintConfig = defineConfig([
 		},
 	},
 	{
+		files: ['src/lib/migrations/steps/*.ts'],
+		ignores: ['**/*.test.ts'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							group: ['@/*', '../*', './*'],
+							message:
+								'Migrations must not change with the app. Copy constants and helpers into the migration instead.',
+						},
+					],
+				},
+			],
+		},
+	},
+	{
 		files: ['src/i18n/index.ts'],
 		rules: {
 			'import-x/no-unresolved': 'off',

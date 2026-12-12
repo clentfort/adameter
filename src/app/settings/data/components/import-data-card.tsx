@@ -6,7 +6,10 @@ import { useStore } from 'tinybase/ui-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
-import { importZipIntoStore } from '@/utils/data-transfer/import';
+import {
+	importZipIntoStore,
+	NewerBackupError,
+} from '@/utils/data-transfer/import';
 
 export function ImportDataCard() {
 	const store = useStore()!;
@@ -25,7 +28,16 @@ export function ImportDataCard() {
 			toast.success(
 				fbt('Data imported successfully.', 'Import success message'),
 			);
-		} catch {
+		} catch (error) {
+			if (error instanceof NewerBackupError) {
+				toast.error(
+					fbt(
+						'This backup was made with a newer version of AdaMeter. Reload the app to update it, then try again.',
+						'Import error message when the backup comes from a newer app version',
+					),
+				);
+				return;
+			}
 			toast.error(fbt('Failed to import data.', 'Import error message'));
 		} finally {
 			setIsBusy(false);

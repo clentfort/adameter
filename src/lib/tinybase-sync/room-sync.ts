@@ -13,9 +13,6 @@ import {
 import { logger } from '@/lib/logger';
 import { PARTYKIT_HOST } from '@/lib/partykit-host';
 import { TINYBASE_PARTYKIT_PARTY } from '@/lib/tinybase-sync/constants';
-import { repairMissingProfileIds } from '@/migrations/2026-06-05-consolidate-duplicate-profiles';
-import { runMigrationsIfNeeded } from '@/migrations/run-if-needed';
-import { getDeviceId } from '@/utils/device-id';
 
 const SNAPSHOT_SAVE_INTERVAL_MS = 30_000;
 
@@ -23,6 +20,13 @@ export interface StartRoomSyncOptions {
 	joinStrategy: JoinStrategy;
 	onJoinStrategyApplied: () => void;
 	onReady: () => void;
+	/**
+	 * Runs after a server snapshot was merged into the store and before the
+	 * merged state is saved back, for example to migrate old data. Throwing
+	 * stops the snapshot from being saved; on the initial load it also keeps
+	 * sync from starting.
+	 */
+	prepareMergedSnapshot?: () => Promise<void>;
 	room: string;
 	store: MergeableStore;
 }
@@ -46,6 +50,7 @@ export function startRoomSync({
 	joinStrategy,
 	onJoinStrategyApplied,
 	onReady,
+	prepareMergedSnapshot,
 	room,
 	store,
 }: StartRoomSyncOptions): () => void {
@@ -58,7 +63,6 @@ export function startRoomSync({
 	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let isBootstrapping = false;
 
-	const deviceId = getDeviceId();
 	const initialJoinStrategy = joinStrategy;
 
 	const connectRoomSync = async () => {
@@ -120,6 +124,11 @@ export function startRoomSync({
 
 				if (isDisposed) return;
 
+				if (didLoad && prepareMergedSnapshot) {
+					await prepareMergedSnapshot();
+					if (isDisposed) return;
+				}
+
 				if (isInitial) {
 					// After initial merge/clear, revert to overwrite for subsequent reconnects.
 					// Note: 'merge' is already handled by loadServerSnapshot because
@@ -127,11 +136,6 @@ export function startRoomSync({
 					// local store.
 					onJoinStrategyApplied();
 				}
-
-				// Run migrations and repair rows written by pre-profile clients after
-				// merging remote data.
-				await runMigrationsIfNeeded(store, { deviceId });
-				repairMissingProfileIds(store);
 
 				if (didLoad) {
 					// Push the merged state back so other clients can pick it up.
@@ -150,8 +154,6 @@ export function startRoomSync({
 		};
 
 		// Initial bootstrap: load + merge the server snapshot before we start sync.
-		// This runs before we register the reconnect listener so migrations always
-		// complete before the synchronizer starts.
 		const didLoadInitialSnapshot = await bootstrap(true);
 
 		if (isDisposed) return;
@@ -200,9 +202,7 @@ export function startRoomSync({
 		// Re-bootstrap whenever the WebSocket reconnects.  PartySocket
 		// auto-reconnects after network drops; on each reconnect we re-fetch
 		// the server snapshot so we pick up changes from peers that were
-		// online while we were offline.  We register this listener only
-		// after the initial setup is complete so migrations always finish
-		// before the synchronizer starts.
+		// online while we were offline.
 		handleOpen = () => {
 			logger.log(
 				'[SYNC] WebSocket reconnected, re-bootstrapping from server snapshot...',

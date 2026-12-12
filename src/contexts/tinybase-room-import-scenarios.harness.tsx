@@ -27,7 +27,6 @@ const mocks = vi.hoisted(() => ({
 	getStoreUrl: vi.fn(),
 	hashRoomId: vi.fn(),
 	loadServerSnapshot: vi.fn(),
-	runMigrationsIfNeeded: vi.fn(),
 	saveServerSnapshot: vi.fn(),
 }));
 
@@ -55,10 +54,6 @@ vi.mock('tinybase-synchronizer-partykit-client-encrypted', () => ({
 	hashRoomId: mocks.hashRoomId,
 	loadServerSnapshot: mocks.loadServerSnapshot,
 	saveServerSnapshot: mocks.saveServerSnapshot,
-}));
-
-vi.mock('@/migrations/run-if-needed', () => ({
-	runMigrationsIfNeeded: mocks.runMigrationsIfNeeded,
 }));
 
 interface HarnessOptions {
@@ -136,7 +131,6 @@ export function resetRoomImportScenarioMocks() {
 	mocks.getStoreUrl.mockReset();
 	mocks.hashRoomId.mockReset();
 	mocks.loadServerSnapshot.mockReset();
-	mocks.runMigrationsIfNeeded.mockReset();
 	mocks.saveServerSnapshot.mockReset();
 
 	mocks.getEncryptionKey.mockResolvedValue({} as CryptoKey);
@@ -144,7 +138,6 @@ export function resetRoomImportScenarioMocks() {
 	mocks.getStoreUrl.mockReturnValue(
 		'http://localhost:1999/parties/tinybase/hashed-scenario-room/store',
 	);
-	mocks.runMigrationsIfNeeded.mockResolvedValue({ hasChanges: false });
 
 	mocks.createEncryptedPartyKitSynchronizer.mockResolvedValue({
 		destroy: vi.fn(async () => {}),
