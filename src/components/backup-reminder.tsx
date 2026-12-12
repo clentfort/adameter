@@ -34,6 +34,11 @@ function hasTrackedEntries(store: Store) {
 	);
 }
 
+type Reminder =
+	| { status: 'closed' }
+	| { status: 'automatic' }
+	| { mode: 'ask' | 'auto'; status: 'asking' | 'downloading' };
+
 /**
  * Asks once a week to download a local backup, or downloads it automatically
  * when the user chose so. Can be switched off in the data settings.
@@ -41,60 +46,56 @@ function hasTrackedEntries(store: Store) {
 export function BackupReminder() {
 	const store = useStore()!;
 	const { toast } = useToast();
-	const [isOpen, setIsOpen] = useState(false);
-	const [isExporting, setIsExporting] = useState(false);
-	const [downloadAutomatically, setDownloadAutomatically] = useState(false);
+	const [reminder, setReminder] = useState<Reminder>({ status: 'closed' });
+	const isExporting = reminder.status === 'downloading';
 
 	useEffect(() => {
 		const state = readBackupReminderState();
-		if (!isBackupDue(state) || !hasTrackedEntries(store)) {
-			return;
-		}
+		if (!isBackupDue(state) || !hasTrackedEntries(store)) return;
+		setReminder(
+			state.mode === 'auto'
+				? { status: 'automatic' }
+				: { mode: 'ask', status: 'asking' },
+		);
+	}, [store]);
 
-		if (state.mode === 'ask') {
-			setIsOpen(true);
+	useEffect(() => {
+		if (reminder.status !== 'automatic' && reminder.status !== 'downloading')
 			return;
-		}
-
+		const automatic = reminder.status === 'automatic';
 		void downloadBackup(store)
 			.then(() => {
-				toast.success(
-					fbt(
-						'Your weekly backup was downloaded.',
-						'Toast shown after the automatic weekly backup was downloaded',
-					),
-				);
+				if (automatic) {
+					toast.success(
+						fbt(
+							'Your weekly backup was downloaded.',
+							'Toast shown after the automatic weekly backup was downloaded',
+						),
+					);
+				} else {
+					writeBackupReminderState({ mode: reminder.mode });
+				}
+				setReminder({ status: 'closed' });
 			})
 			.catch((error: unknown) => {
-				logger.error('Automatic backup failed:', error);
-				setIsOpen(true);
+				logger.error('Backup download failed:', error);
+				if (!automatic)
+					toast.error(fbt('Failed to export data.', 'Export error message'));
+				setReminder({
+					mode: automatic ? 'ask' : reminder.mode,
+					status: 'asking',
+				});
 			});
-	}, [store, toast]);
-
-	const handleDownload = async () => {
-		setIsExporting(true);
-		try {
-			await downloadBackup(store);
-			writeBackupReminderState({
-				mode: downloadAutomatically ? 'auto' : 'ask',
-			});
-			setIsOpen(false);
-		} catch (error) {
-			logger.error('Backup download failed:', error);
-			toast.error(fbt('Failed to export data.', 'Export error message'));
-		} finally {
-			setIsExporting(false);
-		}
-	};
+	}, [reminder, store, toast]);
 
 	const handlePostpone = () => {
 		writeBackupReminderState({ lastPromptAt: Date.now() });
-		setIsOpen(false);
+		setReminder({ status: 'closed' });
 	};
 
 	const handleOptOut = () => {
 		writeBackupReminderState({ mode: 'off' });
-		setIsOpen(false);
+		setReminder({ status: 'closed' });
 		toast.info(
 			fbt(
 				'Backup reminders are off. You can turn them back on in Settings > Data Management.',
@@ -108,11 +109,11 @@ export function BackupReminder() {
 	return (
 		<AlertDialog
 			onOpenChange={(open) => {
-				if (!open) {
+				if (!open && reminder.status === 'asking') {
 					handlePostpone();
 				}
 			}}
-			open={isOpen}
+			open={reminder.status === 'asking' || isExporting}
 		>
 			<AlertDialogContent>
 				<AlertDialogHeader>
@@ -144,9 +145,12 @@ export function BackupReminder() {
 				</AlertDialogHeader>
 				<div className="flex items-center gap-2">
 					<Checkbox
-						checked={downloadAutomatically}
+						checked={'mode' in reminder && reminder.mode === 'auto'}
+						disabled={isExporting}
 						id="backup-reminder-auto"
-						onCheckedChange={(checked) => setDownloadAutomatically(checked)}
+						onCheckedChange={(checked) =>
+							setReminder({ mode: checked ? 'auto' : 'ask', status: 'asking' })
+						}
 					/>
 					<Label htmlFor="backup-reminder-auto">
 						<fbt desc="Checkbox label to download the weekly backup without asking">
@@ -157,6 +161,7 @@ export function BackupReminder() {
 				<AlertDialogFooter>
 					<Button
 						data-testid="backup-reminder-opt-out"
+						disabled={isExporting}
 						onClick={handleOptOut}
 						variant="ghost"
 					>
@@ -166,6 +171,7 @@ export function BackupReminder() {
 					</Button>
 					<Button
 						data-testid="backup-reminder-postpone"
+						disabled={isExporting}
 						onClick={handlePostpone}
 						variant="outline"
 					>
@@ -176,7 +182,10 @@ export function BackupReminder() {
 					<Button
 						data-testid="backup-reminder-download"
 						disabled={isExporting}
-						onClick={handleDownload}
+						onClick={() => {
+							if (reminder.status === 'asking')
+								setReminder({ ...reminder, status: 'downloading' });
+						}}
 					>
 						<fbt desc="Button to download a backup from the backup reminder">
 							Download backup

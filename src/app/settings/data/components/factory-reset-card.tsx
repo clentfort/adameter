@@ -22,16 +22,22 @@ import { DataSynchronizationContext } from '@/contexts/data-synchronization-cont
 import { backupAndClearLocalStore } from '@/lib/tinybase-sync/factory-reset';
 import { exportStoreAsZip } from '@/utils/data-transfer/export';
 
+type ResetState =
+	{ status: 'closed' } | { input: string; status: 'confirming' | 'resetting' };
+
 export function FactoryResetCard() {
 	const store = useStore()!;
 	const { leaveRoom } = useContext(DataSynchronizationContext);
 	const { toast } = useToast();
-	const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
-	const [resetConfirmationInput, setResetConfirmationInput] = useState('');
-	const [isBusy, setIsBusy] = useState(false);
+	const [reset, setReset] = useState<ResetState>({ status: 'closed' });
+	const isBusy = reset.status === 'resetting';
+	const canReset =
+		reset.status === 'confirming' &&
+		reset.input.toLowerCase() === fbs('delete', 'Confirmation word for reset');
 
 	const handleFactoryReset = async () => {
-		setIsBusy(true);
+		if (!canReset) return;
+		setReset({ ...reset, status: 'resetting' });
 		try {
 			leaveRoom();
 			await exportStoreAsZip(store);
@@ -39,14 +45,13 @@ export function FactoryResetCard() {
 			toast.success(
 				fbt('App reset successfully.', 'Success message for factory reset'),
 			);
-			setIsResetDialogOpen(false);
+			setReset({ status: 'closed' });
 			window.location.reload();
 		} catch {
 			toast.error(
 				fbt('Failed to reset app.', 'Error message for factory reset failure'),
 			);
-		} finally {
-			setIsBusy(false);
+			setReset(reset);
 		}
 	};
 
@@ -66,10 +71,7 @@ export function FactoryResetCard() {
 				</p>
 				<Button
 					disabled={isBusy}
-					onClick={() => {
-						setResetConfirmationInput('');
-						setIsResetDialogOpen(true);
-					}}
+					onClick={() => setReset({ input: '', status: 'confirming' })}
 					variant="destructive"
 				>
 					{isBusy ? (
@@ -80,8 +82,10 @@ export function FactoryResetCard() {
 				</Button>
 
 				<AlertDialog
-					onOpenChange={setIsResetDialogOpen}
-					open={isResetDialogOpen}
+					onOpenChange={(open) => {
+						if (!open && !isBusy) setReset({ status: 'closed' });
+					}}
+					open={reset.status !== 'closed'}
 				>
 					<AlertDialogContent>
 						<AlertDialogHeader>
@@ -109,31 +113,31 @@ export function FactoryResetCard() {
 											</fbt>
 										</Label>
 										<Input
+											disabled={isBusy}
 											id="reset-confirmation"
 											onChange={(e) =>
-												setResetConfirmationInput(e.target.value)
+												setReset({
+													input: e.target.value,
+													status: 'confirming',
+												})
 											}
 											placeholder={fbt(
 												'Type "delete" here',
 												'Placeholder for reset confirmation input',
 											).toString()}
-											value={resetConfirmationInput}
+											value={reset.status === 'closed' ? '' : reset.input}
 										/>
 									</div>
 								</div>
 							</AlertDialogDescription>
 						</AlertDialogHeader>
 						<AlertDialogFooter>
-							<AlertDialogCancel>
+							<AlertDialogCancel disabled={isBusy}>
 								<fbt common={true}>Cancel</fbt>
 							</AlertDialogCancel>
 							<AlertDialogAction
 								className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-								disabled={
-									isBusy ||
-									resetConfirmationInput.toLowerCase() !==
-										fbs('delete', 'Confirmation word for reset')
-								}
+								disabled={!canReset}
 								onClick={handleFactoryReset}
 							>
 								<fbt desc="Button text to confirm factory reset">

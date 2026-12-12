@@ -133,17 +133,24 @@ describe('BackupReminder', () => {
 		expect(await screen.findByText('Back up your data')).toBeInTheDocument();
 	});
 
-	it('handles failure during manual download', async () => {
-		mocks.exportStoreAsZip.mockRejectedValue(new Error('export error'));
+	it('keeps the selected mode while downloading and on retry', async () => {
+		const pending = Promise.withResolvers<void>();
+		mocks.exportStoreAsZip.mockReturnValueOnce(pending.promise);
 		renderReminder();
-
-		await userEvent.click(
-			await screen.findByTestId('backup-reminder-download'),
-		);
-
-		await waitFor(() => {
-			expect(mocks.toast.error).toHaveBeenCalled();
-		});
+		const checkbox = await screen.findByRole('checkbox');
+		await userEvent.click(checkbox);
+		const download = screen.getByTestId('backup-reminder-download');
+		await userEvent.click(download);
+		await userEvent.keyboard('{Escape}');
+		expect(checkbox).toHaveAttribute('aria-disabled', 'true');
+		expect(screen.getByTestId('backup-reminder-opt-out')).toBeDisabled();
+		expect(readBackupReminderState().lastPromptAt).toBeUndefined();
+		pending.reject(new Error('Export failed'));
+		await waitFor(() => expect(download).toBeEnabled());
+		expect(mocks.toast.error).toHaveBeenCalled();
+		expect(checkbox).toBeChecked();
+		await userEvent.click(download);
+		await waitFor(() => expect(readBackupReminderState().mode).toBe('auto'));
 	});
 
 	it('postpones when dialog is closed via onOpenChange', async () => {
