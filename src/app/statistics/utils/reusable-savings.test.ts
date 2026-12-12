@@ -1,6 +1,7 @@
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
 import { describe, expect, it } from 'vitest';
 import { createDiaperChanges } from '@/test-utils/factories/diaper-change';
+import { allChanges, products } from '@/test-utils/reusable-savings';
 import {
 	calculateReusableSavingsMetrics,
 	estimateBreakEvenDate,
@@ -9,51 +10,6 @@ import {
 	getReusableChanges,
 	getUpfrontCostTotal,
 } from './reusable-savings';
-
-const allChanges: DiaperChange[] = createDiaperChanges([
-	{
-		containsStool: false,
-		containsUrine: true,
-		diaperProductId: 'product-a',
-		timestamp: '2026-02-01T10:00:00.000Z',
-	},
-	{
-		containsStool: false,
-		containsUrine: true,
-		diaperProductId: 'product-r',
-		timestamp: '2026-02-02T10:00:00.000Z',
-	},
-	{
-		containsStool: true,
-		containsUrine: true,
-		diaperProductId: 'product-b',
-		timestamp: '2026-02-03T10:00:00.000Z',
-	},
-	{
-		containsStool: false,
-		containsUrine: true,
-		diaperProductId: 'product-r',
-		timestamp: '2026-02-04T10:00:00.000Z',
-	},
-	{
-		containsStool: false,
-		containsUrine: false,
-		pottyUrine: true,
-		timestamp: '2026-02-05T10:00:00.000Z',
-	},
-]);
-
-const products: DiaperProduct[] = [
-	{ costPerDiaper: 0.3, id: 'product-a', isReusable: false, name: 'Brand A' },
-	{ costPerDiaper: 0.5, id: 'product-b', isReusable: false, name: 'Brand B' },
-	{
-		costPerDiaper: 0.4,
-		id: 'product-r',
-		isReusable: true,
-		name: 'Reusable Hero',
-		upfrontCost: 0.6,
-	},
-];
 
 const productById = new Map(products.map((p) => [p.id, p]));
 
