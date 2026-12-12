@@ -2,6 +2,7 @@ import type { MergeableStore } from 'tinybase';
 import type { Synchronizer } from 'tinybase/synchronizers';
 import type { JoinStrategy } from '@/contexts/data-synchronization-context';
 import PartySocket from 'partysocket';
+import { createMergeableStore } from 'tinybase';
 import {
 	createEncryptedPartyKitSynchronizer,
 	getEncryptionKey,
@@ -18,6 +19,7 @@ const SNAPSHOT_SAVE_INTERVAL_MS = 30_000;
 
 export interface StartRoomSyncOptions {
 	joinStrategy: JoinStrategy;
+	onError: () => void;
 	onJoinStrategyApplied: () => void;
 	onReady: () => void;
 	/**
@@ -48,6 +50,7 @@ function isExpectedSynchronizerTimeout(error: unknown): boolean {
 
 export function startRoomSync({
 	joinStrategy,
+	onError,
 	onJoinStrategyApplied,
 	onReady,
 	prepareMergedSnapshot,
@@ -108,13 +111,11 @@ export function startRoomSync({
 			if (isBootstrapping) return false;
 			isBootstrapping = true;
 			try {
-				if (isInitial && initialJoinStrategy === 'clear') {
-					store.setContent([{}, {}]);
-				}
-
+				// A room can be left while its snapshot is downloading.
+				const snapshot = createMergeableStore();
 				const startBootstrap = performance.now();
 				const didLoad = await loadServerSnapshot(
-					store,
+					snapshot,
 					storeUrl,
 					encryptionKey,
 				);
@@ -124,16 +125,18 @@ export function startRoomSync({
 
 				if (isDisposed) return;
 
+				if (isInitial && initialJoinStrategy === 'clear') {
+					store.setMergeableContent(snapshot.getMergeableContent());
+				} else if (didLoad) {
+					store.applyMergeableChanges(snapshot.getMergeableContent());
+				}
+
 				if (didLoad && prepareMergedSnapshot) {
 					await prepareMergedSnapshot();
 					if (isDisposed) return;
 				}
 
 				if (isInitial) {
-					// After initial merge/clear, revert to overwrite for subsequent reconnects.
-					// Note: 'merge' is already handled by loadServerSnapshot because
-					// applyMergeableChanges merges the remote state into the existing
-					// local store.
 					onJoinStrategyApplied();
 				}
 
@@ -232,7 +235,7 @@ export function startRoomSync({
 		logger.error('[SYNC] Failed to connect room sync:', error);
 		// Fail closed: rendering an empty store here would show the profile
 		// prompt and could let this client overwrite an established room.
-		// Keep the splash screen visible and never start snapshot saving.
+		if (!isDisposed) onError();
 	});
 
 	return () => {

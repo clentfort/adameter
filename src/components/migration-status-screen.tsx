@@ -106,3 +106,19 @@ export function UpdateRequiredScreen() {
 		</FullScreenMessage>
 	);
 }
+
+export function RoomLoadFailedScreen() {
+	return (
+		<FullScreenMessage>
+			<h2 className="text-2xl font-bold tracking-tight">
+				<fbt desc="Error when loading the shared room on startup">
+					Could not load the shared room.
+				</fbt>
+			</h2>
+			<Button className="gap-2" onClick={reloadApp}>
+				<RefreshCcw className="h-4 w-4" />
+				<fbt desc="Try again button">Try again</fbt>
+			</Button>
+		</FullScreenMessage>
+	);
+}

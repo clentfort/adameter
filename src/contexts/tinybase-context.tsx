@@ -15,6 +15,7 @@ import { createIndexedDbPersister } from 'tinybase/persisters/persister-indexed-
 import { Provider } from 'tinybase/ui-react';
 import {
 	MigrationFailedScreen,
+	RoomLoadFailedScreen,
 	UpdateRequiredScreen,
 } from '@/components/migration-status-screen';
 import { SplashScreen } from '@/components/splash-screen';
@@ -104,7 +105,9 @@ export function TinybaseProvider({
 		migrator.getStatus,
 	);
 	const [isLocalReady, setIsLocalReady] = useState(false);
-	const [isSyncReady, setIsSyncReady] = useState(false);
+	const [syncStatus, setSyncStatus] = useState<'loading' | 'ready' | 'failed'>(
+		'loading',
+	);
 
 	useEffect(() => {
 		let isDisposed = false;
@@ -182,16 +185,17 @@ export function TinybaseProvider({
 		}
 
 		if (!room) {
-			setIsSyncReady(true);
+			setSyncStatus('ready');
 			return;
 		}
 
-		setIsSyncReady(false);
+		setSyncStatus('loading');
 
 		return startRoomSync({
 			joinStrategy: joinStrategyRef.current,
+			onError: () => setSyncStatus('failed'),
 			onJoinStrategyApplied: resetJoinStrategy,
-			onReady: () => setIsSyncReady(true),
+			onReady: () => setSyncStatus('ready'),
 			prepareMergedSnapshot: () =>
 				migrateOrThrow(storeRef.current, migrator, 'server-snapshot'),
 			room,
@@ -223,7 +227,9 @@ export function TinybaseProvider({
 		return <UpdateRequiredScreen />;
 	}
 
-	if (!isHydrated || !isLocalReady || !isSyncReady) {
+	if (syncStatus === 'failed') return <RoomLoadFailedScreen />;
+
+	if (!isHydrated || !isLocalReady || syncStatus === 'loading') {
 		return <SplashScreen />;
 	}
 

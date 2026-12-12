@@ -5303,6 +5303,18 @@
         }
       ],
       "types": []
+    },
+    "o52JjEz+QmJZ36oHjGbQ8A==": {
+      "description": "Error when loading the shared room on startup",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Could not load the shared room.",
+          "variations": {}
+        }
+      ]
     }
   }
 }
