@@ -12,6 +12,7 @@ import {
 import {
 	useFeedingSession,
 	useFeedingSessionsSnapshot,
+	useLastBottleContents,
 	useLatestFeedingSessionRecord,
 	useRemoveFeedingSession,
 	useUpsertFeedingSession,
@@ -129,6 +130,45 @@ describe('useFeedingSessions', () => {
 			expect(result.current).toHaveLength(1);
 			expect(result.current[0].id).toBe('f1');
 		});
+	});
+
+	it('falls back to the previous bottle when the latest is deleted', () => {
+		const store = createTestStore();
+		const table = TABLE_IDS.FEEDING_SESSIONS;
+		const bottle = {
+			contents: 'formula',
+			startTime: '2026-01-01T10:00:00Z',
+			type: 'bottle',
+		};
+		store.setRow(table, 'first', {
+			...bottle,
+			endTime: '2026-01-01T10:10:00Z',
+		});
+		store.setRow(table, 'second', {
+			...bottle,
+			contents: 'mixed',
+			endTime: '2026-01-01T10:20:00Z',
+		});
+		store.setRow(table, 'breast', {
+			breast: 'left',
+			endTime: '2026-01-01T10:30:00Z',
+			startTime: '2026-01-01T10:25:00Z',
+			type: 'breast',
+		});
+		const { result } = renderHook(useLastBottleContents, {
+			wrapper: ({ children }) => (
+				<TinyBaseTestWrapper store={store}>{children}</TinyBaseTestWrapper>
+			),
+		});
+		expect(result.current).toBe('mixed');
+		act(() => {
+			store.delRow(table, 'second');
+		});
+		expect(result.current).toBe('formula');
+		act(() => {
+			store.delRow(table, 'first');
+		});
+		expect(result.current).toBe('unspecified');
 	});
 
 	describe('useLatestFeedingSessionRecord', () => {

@@ -47,8 +47,8 @@ export function createEntityHooks<T extends { id: string }>(
 	const { household = false, sanitize, tableId, toEntity } = config;
 	const isProfileScoped = !household && tableId !== TABLE_IDS.PROFILES;
 
-	function inProfile(row: Row, profileId?: string) {
-		return !isProfileScoped || !profileId || row.profileId === profileId;
+	function inProfile(row: Row | undefined, profileId?: string) {
+		return !isProfileScoped || !profileId || row?.profileId === profileId;
 	}
 
 	function useUpsert() {
