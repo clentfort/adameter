@@ -1,6 +1,6 @@
 # AdaMeter
 
-![AdaMeter Logo](resources/logo.png)
+![AdaMeter Logo](resources/logo.svg)
 
 AdaMeter is a privacy-first application designed to help you track all aspects
 of your newborn baby's development and routines. Built with care in Germany,
