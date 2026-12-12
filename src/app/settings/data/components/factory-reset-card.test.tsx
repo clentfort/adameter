@@ -3,8 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { createStore } from 'tinybase';
 import { Provider } from 'tinybase/ui-react';
 import { expect, it, vi } from 'vitest';
+import { DataSynchronizationProvider } from '@/contexts/data-synchronization-context';
 import { backupAndClearLocalStore } from '@/lib/tinybase-sync/factory-reset';
 import { exportStoreAsZip } from '@/utils/data-transfer/export';
+import { DataSharingContent } from '../../sharing/components/data-sharing-content';
 import { FactoryResetCard } from './factory-reset-card';
 
 vi.mock('@/lib/tinybase-sync/factory-reset', () => ({
@@ -18,9 +20,15 @@ it('locks confirmation during export and allows retry after a failed backup', as
 	vi.mocked(exportStoreAsZip).mockReturnValueOnce(pending.promise);
 	render(
 		<Provider store={createStore()}>
-			<FactoryResetCard />
+			<DataSynchronizationProvider>
+				<DataSharingContent />
+				<FactoryResetCard />
+			</DataSynchronizationProvider>
 		</Provider>,
 	);
+	await user.click(screen.getByRole('tab', { name: 'Create room' }));
+	await user.click(screen.getByRole('button', { name: 'Create New Room' }));
+	const room = screen.getByTestId('settings-room-name').textContent;
 	await user.click(screen.getByRole('button', { name: 'Factory Reset' }));
 	const input = await screen.findByRole('textbox');
 	const confirm = screen.getByRole('button', { name: 'Delete everything' });
@@ -34,6 +42,7 @@ it('locks confirmation during export and allows retry after a failed backup', as
 	await waitFor(() => expect(confirm).toBeEnabled());
 	expect(backupAndClearLocalStore).not.toHaveBeenCalled();
 	await user.click(screen.getByRole('button', { name: 'Cancel' }));
+	expect(screen.getByTestId('settings-room-name').textContent).toBe(room);
 	await user.click(screen.getByRole('button', { name: 'Factory Reset' }));
 	expect(await screen.findByRole('textbox')).toHaveValue('');
 });

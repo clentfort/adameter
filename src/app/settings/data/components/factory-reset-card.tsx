@@ -39,8 +39,8 @@ export function FactoryResetCard() {
 		if (!canReset) return;
 		setReset({ ...reset, status: 'resetting' });
 		try {
-			leaveRoom();
 			await exportStoreAsZip(store);
+			leaveRoom();
 			await backupAndClearLocalStore(store);
 			toast.success(
 				fbt('App reset successfully.', 'Success message for factory reset'),
