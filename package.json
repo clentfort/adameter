@@ -75,7 +75,7 @@
 		"@cloudflare/workers-types": "5.20261214.1",
 		"@eslint/eslintrc": "3.3.7",
 		"@ianvs/prettier-plugin-sort-imports": "^4.4.1",
-		"@next/eslint-plugin-next": "16.5.1",
+		"@next/eslint-plugin-next": "16.5.2",
 		"@nkzw/eslint-config": "^3.3.0",
 		"@nkzw/eslint-plugin-fbtee": "6.0.1",
 		"@nkzw/fbtee-compiler": "6.0.1",
