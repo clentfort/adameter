@@ -307,8 +307,8 @@ importers:
         specifier: ^4.4.1
         version: 4.7.1(prettier@3.10.3)(supports-color@11.0.0)
       '@next/eslint-plugin-next':
-        specifier: 16.5.2
-        version: 16.5.2(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))
+        specifier: 16.5.3
+        version: 16.5.3(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))
       '@nkzw/eslint-config':
         specifier: ^3.3.0
         version: 3.3.0(@typescript-eslint/utils@8.75.0(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.10(supports-color@11.0.0))(eslint-plugin-import@2.32.0)(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
@@ -1497,6 +1497,9 @@ packages:
 
   '@next/eslint-plugin-next@16.5.2':
     resolution: {integrity: sha512-YrZUYplFT3QX2YA8nxIPQcsCGnnv15e2oYXn/Mh3hJyf8Ausd/PlZem3DgmAIO/+POBfYhJGCzSmoLjtUDxFYg==}
+
+  '@next/eslint-plugin-next@16.5.3':
+    resolution: {integrity: sha512-n4h3UnNTOGCuab2o9msLmXKU/mWU8dkUeNzsVdq0tgRBgY3vvhR1W01vE3TfUkqvZdDnLQPd9WW4WjVgGRiqpw==}
 
   '@next/safe-image-optimization-darwin-arm64@0.0.5':
     resolution: {integrity: sha512-eLmNqQUXb15/Rxdax/VJAgumutFqlSs5pcWYFYv/34UXaI9uTaguhBcPCkSlJWzrpmtLhDWR/iF86efmmcglJA==}
@@ -7902,6 +7905,13 @@ snapshots:
   '@next/env@16.5.2': {}
 
   '@next/eslint-plugin-next@16.5.2(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))':
+    dependencies:
+      '@eslint-community/eslint-utils': 4.9.1(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))
+      fast-glob: 3.3.1
+    transitivePeerDependencies:
+      - eslint
+
+  '@next/eslint-plugin-next@16.5.3(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))':
     dependencies:
       '@eslint-community/eslint-utils': 4.9.1(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))
       fast-glob: 3.3.1
