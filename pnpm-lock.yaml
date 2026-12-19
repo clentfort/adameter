@@ -213,8 +213,8 @@ importers:
         specifier: latest
         version: 4.4.0
       fbtee:
-        specifier: 6.0.2
-        version: 6.0.2(react@19.3.1)
+        specifier: 7.0.0
+        version: 7.0.0(react@19.3.1)
       file-saver:
         specifier: ^2.0.5
         version: 2.0.5
@@ -313,17 +313,17 @@ importers:
         specifier: ^3.3.0
         version: 3.3.0(@typescript-eslint/utils@8.75.0(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.10(supports-color@11.0.0))(eslint-plugin-import@2.32.0)(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@nkzw/eslint-plugin-fbtee':
-        specifier: 6.0.2
-        version: 6.0.2(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+        specifier: 7.0.0
+        version: 7.0.0(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@nkzw/fbtee-compiler':
-        specifier: 6.0.2
-        version: 6.0.2
+        specifier: 7.0.0
+        version: 7.0.0
       '@nkzw/next-plugin-fbtee':
-        specifier: 6.0.2
-        version: 6.0.2(next@16.5.3(@babel/core@7.29.19(supports-color@11.0.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: 7.0.0
+        version: 7.0.0(next@16.5.3(@babel/core@7.29.19(supports-color@11.0.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@nkzw/vite-plugin-fbtee':
-        specifier: 6.0.2
-        version: 6.0.2(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        specifier: 7.0.0
+        version: 7.0.0(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -1622,87 +1622,87 @@ packages:
     peerDependencies:
       eslint: '>= 9'
 
-  '@nkzw/eslint-plugin-fbtee@6.0.2':
-    resolution: {integrity: sha512-tgOr2msxqRE1XQhufmiQ28kx9iIon6HlM3BQ4lEtdSKnEJuL21PeVeknt8+qWi0fAoGPZ9blqmyyFk7OQYwk1w==}
+  '@nkzw/eslint-plugin-fbtee@7.0.0':
+    resolution: {integrity: sha512-jjWFFGZAXMz1VnVn/jEuajS8gIsSrlvMQkZq2vu1otI7aUSd0ic7x1oEFEU8rKBcVkCFQuQgGQ3rArSyzYdtPQ==}
 
   '@nkzw/eslint-plugin@2.0.0':
     resolution: {integrity: sha512-IoU8kOqHfnf7se2dGxMD/7RPm6WVjzjOjWSo7FulRx3lJzuZvXioSkT5Nd82l66DH3Pl2whw74lPT1di3KMwFA==}
     peerDependencies:
       eslint: '>= 9'
 
-  '@nkzw/fbtee-compiler@6.0.2':
-    resolution: {integrity: sha512-prbqwFb6e7mvuuXSvCqjEzzeUhVaUIHTLfz+OSbCotmL05ZWB816F3qH+OHB4GRItor5UcCTbnaM+NUGqzgthQ==}
+  '@nkzw/fbtee-compiler@7.0.0':
+    resolution: {integrity: sha512-jwya+yRPT5qsfFk8C1SOcx4eep4YrOjxMPqEGKiDoz7zyISdnviExWnMjEtYBPMK7Ajk1BPFR2vuf+wpa5NP7Q==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
-  '@nkzw/next-plugin-fbtee@6.0.2':
-    resolution: {integrity: sha512-alibT+e2iBS2CUC3yuq63DhAKdccQzU9zbMPnepCqw/MDYTcK69ktjYIwD+IpEbB4GSM5RlnEVsxM0qnJilflw==}
+  '@nkzw/next-plugin-fbtee@7.0.0':
+    resolution: {integrity: sha512-t3pG9uds8uHi9GjKlHS4mM1QoEtvtXEHCA9vkWhk9BJfWD4tO+CIB3TMgzwv9nmyAp1dT1xI3I7H+Gwky0FsZQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       next: '>=16.0.0'
 
-  '@nkzw/oxc-transform-fbtee-binding-darwin-arm64@6.0.2':
-    resolution: {integrity: sha512-ZOl+Dbm1dhOyAhIjgev8ojmkGQAoLUXIl0BG6T7Wm3O9yzyPItbvjU1U8UrN8M2YvB+c5Qt4BA7gVrcBxVjp4Q==}
+  '@nkzw/oxc-transform-fbtee-binding-darwin-arm64@7.0.0':
+    resolution: {integrity: sha512-cOM2pjzvGugY4t/s4AeX4VqNcWwLOOWAlMmytU7FzDv77EMjrSLHDMh4TaYhk/TOasmP1nY18X383kdKkoZZsw==}
     engines: {node: '>=22.12.0'}
     cpu: [arm64]
     os: [darwin]
     hasBin: true
 
-  '@nkzw/oxc-transform-fbtee-binding-darwin-x64@6.0.2':
-    resolution: {integrity: sha512-IDRAloQOpkD5+A94TyHUEkNQsApWSyKoCGzcse7PY8QGI7+NENebFORfjpnsgizidxYJUGEEtSuvHq6cGEpUTw==}
+  '@nkzw/oxc-transform-fbtee-binding-darwin-x64@7.0.0':
+    resolution: {integrity: sha512-OMbBq22ILw3ewOcg0VPPTr63tGKAT91+3JVJKwn1QafkeZKvjW/cB3RyAiIWGFKiNHxHLAxw7O5JQlLaU5qT3Q==}
     engines: {node: '>=22.12.0'}
     cpu: [x64]
     os: [darwin]
     hasBin: true
 
-  '@nkzw/oxc-transform-fbtee-binding-linux-arm64-gnu@6.0.2':
-    resolution: {integrity: sha512-NMJdbbaBydw01ODCEjjnKNqofRpOl9AAgYcb1O5N5HfLoNjI2uFvoiHrl0qbDzDiWx8XHHjjUF5FriYs8LiEDA==}
+  '@nkzw/oxc-transform-fbtee-binding-linux-arm64-gnu@7.0.0':
+    resolution: {integrity: sha512-KTSzF5iSOjYg7sia//qkffoJPgaYkOT6lcwe/xjcGuFRqjjZnBquQs9dhTK3oUlNz7SkN10/8kTpaUDqLIQPyQ==}
     engines: {node: '>=22.12.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
     hasBin: true
 
-  '@nkzw/oxc-transform-fbtee-binding-linux-arm64-musl@6.0.2':
-    resolution: {integrity: sha512-9a7W4iKptWmNuP/Ixjf8tfLGW3TbxVoJEijuTItzTFSWSss+pP0nUtSpx8uvwab6LnLFd+3u+T5+OBfXL8SZeQ==}
+  '@nkzw/oxc-transform-fbtee-binding-linux-arm64-musl@7.0.0':
+    resolution: {integrity: sha512-Ck1gFyRYb0bxK8nNTzxMrwG3NlJEkOifwJg53tifr6ODNosuQ93c9AQC6Rt1tUZvAQCddNoBV2CTAxMNeONuSA==}
     engines: {node: '>=22.12.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
     hasBin: true
 
-  '@nkzw/oxc-transform-fbtee-binding-linux-x64-gnu@6.0.2':
-    resolution: {integrity: sha512-Pcux9K2iiLV9BThMndoNS0X5+v6FxwjbdotgcZbCs7t25V5nP5m36rWvN9OPIuE589HFhSoQZfWT0FGzzfVQZg==}
+  '@nkzw/oxc-transform-fbtee-binding-linux-x64-gnu@7.0.0':
+    resolution: {integrity: sha512-TRyQL9+iv/AFacTTaM1Tr6ZKgL4LROquQCfprTUPSMv/0hxDK3A/O/obiT0hHich/fmSXac+ND4a/LBOvL8RyQ==}
     engines: {node: '>=22.12.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
     hasBin: true
 
-  '@nkzw/oxc-transform-fbtee-binding-linux-x64-musl@6.0.2':
-    resolution: {integrity: sha512-zIFeOUJdnXMvfNAeNlEsHulyBHyPr8F2P7GrJJ2dzl2JpzfHBlix1+JwGdoqoR0Q2IWce92U96L2ROEe9thwMA==}
+  '@nkzw/oxc-transform-fbtee-binding-linux-x64-musl@7.0.0':
+    resolution: {integrity: sha512-BiVjiQDXCnYoi1oXicFEf4F6asCo4yPvhwkBwtOmzWDMGslHmDgvT+GBhQaxAwnsNMPjOtQgZAS7PP3sj6gDYw==}
     engines: {node: '>=22.12.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
     hasBin: true
 
-  '@nkzw/oxc-transform-fbtee-binding-win32-arm64-msvc@6.0.2':
-    resolution: {integrity: sha512-dP309H/o+K7bwYR+FC1p7YpXRykrqT3KIabjDq8rFKNGFulMIU9xYWwO88Arcjgl4lQ5A/daC8NinOkU1BiYGg==}
+  '@nkzw/oxc-transform-fbtee-binding-win32-arm64-msvc@7.0.0':
+    resolution: {integrity: sha512-lSYMxfbWbwxg8b7gJlJRMAu4cgFNQ7X1dhQkTUSbYrhQtgFyYIaPWLf3M6hhgLP4n9EPXUyK2QJqbp21Zxbk/Q==}
     engines: {node: '>=22.12.0'}
     cpu: [arm64]
     os: [win32]
     hasBin: true
 
-  '@nkzw/oxc-transform-fbtee-binding-win32-x64-msvc@6.0.2':
-    resolution: {integrity: sha512-dMAkWlbvok+LGXIDWWDIzf7Q3BnXRuBMJIEAB4fiX18ujrghRqUXTnesJAfvsbM9vvEuzT5q76C9vtv7LOoW2Q==}
+  '@nkzw/oxc-transform-fbtee-binding-win32-x64-msvc@7.0.0':
+    resolution: {integrity: sha512-+rmoNkP5cDSid0Ijew1DkpAqa33cpFnoSxmv/wtN8BIzh75Uc8HfBlPwhUyHsHSubf44Ngbdl4JfIaR+B/EVxA==}
     engines: {node: '>=22.12.0'}
     cpu: [x64]
     os: [win32]
     hasBin: true
 
-  '@nkzw/vite-plugin-fbtee@6.0.2':
-    resolution: {integrity: sha512-phIzNDAY1IgWdH+vXZbQVXvd5YwBs8JMXiWv/8mA2ZeUFMwVV2M2LXyMV6ateJKPE9ujjBo3LoA5MP9D93kSLg==}
+  '@nkzw/vite-plugin-fbtee@7.0.0':
+    resolution: {integrity: sha512-hwmJ3Lar9sT5rr8kPlVWZ+6cSMlmpCnG5l/4OttCF7K0iy5W+qiDK3A1DDF6EufnscX73fvuMlIiqx9Si24ycw==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       vite: '>=6.3.0'
@@ -3971,8 +3971,8 @@ packages:
   fastq@1.20.3:
     resolution: {integrity: sha512-XKv5nnLs6nLF71NgiKJLIZFLkPyIEuOselLG7ujZnGrRfQK8HpvY+WqKhAJUAdLomwVHErVS4LfxFlPq0/FTAw==}
 
-  fbtee@6.0.2:
-    resolution: {integrity: sha512-rROtaEexjof0LuIW16qI7jz1gFP+JWv59FzPGMXszwfV2z3vFKXU/4Irs24m+IAI+FhkJ3JXpMWk1gsy/Y0nIw==}
+  fbtee@7.0.0:
+    resolution: {integrity: sha512-xXxsDs4KqSY92VXVE1lOyx2RacFL1yL7OMenGviW1WeW5dwkUxyr/fed/rrfdVbaHw6RC7SUDVR7tS962Osd+A==}
     peerDependencies:
       react: ^19.0.0
 
@@ -8005,7 +8005,7 @@ snapshots:
       - tsrs
       - typescript
 
-  '@nkzw/eslint-plugin-fbtee@6.0.2(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
+  '@nkzw/eslint-plugin-fbtee@7.0.0(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/utils': 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
     transitivePeerDependencies:
@@ -8019,49 +8019,49 @@ snapshots:
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@11.0.0)
 
-  '@nkzw/fbtee-compiler@6.0.2':
+  '@nkzw/fbtee-compiler@7.0.0':
     optionalDependencies:
-      '@nkzw/oxc-transform-fbtee-binding-darwin-arm64': 6.0.2
-      '@nkzw/oxc-transform-fbtee-binding-darwin-x64': 6.0.2
-      '@nkzw/oxc-transform-fbtee-binding-linux-arm64-gnu': 6.0.2
-      '@nkzw/oxc-transform-fbtee-binding-linux-arm64-musl': 6.0.2
-      '@nkzw/oxc-transform-fbtee-binding-linux-x64-gnu': 6.0.2
-      '@nkzw/oxc-transform-fbtee-binding-linux-x64-musl': 6.0.2
-      '@nkzw/oxc-transform-fbtee-binding-win32-arm64-msvc': 6.0.2
-      '@nkzw/oxc-transform-fbtee-binding-win32-x64-msvc': 6.0.2
+      '@nkzw/oxc-transform-fbtee-binding-darwin-arm64': 7.0.0
+      '@nkzw/oxc-transform-fbtee-binding-darwin-x64': 7.0.0
+      '@nkzw/oxc-transform-fbtee-binding-linux-arm64-gnu': 7.0.0
+      '@nkzw/oxc-transform-fbtee-binding-linux-arm64-musl': 7.0.0
+      '@nkzw/oxc-transform-fbtee-binding-linux-x64-gnu': 7.0.0
+      '@nkzw/oxc-transform-fbtee-binding-linux-x64-musl': 7.0.0
+      '@nkzw/oxc-transform-fbtee-binding-win32-arm64-msvc': 7.0.0
+      '@nkzw/oxc-transform-fbtee-binding-win32-x64-msvc': 7.0.0
 
-  '@nkzw/next-plugin-fbtee@6.0.2(next@16.5.3(@babel/core@7.29.19(supports-color@11.0.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@nkzw/next-plugin-fbtee@7.0.0(next@16.5.3(@babel/core@7.29.19(supports-color@11.0.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
-      '@nkzw/fbtee-compiler': 6.0.2
+      '@nkzw/fbtee-compiler': 7.0.0
       next: 16.5.3(@babel/core@7.29.19(supports-color@11.0.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@nkzw/oxc-transform-fbtee-binding-darwin-arm64@6.0.2':
+  '@nkzw/oxc-transform-fbtee-binding-darwin-arm64@7.0.0':
     optional: true
 
-  '@nkzw/oxc-transform-fbtee-binding-darwin-x64@6.0.2':
+  '@nkzw/oxc-transform-fbtee-binding-darwin-x64@7.0.0':
     optional: true
 
-  '@nkzw/oxc-transform-fbtee-binding-linux-arm64-gnu@6.0.2':
+  '@nkzw/oxc-transform-fbtee-binding-linux-arm64-gnu@7.0.0':
     optional: true
 
-  '@nkzw/oxc-transform-fbtee-binding-linux-arm64-musl@6.0.2':
+  '@nkzw/oxc-transform-fbtee-binding-linux-arm64-musl@7.0.0':
     optional: true
 
-  '@nkzw/oxc-transform-fbtee-binding-linux-x64-gnu@6.0.2':
+  '@nkzw/oxc-transform-fbtee-binding-linux-x64-gnu@7.0.0':
     optional: true
 
-  '@nkzw/oxc-transform-fbtee-binding-linux-x64-musl@6.0.2':
+  '@nkzw/oxc-transform-fbtee-binding-linux-x64-musl@7.0.0':
     optional: true
 
-  '@nkzw/oxc-transform-fbtee-binding-win32-arm64-msvc@6.0.2':
+  '@nkzw/oxc-transform-fbtee-binding-win32-arm64-msvc@7.0.0':
     optional: true
 
-  '@nkzw/oxc-transform-fbtee-binding-win32-x64-msvc@6.0.2':
+  '@nkzw/oxc-transform-fbtee-binding-win32-x64-msvc@7.0.0':
     optional: true
 
-  '@nkzw/vite-plugin-fbtee@6.0.2(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@nkzw/vite-plugin-fbtee@7.0.0(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
-      '@nkzw/fbtee-compiler': 6.0.2
+      '@nkzw/fbtee-compiler': 7.0.0
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
 
   '@nodelib/fs.scandir@2.1.5':
@@ -10570,7 +10570,7 @@ snapshots:
     dependencies:
       reusify: 1.1.0
 
-  fbtee@6.0.2(react@19.3.1):
+  fbtee@7.0.0(react@19.3.1):
     dependencies:
       invariant: 2.2.4
       react: 19.3.1
