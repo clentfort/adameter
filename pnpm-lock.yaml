@@ -196,10 +196,10 @@ importers:
         version: 4.3.5
       chart.js:
         specifier: latest
-        version: 4.6.3
+        version: 4.6.4
       chartjs-adapter-date-fns:
         specifier: latest
-        version: 3.0.0(chart.js@4.6.3)(date-fns@4.4.0)
+        version: 3.0.0(chart.js@4.6.4)(date-fns@4.4.0)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -277,7 +277,7 @@ importers:
         version: 4.3.5
       tinybase:
         specifier: 10.1.0
-        version: 10.1.0(@cloudflare/workers-types@5.20261217.1)(partysocket@1.3.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)(zod@4.6.7)
+        version: 10.1.0(@cloudflare/workers-types@5.20261223.1)(partysocket@1.3.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)(zod@4.6.7)
       tinybase-schema-migrations:
         specifier: workspace:*
         version: link:packages/tinybase-schema-migrations
@@ -298,8 +298,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: 5.20261217.1
-        version: 5.20261217.1
+        specifier: 5.20261223.1
+        version: 5.20261223.1
       '@eslint/eslintrc':
         specifier: 3.3.7
         version: 3.3.7(supports-color@11.0.0)
@@ -398,7 +398,7 @@ importers:
         version: 17.7.1
       partyserver:
         specifier: 0.5.10
-        version: 0.5.10(@cloudflare/workers-types@5.20261217.1)
+        version: 0.5.10(@cloudflare/workers-types@5.20261223.1)
       playwright:
         specifier: 1.66.1
         version: 1.66.1
@@ -437,7 +437,7 @@ importers:
         version: 6.2.9
       tinybase:
         specifier: 10.1.0
-        version: 10.1.0(@cloudflare/workers-types@5.20261217.1)(partysocket@1.3.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)(zod@4.6.7)
+        version: 10.1.0(@cloudflare/workers-types@5.20261223.1)(partysocket@1.3.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)(zod@4.6.7)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -470,7 +470,7 @@ importers:
         version: 26.0.3(supports-color@11.0.0)
       tinybase:
         specifier: 10.1.0
-        version: 10.1.0(@cloudflare/workers-types@5.20261217.1)(partysocket@1.3.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)(zod@4.6.7)
+        version: 10.1.0(@cloudflare/workers-types@5.20261223.1)(partysocket@1.3.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)(zod@4.6.7)
       typescript:
         specifier: ^6.0.0
         version: 6.0.3
@@ -481,8 +481,8 @@ importers:
   packages/tinybase-synchronizer-partykit-server-encrypted:
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: 5.20261217.1
-        version: 5.20261217.1
+        specifier: 5.20261223.1
+        version: 5.20261223.1
       '@semantic-release/commit-analyzer':
         specifier: ^13.0.1
         version: 13.0.1(semantic-release@26.0.3(supports-color@11.0.0))(supports-color@11.0.0)
@@ -500,7 +500,7 @@ importers:
         version: 26.6.12
       partyserver:
         specifier: 0.5.10
-        version: 0.5.10(@cloudflare/workers-types@5.20261217.1)
+        version: 0.5.10(@cloudflare/workers-types@5.20261223.1)
       semantic-release:
         specifier: ^26.0.0
         version: 26.0.3(supports-color@11.0.0)
@@ -749,6 +749,9 @@ packages:
 
   '@cloudflare/workers-types@5.20261217.1':
     resolution: {integrity: sha512-0Mav2trcrOoKasQhMZ23WjvmwMMRGfM2obbKsn24dWEq6i/75pZHy/4qNLkqrPQZjNG1N02o3zZokwbw74Zdqg==}
+
+  '@cloudflare/workers-types@5.20261223.1':
+    resolution: {integrity: sha512-PEjuRkN/BvRDV2Wi56s2LQLjmQplNfApEa9eA27NLV+Nk5NGjSpoharpasnc16Dxs7TesTsu+fsN3FOqXdGiHA==}
 
   '@cloudflare/workers-utils@0.67.1':
     resolution: {integrity: sha512-VOobtXfJ3bn1+SxNNywwKzP/I0hxteHygZI8hPjoxqXSBgsIARDrhCuLE3pkhiMCjSep/I9BBhaKjHKqW85otA==}
@@ -3153,8 +3156,8 @@ packages:
   character-reference-invalid@2.0.1:
     resolution: {integrity: sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw==}
 
-  chart.js@4.6.3:
-    resolution: {integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==}
+  chart.js@4.6.4:
+    resolution: {integrity: sha512-gY/VvLgTTN1lLn3CPDjkaNp3SGj8rYbE0mQy3DAGJO4Gi8wyRz3045j8srUntjZpJCwErHBJ/bww1X9OGnZdAQ==}
     engines: {pnpm: '>=12'}
 
   chartjs-adapter-date-fns@3.0.0:
@@ -7384,6 +7387,8 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261217.1': {}
 
+  '@cloudflare/workers-types@5.20261223.1': {}
+
   '@cloudflare/workers-utils@0.67.1(vitest@5.1.2)':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
@@ -9536,13 +9541,13 @@ snapshots:
 
   character-reference-invalid@2.0.1: {}
 
-  chart.js@4.6.3:
+  chart.js@4.6.4:
     dependencies:
       '@kurkle/color': 0.6.6
 
-  chartjs-adapter-date-fns@3.0.0(chart.js@4.6.3)(date-fns@4.4.0):
+  chartjs-adapter-date-fns@3.0.0(chart.js@4.6.4)(date-fns@4.4.0):
     dependencies:
-      chart.js: 4.6.3
+      chart.js: 4.6.4
       date-fns: 4.4.0
 
   chokidar@3.6.0:
@@ -12123,9 +12128,9 @@ snapshots:
 
   parseurl@1.3.3: {}
 
-  partyserver@0.5.10(@cloudflare/workers-types@5.20261217.1):
+  partyserver@0.5.10(@cloudflare/workers-types@5.20261223.1):
     dependencies:
-      '@cloudflare/workers-types': 5.20261217.1
+      '@cloudflare/workers-types': 5.20261223.1
       nanoid: 5.1.16
 
   partysocket@1.3.0(react@19.3.1):
@@ -13070,9 +13075,9 @@ snapshots:
 
   tiny-invariant@1.3.3: {}
 
-  tinybase@10.1.0(@cloudflare/workers-types@5.20261217.1)(partysocket@1.3.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)(zod@4.6.7):
+  tinybase@10.1.0(@cloudflare/workers-types@5.20261223.1)(partysocket@1.3.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)(zod@4.6.7):
     optionalDependencies:
-      '@cloudflare/workers-types': 5.20261217.1
+      '@cloudflare/workers-types': 5.20261223.1
       partysocket: 1.3.0(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
