@@ -189,8 +189,8 @@ importers:
         specifier: 1.10.0
         version: 1.10.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@hookform/resolvers':
-        specifier: 7.0.38
-        version: 7.0.38(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+        specifier: 7.1.0
+        version: 7.1.0(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
       '@tailwindcss/postcss':
         specifier: ^4.1.4
         version: 4.3.5
@@ -1020,8 +1020,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@hookform/resolvers@7.0.38':
-    resolution: {integrity: sha512-RothYYKOOEw77dmDh1RUrvsJT4p3k9+cYQ2YRfpo/jC+JbOuY/J4yHPKsrSWhqBTrE1zqtLTphGQ9O7/9i92BQ==}
+  '@hookform/resolvers@7.1.0':
+    resolution: {integrity: sha512-6eJuSJJhkFI/KpnF6JWq71pgF/wxlpRi6TQqit1Nb4wvVT2TteFdk+N5TVxHgRirzYPIPfIcD15H9ROiSmdgEg==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
       '@vinejs/vine': ^2.0.0 || ^3.0.0 || ^4.0.0
@@ -1039,7 +1039,7 @@ packages:
       io-ts: ^2.0.0
       joi: ^17.0.0 || ^18.0.0
       nope-validator: '>=0.12.0'
-      react-hook-form: ^7.55.0
+      react-hook-form: ^7.55.0 || ^8.0.0-0
       superstruct: '>=0.12.0'
       typanion: ^3.3.2
       typebox: ^1.0.0
@@ -7600,7 +7600,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@hookform/resolvers@7.0.38(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
+  '@hookform/resolvers@7.1.0(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.94.0(@types/react@19.3.4)(react@19.3.1)
