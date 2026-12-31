@@ -24,23 +24,25 @@ export function ProfileSwitcher() {
 
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger>
-				<Button
-					aria-label={fbs('Switch Child', 'Label for child switcher button')}
-					className="relative h-10 w-10 rounded-full"
-					size="icon"
-					variant="outline"
-				>
-					{currentProfile?.name ? (
-						<div
-							className={`flex h-full w-full items-center justify-center rounded-full text-white ${currentProfile.color || 'bg-primary'}`}
-						>
-							{currentProfile.name[0].toUpperCase()}
-						</div>
-					) : (
-						<User className="h-5 w-5" />
-					)}
-				</Button>
+			<DropdownMenuTrigger
+				render={
+					<Button
+						aria-label={fbs('Switch Child', 'Label for child switcher button')}
+						className="relative h-10 w-10 rounded-full"
+						size="icon"
+						variant="outline"
+					/>
+				}
+			>
+				{currentProfile?.name ? (
+					<div
+						className={`flex h-full w-full items-center justify-center rounded-full text-white ${currentProfile.color || 'bg-primary'}`}
+					>
+						{currentProfile.name[0].toUpperCase()}
+					</div>
+				) : (
+					<User className="h-5 w-5" />
+				)}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
 				{profiles.map((profile) => (
