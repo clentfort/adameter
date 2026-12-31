@@ -1,4 +1,3 @@
-import type { DiaperChange } from '@/types/diaper';
 import type { FeedingSession } from '@/types/feeding';
 import type { DateRange } from '@/utils/get-range-dates';
 import { renderHook } from '@testing-library/react';
@@ -33,50 +32,36 @@ describe('useStatisticsRangeData', () => {
 		},
 	];
 
-	const diaperChanges: DiaperChange[] = [
-		{
-			containsStool: false,
-			containsUrine: true,
-			id: 'd1',
-			timestamp: '2024-12-28T10:00:00.000Z', // secondary
-		},
-		{
-			containsStool: true,
-			containsUrine: false,
-			id: 'd2',
-			timestamp: '2025-01-02T10:00:00.000Z', // primary
-		},
-	];
+	const getTimestamp = (session: FeedingSession) => session.startTime;
 
-	it('filters sessions and diaper changes for primary and secondary ranges', () => {
+	it('splits items into the selected and the compared range', () => {
 		const { result } = renderHook(() =>
 			useStatisticsRangeData({
-				diaperChanges,
+				getTimestamp,
+				items: sessions,
 				primary: primaryRange,
 				secondary: secondaryRange,
-				sessions,
 			}),
 		);
 
-		expect(result.current.filteredSessions).toEqual([sessions[1]]);
-		expect(result.current.comparisonSessions).toEqual([sessions[0]]);
-		expect(result.current.filteredDiaperChanges).toEqual([diaperChanges[1]]);
-		expect(result.current.comparisonDiaperChanges).toEqual([diaperChanges[0]]);
+		expect(result.current).toEqual({
+			comparison: [sessions[0]],
+			current: [sessions[1]],
+		});
 	});
 
-	it('returns undefined comparison sessions and diaper changes when secondary range is undefined', () => {
+	it('has no comparison without a secondary range', () => {
 		const { result } = renderHook(() =>
 			useStatisticsRangeData({
-				diaperChanges,
+				getTimestamp,
+				items: sessions,
 				primary: primaryRange,
-				secondary: undefined,
-				sessions,
 			}),
 		);
 
-		expect(result.current.filteredSessions).toEqual([sessions[1]]);
-		expect(result.current.comparisonSessions).toBeUndefined();
-		expect(result.current.filteredDiaperChanges).toEqual([diaperChanges[1]]);
-		expect(result.current.comparisonDiaperChanges).toBeUndefined();
+		expect(result.current).toEqual({
+			comparison: undefined,
+			current: [sessions[1]],
+		});
 	});
 });

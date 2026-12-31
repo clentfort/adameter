@@ -68,7 +68,7 @@ export default function GrowthChart({ measurements }: GrowthChartProps) {
 	);
 	if (measurements.length === 0) {
 		return (
-			<Card>
+			<Card className="gap-0 py-0">
 				<CardHeader className="p-4 pb-2">
 					<CardTitle className="text-base">
 						<fbt desc="Title for the growth chart card">Growth Chart</fbt>

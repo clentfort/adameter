@@ -6591,6 +6591,346 @@
           "variations": []
         }
       ]
+    },
+    "3at5wmqMtMfVR3v8jnGjXw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Sonstige",
+          "variations": []
+        }
+      ]
+    },
+    "oW3HOdpgfX7Q3tv8B2l/Zw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Stoffwindeln",
+          "variations": []
+        }
+      ]
+    },
+    "6Xei5/l1LLLyeFSj29an5g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Alle Kinder zusammen, seit Beginn",
+          "variations": []
+        }
+      ]
+    },
+    "4ajG9J0YvTID25Xw53M+5A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Seit Beginn",
+          "variations": []
+        }
+      ]
+    },
+    "WessQelqcP80ls4llYwO1g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Nutzungen",
+          "variations": []
+        }
+      ]
+    },
+    "aXqybJxvp6d+0VFw5afduw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Gesparte Einwegwindeln",
+          "variations": []
+        }
+      ]
+    },
+    "0+p/BDKW37xTnnF3CFjpNA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Bilanz",
+          "variations": []
+        }
+      ]
+    },
+    "eEcjlsfQ18ZxLK3wYwyo7A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Schätzung: Jede Nutzung ersetzt eine Einwegwindel für {price}, den Durchschnitt aller deiner Käufe.",
+          "variations": []
+        }
+      ]
+    },
+    "yT1MIpMFsxITAxAr/WP12A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Einige Kosten der Stoffwindeln fehlen. In den Einstellungen ergänzen.",
+          "variations": []
+        }
+      ]
+    },
+    "mzTVxiEEdMk7LMEtzGwj7Q==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Erfasse einen Kauf von Einwegwindeln, um zu sehen, was dir Stoffwindeln sparen.",
+          "variations": []
+        }
+      ]
+    },
+    "Q5fRZQtgX4SzdygQZCkGkg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{amount} gespart",
+          "variations": []
+        }
+      ]
+    },
+    "bbFwgt682Fjql03WhVUqfA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Noch {amount}",
+          "variations": []
+        }
+      ]
+    },
+    "EKiuLr6JalwppUT4SEt+kw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Bereits wieder eingespielter Anteil der Stoffwindel-Anschaffung",
+          "variations": []
+        }
+      ]
+    },
+    "Q54wVjoy5y9/MOl5rqpzmg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Amortisiert seit {date}",
+          "variations": []
+        }
+      ]
+    },
+    "tqc9iQsIuceB1mJrftnuDg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Beim aktuellen Tempo amortisiert am {date}",
+          "variations": []
+        }
+      ]
+    },
+    "bxRiUTnNvm/Msqx26hNPcA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Noch nicht amortisiert",
+          "variations": []
+        }
+      ]
+    },
+    "sWc63aMU/W0PoalBDUF5Ng==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Noch keine Kosten. Erfasse Windelwechsel und Käufe, um sie hier zu sehen.",
+          "variations": []
+        }
+      ]
+    },
+    "Jj5PfAAhr3dKEO8JAM8XNw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Windelaktivität",
+          "variations": []
+        }
+      ]
+    },
+    "Ut64si5yA7P1sd+gdiCMPg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Windelwechsel und Töpfchentreffer grafisch darstellen.",
+          "variations": []
+        }
+      ]
+    },
+    "02s5rQifmChimlYIe1Km6w==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Nach Produkt",
+          "variations": []
+        }
+      ]
+    },
+    "FqSsa3vxZ/FcCuMi0YctAQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Nutzung",
+          "variations": []
+        }
+      ]
+    },
+    "KJn5ZywjwXdkKNFvK2IzNw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Verbrauchte Windeln",
+          "variations": []
+        }
+      ]
+    },
+    "A8ohS753GvCbJUgNiq0oGQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Alle Kinder zusammen",
+          "variations": []
+        }
+      ]
+    },
+    "vx2zIUAumXMeGCI0SsVQpg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Einwegwindeln gekauft",
+          "variations": []
+        }
+      ]
+    },
+    "zaf/CGLFte6uC1UOZLyWnQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Füttern",
+          "variations": []
+        }
+      ]
+    },
+    "Ee2HZonYnFZ251Y8iCJEkg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Windeln",
+          "variations": []
+        }
+      ]
+    },
+    "OEXHLqcXlnsLhsRwfLHZwA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Kosten",
+          "variations": []
+        }
+      ]
+    },
+    "LprGhMXXeeTY1BeVOGZqhw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Wachstum",
+          "variations": []
+        }
+      ]
+    },
+    "G8mGGZX9Drw8RqzqC8qkHw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{count} Nutzungen",
+          "variations": []
+        }
+      ]
+    },
+    "IS5u5vgoHZD4JXQd6CU35g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "1 Nutzung",
+          "variations": []
+        }
+      ]
+    },
+    "Jy6UF97vMCpQcDzQLHnlAQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{count} Windelwechsel fehlen hier, weil Produkt oder Preis nicht erfasst sind.",
+          "variations": []
+        }
+      ]
+    },
+    "qpbRg9SnV5NtoB6YJUY8wQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "1 Windelwechsel fehlt hier, weil Produkt oder Preis nicht erfasst ist.",
+          "variations": []
+        }
+      ]
+    },
+    "0ttFaqtOoWvIpFDoJO8t7A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{amount} wieder drin",
+          "variations": []
+        }
+      ]
+    },
+    "f3Y7uz5t1oC/JDTXsYSjng==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Es fehlen Anschaffungskosten, daher lässt sich nicht sagen, wann sie sich rechnen.",
+          "variations": []
+        }
+      ]
     }
   }
 }

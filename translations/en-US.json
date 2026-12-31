@@ -5987,6 +5987,346 @@
           "variations": []
         }
       ]
+    },
+    "3at5wmqMtMfVR3v8jnGjXw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Other",
+          "variations": []
+        }
+      ]
+    },
+    "oW3HOdpgfX7Q3tv8B2l/Zw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Cloth diapers",
+          "variations": []
+        }
+      ]
+    },
+    "6Xei5/l1LLLyeFSj29an5g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "All children together, since the beginning",
+          "variations": []
+        }
+      ]
+    },
+    "4ajG9J0YvTID25Xw53M+5A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Since the beginning",
+          "variations": []
+        }
+      ]
+    },
+    "WessQelqcP80ls4llYwO1g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Uses",
+          "variations": []
+        }
+      ]
+    },
+    "aXqybJxvp6d+0VFw5afduw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Disposables avoided",
+          "variations": []
+        }
+      ]
+    },
+    "0+p/BDKW37xTnnF3CFjpNA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Balance",
+          "variations": []
+        }
+      ]
+    },
+    "eEcjlsfQ18ZxLK3wYwyo7A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Estimate: each use replaces one disposable diaper at {price}, the average of all your purchases.",
+          "variations": []
+        }
+      ]
+    },
+    "yT1MIpMFsxITAxAr/WP12A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Some cloth diaper costs are missing. Add them in the settings.",
+          "variations": []
+        }
+      ]
+    },
+    "mzTVxiEEdMk7LMEtzGwj7Q==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Log a purchase of disposable diapers to see what cloth diapers save you.",
+          "variations": []
+        }
+      ]
+    },
+    "Q5fRZQtgX4SzdygQZCkGkg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{amount} saved",
+          "variations": []
+        }
+      ]
+    },
+    "bbFwgt682Fjql03WhVUqfA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{amount} to go",
+          "variations": []
+        }
+      ]
+    },
+    "EKiuLr6JalwppUT4SEt+kw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Share of the cloth diaper purchase earned back",
+          "variations": []
+        }
+      ]
+    },
+    "Q54wVjoy5y9/MOl5rqpzmg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Paid off since {date}",
+          "variations": []
+        }
+      ]
+    },
+    "tqc9iQsIuceB1mJrftnuDg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "At the current pace, paid off by {date}",
+          "variations": []
+        }
+      ]
+    },
+    "bxRiUTnNvm/Msqx26hNPcA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Not paid off yet",
+          "variations": []
+        }
+      ]
+    },
+    "sWc63aMU/W0PoalBDUF5Ng==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "No costs yet. Log diaper changes and purchases to see them here.",
+          "variations": []
+        }
+      ]
+    },
+    "Jj5PfAAhr3dKEO8JAM8XNw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Diaper Activity",
+          "variations": []
+        }
+      ]
+    },
+    "Ut64si5yA7P1sd+gdiCMPg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Visualize diaper changes and potty hits.",
+          "variations": []
+        }
+      ]
+    },
+    "02s5rQifmChimlYIe1Km6w==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "By product",
+          "variations": []
+        }
+      ]
+    },
+    "FqSsa3vxZ/FcCuMi0YctAQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Usage",
+          "variations": []
+        }
+      ]
+    },
+    "KJn5ZywjwXdkKNFvK2IzNw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Diapers used",
+          "variations": []
+        }
+      ]
+    },
+    "A8ohS753GvCbJUgNiq0oGQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "All children together",
+          "variations": []
+        }
+      ]
+    },
+    "vx2zIUAumXMeGCI0SsVQpg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Disposables bought",
+          "variations": []
+        }
+      ]
+    },
+    "zaf/CGLFte6uC1UOZLyWnQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Feeding",
+          "variations": []
+        }
+      ]
+    },
+    "Ee2HZonYnFZ251Y8iCJEkg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Diapers",
+          "variations": []
+        }
+      ]
+    },
+    "OEXHLqcXlnsLhsRwfLHZwA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Costs",
+          "variations": []
+        }
+      ]
+    },
+    "LprGhMXXeeTY1BeVOGZqhw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Growth",
+          "variations": []
+        }
+      ]
+    },
+    "G8mGGZX9Drw8RqzqC8qkHw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{count} uses",
+          "variations": []
+        }
+      ]
+    },
+    "IS5u5vgoHZD4JXQd6CU35g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "1 use",
+          "variations": []
+        }
+      ]
+    },
+    "Jy6UF97vMCpQcDzQLHnlAQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{count} diaper changes are not included because the product or its price is missing.",
+          "variations": []
+        }
+      ]
+    },
+    "qpbRg9SnV5NtoB6YJUY8wQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "1 diaper change is not included because the product or its price is missing.",
+          "variations": []
+        }
+      ]
+    },
+    "0ttFaqtOoWvIpFDoJO8t7A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{amount} earned back",
+          "variations": []
+        }
+      ]
+    },
+    "f3Y7uz5t1oC/JDTXsYSjng==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "An upfront cost is missing, so there is no telling when they pay off.",
+          "variations": []
+        }
+      ]
     }
   }
 }

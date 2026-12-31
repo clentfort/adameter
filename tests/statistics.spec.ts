@@ -1,4 +1,6 @@
+import { subDays } from 'date-fns';
 import { expect, test } from './fixtures/test';
+import { seedDiaperChange } from './helpers/diaper';
 import { addManualFeedingEntry, addTimerFeedingEntry } from './helpers/feeding';
 
 test.describe('Statistics Page', () => {
@@ -6,7 +8,7 @@ test.describe('Statistics Page', () => {
 		await page.goto('/statistics');
 		await expect(page.getByTestId('no-data-message')).toBeVisible();
 		await expect(
-			page.getByText('No data available for the selected time range.'),
+			page.getByText('No feeding data available for the selected time range.'),
 		).toBeVisible();
 	});
 
@@ -22,13 +24,6 @@ test.describe('Statistics Page', () => {
 		await expect(async () => {
 			await expect(page.getByTestId('no-data-message')).not.toBeVisible();
 
-			await expect(
-				page.getByRole('heading', { exact: true, name: 'Feeding' }),
-			).toBeVisible();
-			await expect(
-				page.getByRole('heading', { exact: true, name: 'Diaper & Potty' }),
-			).toBeVisible();
-
 			const statsCards = page.getByTestId('stats-card');
 			await expect(statsCards).not.toHaveCount(0);
 
@@ -37,6 +32,13 @@ test.describe('Statistics Page', () => {
 
 			await expect(page.getByText('Average Feeding Duration')).toBeVisible();
 		}).toPass({ timeout: 15_000 });
+
+		await page.getByRole('tab', { name: 'Diapers' }).click();
+		await expect(page.getByText('Total Changes')).toBeVisible();
+
+		// The open tab survives a reload.
+		await page.reload();
+		await expect(page.getByText('Total Changes')).toBeVisible();
 	});
 
 	test('should show feeding statistics correctly', async ({ page }) => {
@@ -46,10 +48,6 @@ test.describe('Statistics Page', () => {
 		await page.goto('/statistics');
 
 		await expect(async () => {
-			await expect(
-				page.getByRole('heading', { exact: true, name: 'Feeding' }),
-			).toBeVisible();
-
 			await expect(page.getByText('Average Feeding Duration')).toBeVisible();
 			await expect(page.getByText('Total Feeding Duration')).toBeVisible();
 			await expect(page.getByText('Time Between Feedings')).toBeVisible();
@@ -65,13 +63,9 @@ test.describe('Statistics Page', () => {
 		await page.getByRole('button', { name: 'Save' }).click();
 
 		// 2. Check statistics
-		await page.goto('/statistics');
+		await page.goto('/statistics?tab=diapers');
 
 		await expect(async () => {
-			await expect(
-				page.getByRole('heading', { exact: true, name: 'Diaper & Potty' }),
-			).toBeVisible();
-
 			// Verify specific diaper metrics
 			await expect(page.getByText('Total Changes')).toBeVisible();
 			await expect(page.getByText('Avg Changes / Day')).toBeVisible();
@@ -79,23 +73,24 @@ test.describe('Statistics Page', () => {
 	});
 
 	test('should filter data by time range', async ({ page }) => {
-		// Add some data (as done in previous test, but we need it here too since tests should be independent)
-		await page.goto('/diaper');
-		await page.getByTestId('quick-urine-button').click();
-		await page.getByRole('button', { name: 'Save' }).click();
+		await page.goto('/');
+		for (const days of [1, 60]) {
+			await seedDiaperChange(page, {
+				containsStool: false,
+				containsUrine: true,
+				timestamp: subDays(new Date(), days).toISOString(),
+			});
+		}
 
-		await page.goto('/statistics');
-		await expect(
-			page.getByRole('heading', { exact: true, name: 'Diaper & Potty' }),
-		).toBeVisible();
+		await page.goto('/statistics?tab=diapers');
+		const total = page.locator(
+			'[data-testid="stats-card"]:has-text("Total Changes") .text-2xl',
+		);
+		await expect(total).toHaveText('1');
 
-		// Change time range to "Last 7 Days" (which is default, but let's re-select or change to something else)
-		// Actually, let's try to select "All Data"
 		await page.getByRole('combobox').click();
 		await page.getByRole('option', { name: 'All Data' }).click();
 
-		await expect(
-			page.getByRole('heading', { exact: true, name: 'Diaper & Potty' }),
-		).toBeVisible();
+		await expect(total).toHaveText('2');
 	});
 });
