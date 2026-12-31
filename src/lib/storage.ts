@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
 	ROOM_JOIN_STRATEGY: 'room-join-strategy',
 	SELECTED_PROFILE_ID: 'selectedProfileId-local',
 	SHOW_COMPARISON_CHARTS: 'adameter-show-comparison',
+	WRAPPED_OFFER: 'adameter-wrapped-offer',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

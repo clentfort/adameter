@@ -5961,6 +5961,586 @@
           "variations": []
         }
       ]
+    },
+    "1qb69yUjnZIiLKOHD10LIA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "In welchem Monat habt ihr am meisten eingetragen?",
+          "variations": []
+        }
+      ]
+    },
+    "lMMOftp+pIcOwLLgLHfW2w==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Welcher Tag sah so aus?",
+          "variations": []
+        }
+      ]
+    },
+    "SPqfjMLm0iVEaGGSKdrmzA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Windelwechsel",
+          "variations": []
+        }
+      ]
+    },
+    "PiQk7F+bf8AZ39zs5h1O3g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Volltreffer! Woher weißt du das noch?",
+          "variations": []
+        }
+      ]
+    },
+    "w8wig/OSTeQ6dNsPnWeHZA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Schlafmangel lassen wir als Ausrede gelten.",
+          "variations": []
+        }
+      ]
+    },
+    "au0ObqDwEAy3E+O5IugUFQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{month}: {count} Einträge.",
+          "variations": []
+        }
+      ]
+    },
+    "TyIulh3LJAmdmKye/ykaQQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Es war der {date}.",
+          "variations": []
+        }
+      ]
+    },
+    "RoaBa7Fyd+kcUGo9jRMk0A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Na, eine Idee? Nicht im Kalender spicken!",
+          "variations": []
+        }
+      ]
+    },
+    "hzOMavoOoueYaLxprgli1A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Die Klebestreifen kriegst du im Dunkeln zu. Vermutlich hast du genau das getan.",
+          "variations": []
+        }
+      ]
+    },
+    "4GmO1xXWd7r169DFsPhOow==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Windelwechsel",
+          "variations": []
+        }
+      ]
+    },
+    "+2f605fym3MOfAAM+71Xxw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Manche Tage verdienen ein Lesezeichen. Gerade wenn man nicht mal weiß, welcher Wochentag ist.",
+          "variations": []
+        }
+      ]
+    },
+    "gNpSQdUxdgEL9W9xzSbt2Q==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Ereignisse",
+          "variations": []
+        }
+      ]
+    },
+    "nrtJrdyXBYR5NFJXVVh9uQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Das kleinste Restaurant der Stadt. Ein Gericht auf der Karte. Nachts durchgehend geöffnet.",
+          "variations": []
+        }
+      ]
+    },
+    "R00VqABpwIvigbROA3d9vg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Das Maßband weiß, warum der Schlafanzug plötzlich kurze Ärmel hat.",
+          "variations": []
+        }
+      ]
+    },
+    "FRUP0qoZ5YtToYzOgWmKuA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Messungen",
+          "variations": []
+        }
+      ]
+    },
+    "ZdRu04MuPuVuawTMFi/LIQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Einträge zwischen Mitternacht und 6 Uhr. Der Mond bedankt sich für die Gesellschaft.",
+          "variations": []
+        }
+      ]
+    },
+    "T+8pt7zFRqNuj7GkBz+ZWg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Nachtschicht",
+          "variations": []
+        }
+      ]
+    },
+    "uayWn7pFIulPp6L0pRDJUQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Der Beat des Jahres: Surr, klack, surr. Jede Seite bekommt ihr eigenes Solo.",
+          "variations": []
+        }
+      ]
+    },
+    "292n8/nyXeDDDKjiBktjrA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Abpump-Sessions",
+          "variations": []
+        }
+      ]
+    },
+    "6xFOK5eigYFW6aPUridbFA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Nur kurz Milch holen. Und mit einer Windelpackung in Sofagröße zurückkommen.",
+          "variations": []
+        }
+      ]
+    },
+    "sw1U2n8oxGhwJ3B18oqRiw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Windeleinkäufe",
+          "variations": []
+        }
+      ]
+    },
+    "BT3RYGlWqTxu3fYEbynytg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Eine kleine weiße Spitze blitzt hervor. Deine Finger erinnern sich an den Rest.",
+          "variations": []
+        }
+      ]
+    },
+    "2wEP6FtH7cLKUZ0kPJ2pIQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Neue Zähne",
+          "variations": []
+        }
+      ]
+    },
+    "u0kozPqs5lF3icAMGqL3XA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Am {date} zur Welt gekommen. Kleine Füße, großer Auftritt!",
+          "variations": []
+        }
+      ]
+    },
+    "muQtk7Pm5DJFYuQYBltWcA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Geburtstag am {date}. Kerzen auf dem Kuchen: {age}. Sahne überall.",
+          "variations": []
+        }
+      ]
+    },
+    "FRy7kT7PCZzMvzasjhfu+Q==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Ein kleiner Star. Ein ganzes Jahr voller Hits.",
+          "variations": []
+        }
+      ]
+    },
+    "36uj9drtS0CM1rHvu6SgnA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Ein Familienalbum, in dem alle ein Solo bekommen. Sogar die Nachtschicht.",
+          "variations": []
+        }
+      ]
+    },
+    "ET4uFkYCwgL2D8n8OMvyag==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Die ganze Bande",
+          "variations": []
+        }
+      ]
+    },
+    "OwUVp2diYndpRVZcuMYlaw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Hallo, Welt!",
+          "variations": []
+        }
+      ]
+    },
+    "4xy0vv+hFct9WmZNgb/9fA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Wünsch dir was!",
+          "variations": []
+        }
+      ]
+    },
+    "17qclI46dGUQVVWNfzIMjA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Und das ist nur das, was ihr eingetragen habt. Die Kuscheleinheiten hat niemand mitgezählt.",
+          "variations": []
+        }
+      ]
+    },
+    "KaXDTs3sfQgctGe+p7jXeA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "2025 gab’s noch keine Einträge. Hier fängt euer Album an.",
+          "variations": []
+        }
+      ]
+    },
+    "lVYRtRX/4EpO94DRBgPnlA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Einträge",
+          "variations": []
+        }
+      ]
+    },
+    "e18DOUI6lMPQbWYc7uHMRg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Der Song ist auf dem letzten Album geblieben. Diesmal gab’s dazu keine Einträge.",
+          "variations": []
+        }
+      ]
+    },
+    "AKBs2KeeCG2gIf2PdjfwYA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Euer Rekordtag mit {entries} Einträgen. Hat irgendwer den Kaffee warm getrunken?",
+          "variations": []
+        }
+      ]
+    },
+    "QmxcqllOFyN4+zqp7oDopA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "In Dauerschleife: {activity} × {count}",
+          "variations": []
+        }
+      ]
+    },
+    "FaKJxJ1nwKrQ/89WtOb7eA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Einträge insgesamt",
+          "variations": []
+        }
+      ]
+    },
+    "7/WsvTgeOYqDnKiLqYaDqg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Kleiner Star {number}",
+          "variations": []
+        }
+      ]
+    },
+    "21E8OCv0qvhRthg0l7EA3g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Für jedes schief gesungene Lied, jede wiedergefundene Socke und jedes Mal, wenn du da warst. Dieser Applaus ist für dich.",
+          "variations": []
+        }
+      ]
+    },
+    "3Q72FwR/Sn8zNq37jlR54g==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Applaus für dich!",
+          "variations": []
+        }
+      ]
+    },
+    "XR9gKqWcl8oxeuWHJws0/A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "AdaMeter Wrapped 2026",
+          "variations": []
+        }
+      ]
+    },
+    "tBs7bYwSPm2ndPD7OpScxg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Schließen",
+          "variations": []
+        }
+      ]
+    },
+    "wurqLiqc6mUOxfPkSV5aig==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Vorherige Folie",
+          "variations": []
+        }
+      ]
+    },
+    "kCqkjIfikUYtkMtsbObD6A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Noch mal abspielen",
+          "variations": []
+        }
+      ]
+    },
+    "nqJrI6Y13jcC19nfZOXSAg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fertig",
+          "variations": []
+        }
+      ]
+    },
+    "M940UJJbp/HpMn4QqiUeGg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Weiter",
+          "variations": []
+        }
+      ]
+    },
+    "ddwm71ZlP6gmDATK7hZibg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Los geht’s",
+          "variations": []
+        }
+      ]
+    },
+    "BGnZpPKKzq0ytMtd+Y9O2A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Euer Jahr abspielen",
+          "variations": []
+        }
+      ]
+    },
+    "9O6SD6vFPyFb8G7lbveHWQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Wrapped ausblenden",
+          "variations": []
+        }
+      ]
+    },
+    "xRjjHJVzP4UL3dsZRrJDHA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Windelwechsel",
+          "variations": []
+        }
+      ]
+    },
+    "xMTMkyXZE1Jqp7u98d0aCw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Ereignis",
+          "variations": []
+        }
+      ]
+    },
+    "MkET/DDOZD2j3iOc78/HVw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Messung",
+          "variations": []
+        }
+      ]
+    },
+    "dFECVFxrrS63okAC/JPOsA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Abpump-Session",
+          "variations": []
+        }
+      ]
+    },
+    "Y4O7n26JxQqqMnOk5H3qBA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Windeleinkauf",
+          "variations": []
+        }
+      ]
+    },
+    "T1WPI961TaEZDv4pk84nTw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Neuer Zahn",
+          "variations": []
+        }
+      ]
+    },
+    "ED+Y0cNcUfQRyXFaLCdkuA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Eintrag",
+          "variations": []
+        }
+      ]
+    },
+    "RJB5WA1z3ID0bIKkTw6BDg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Füttern",
+          "variations": []
+        }
+      ]
+    },
+    "UJUolrFUKHYNlSBKHLRmxA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Stillen",
+          "variations": []
+        }
+      ]
     }
   }
 }
