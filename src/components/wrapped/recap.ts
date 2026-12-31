@@ -1,8 +1,10 @@
 import type { Store } from 'tinybase';
+import type { Day } from './questions';
 import { parseISO } from 'date-fns';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { sanitizeImportedRow } from '@/lib/tinybase-sync/entity-row-schemas';
 import { profileDataSchema } from '@/types/profile';
+import { questions } from './questions';
 
 export const YEAR = 2026;
 
@@ -64,64 +66,93 @@ function readChildren(store: Store) {
 	return children;
 }
 
-// Take one snapshot for the whole story, independent of the selected profile.
-export function getRecap(store: Store) {
-	const family = comparison();
-	const children = readChildren(store);
-	const days = new Map<number, number>();
+function* entries(
+	store: Store,
+	children: Map<string, Child>,
+	currentOnly: boolean,
+) {
 	for (const activity of activityKeys) {
 		const [table, field] = activities[activity];
-		store.forEachRow(table, (id) => {
+		for (const id of store.getRowIds(table)) {
 			const row = store.getRow(table, id);
 			const raw = row[field];
 			if (
 				typeof raw !== 'string' ||
 				(activity === 'purchases' && row.isEstimated)
 			)
-				return;
+				continue;
 			const date = parseISO(raw);
 			const year = date.getFullYear();
-			if (year !== YEAR && year !== YEAR - 1) return;
-			if (!sanitizeImportedRow(table, row)) return;
+			if (year !== YEAR && (currentOnly || year !== YEAR - 1)) continue;
+			if (!sanitizeImportedRow(table, row)) continue;
 			// Deleted profiles may leave history behind. Pumping is household-wide.
 			const profileId = activity === 'pumping' ? undefined : row.profileId;
 			const child =
 				typeof profileId === 'string' && profileId
 					? children.get(profileId)
 					: undefined;
-			if (profileId && !child) return;
-			const period = year === YEAR ? 'current' : 'previous';
-			for (const scope of [family, child]) {
-				if (!scope) continue;
-				const stats = scope[period];
-				stats[activity]++;
-				stats.total++;
-				if (
-					activity !== 'purchases' &&
-					raw.includes('T') &&
-					date.getHours() < 6
-				)
-					stats.night++;
-			}
-			if (year === YEAR) {
-				const day = date.setHours(0, 0, 0, 0);
-				days.set(day, (days.get(day) ?? 0) + 1);
-			}
-		});
+			if (profileId && !child) continue;
+			yield {
+				activity,
+				child,
+				date,
+				night:
+					activity !== 'purchases' && raw.includes('T') && date.getHours() < 6,
+				year,
+			};
+		}
 	}
-	let peak: { count: number; date: Date } | undefined;
-	for (const [time, count] of days) {
-		if (
-			!peak ||
-			count > peak.count ||
-			(count === peak.count && time < peak.date.getTime())
-		)
-			peak = { count, date: new Date(time) };
+}
+
+// Stop on the first match. Only build a full snapshot on play.
+export function hasRecap(store: Store, replay: boolean) {
+	const children = readChildren(store);
+	return (
+		(replay && [...children.values()].some((child) => child.birthday)) ||
+		!entries(store, children, true).next().done
+	);
+}
+
+// Take one snapshot for the whole story, independent of the selected profile.
+export function getRecap(store: Store) {
+	const family = comparison();
+	const children = readChildren(store);
+	const days = new Map<number, Day>();
+	for (const { activity, child, date, night, year } of entries(
+		store,
+		children,
+		false,
+	)) {
+		const period = year === YEAR ? 'current' : 'previous';
+		for (const scope of [family, child]) {
+			if (!scope) continue;
+			const stats = scope[period];
+			stats[activity]++;
+			stats.total++;
+			if (night) stats.night++;
+		}
+		if (year === YEAR) {
+			const minutes = date.getHours() * 60 + date.getMinutes();
+			const time = date.setHours(0, 0, 0, 0);
+			const day: Day = days.get(time) ?? {
+				count: 0,
+				date,
+				diapers: [],
+				feeds: [],
+			};
+			day.count++;
+			if (activity === 'diapers' || activity === 'feeds')
+				day[activity].push(minutes);
+			days.set(time, day);
+		}
 	}
+	const peak = [...days.values()]
+		.sort((a, b) => b.count - a.count || a.date.getTime() - b.date.getTime())
+		.at(0);
 	const profiles = [...children.values()];
 	if (!family.current.total && !profiles.some((child) => child.birthday))
 		return null;
-	return { children: profiles, family, peak };
+	return { children: profiles, family, peak, quiz: questions(days) };
 }
 
 export type Recap = NonNullable<ReturnType<typeof getRecap>>;

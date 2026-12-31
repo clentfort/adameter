@@ -127,4 +127,28 @@ describe('Wrapped 2026', () => {
 		store.setRow('profiles', 'a', { birthday: '2026-04-04' });
 		expect(getRecap(store)?.children[0].birthday?.age).toBe(0);
 	});
+	it('skips tied monthly records and ambiguous timelines even with three candidates', () => {
+		const store = createStore().setTables({ profiles: { a: { name: 'Ada' } } });
+		for (const month of ['01', '02', '03']) {
+			for (const hour of ['02', '16'])
+				store.setRow('diaperChanges', month + hour, {
+					...diaper,
+					timestamp: `2026-${month}-12T${hour}:00`,
+				});
+		}
+		expect(getRecap(store)?.quiz).toEqual({ day: undefined, month: undefined });
+		store.setRow('diaperChanges', 'extra', {
+			...diaper,
+			timestamp: '2026-02-12T11:15',
+		});
+		const quiz = getRecap(store)?.quiz;
+		expect(quiz?.month).toMatchObject({
+			answer: new Date(2026, 1, 1),
+			count: 3,
+		});
+		expect(quiz?.day).toMatchObject({
+			answer: new Date(2026, 1, 12),
+			day: { diapers: [120, 960, 675] },
+		});
+	});
 });
