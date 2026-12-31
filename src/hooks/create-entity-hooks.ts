@@ -135,19 +135,28 @@ export function createEntityHooks<T extends { id: string }>(
 		}, [table, profileId, timeField, filterField, filterValue]);
 	}
 
-	function useSnapshot() {
+	function useSnapshotOf(profileId: string | undefined) {
 		const store = useStore()!;
 		const table = useTable(tableId, store);
-		const [selectedProfileId] = useSelectedProfileId();
 
 		return useMemo(
 			() =>
 				Object.entries(table)
-					.filter(([, row]) => inProfile(row, selectedProfileId))
+					.filter(([, row]) => inProfile(row, profileId))
 					.map(([id, row]) => toEntity(id, row))
 					.filter((entity): entity is T => entity !== null),
-			[table, selectedProfileId],
+			[table, profileId],
 		);
+	}
+
+	function useSnapshot() {
+		const [selectedProfileId] = useSelectedProfileId();
+		return useSnapshotOf(selectedProfileId);
+	}
+
+	/** The entities of all children, including those without a known child. */
+	function useHouseholdSnapshot() {
+		return useSnapshotOf(undefined);
 	}
 
 	function useIds() {
@@ -162,6 +171,7 @@ export function createEntityHooks<T extends { id: string }>(
 	}
 
 	return {
+		useHouseholdSnapshot,
 		useIds,
 		useLatest,
 		useOne,

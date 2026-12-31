@@ -145,7 +145,7 @@ describe('importZipIntoStore with backups of other app versions', () => {
 				trackDiapers: true,
 				trackFeeding: true,
 			})
-			.setRow(VERSION_TABLE_ID, '4', { version: 4 })
+			.setRow(VERSION_TABLE_ID, '5', { version: 5 })
 			.setValue('currency', 'EUR');
 		const [tables, values] = source.getContent();
 		const file = await zipFile([
