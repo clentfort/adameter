@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLanguage } from '@/contexts/i18n-context';
 import { Currency, useCurrency } from '@/hooks/use-currency';
+import { useDiaperProductVisibility } from '@/hooks/use-diaper-product-visibility';
 import {
 	useDiaperProduct,
 	useRemoveDiaperProduct,
@@ -25,6 +26,7 @@ import {
 import { getPurchaseAverages } from '@/utils/diaper-purchase-averages';
 import { formatCurrency } from '@/utils/format-currency';
 import { SettingsHeader } from '../components/settings-header';
+import ChildVisibilityChips from './components/child-visibility-chips';
 import DiaperPurchaseList from './components/diaper-purchase-list';
 
 type EditorState =
@@ -95,93 +97,101 @@ function DiaperProductListItem({
 
 	return (
 		<div
-			className={`flex items-center justify-between p-4 bg-card rounded-xl border shadow-sm ${product.archived ? 'opacity-60' : ''}`}
+			className={`p-4 bg-card rounded-xl border shadow-sm ${product.archived ? 'opacity-60' : ''}`}
 		>
-			<div
-				className="flex-grow cursor-pointer"
-				onClick={() => onEdit(product.id)}
-			>
-				<div className="flex items-center gap-2">
-					<p className="font-medium">{product.name}</p>
-					{product.isReusable && (
-						<span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full dark:bg-green-900/30 dark:text-green-400">
-							<fbt desc="Badge for reusable diapers">Reusable</fbt>
-						</span>
-					)}
-				</div>
-				<p className="text-xs text-muted-foreground">
-					{!product.isReusable ? (
-						<DisposableCost
-							currency={currency}
-							purchaseAverage={purchaseAverage}
-						/>
-					) : product.costPerDiaper !== undefined ? (
-						<fbt desc="Cost per diaper display">
-							Cost per item:{' '}
-							<fbt:param name="currency">
-								{CURRENCY_SYMBOLS[currency]}
-							</fbt:param>
-							<fbt:param name="cost">
-								{product.costPerDiaper.toFixed(2)}
-							</fbt:param>
-						</fbt>
-					) : (
-						<fbt desc="Text showing no cost is set">No cost set</fbt>
-					)}
-				</p>
-				{product.isReusable && (
+			<div className="flex items-center justify-between">
+				<div
+					className="flex-grow cursor-pointer"
+					onClick={() => onEdit(product.id)}
+				>
+					<div className="flex items-center gap-2">
+						<p className="font-medium">{product.name}</p>
+						{product.isReusable && (
+							<span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full dark:bg-green-900/30 dark:text-green-400">
+								<fbt desc="Badge for reusable diapers">Reusable</fbt>
+							</span>
+						)}
+					</div>
 					<p className="text-xs text-muted-foreground">
-						{typeof product.upfrontCost === 'number' ? (
-							<fbt desc="Reusable diaper upfront cost display">
-								Upfront cost:{' '}
+						{!product.isReusable ? (
+							<DisposableCost
+								currency={currency}
+								purchaseAverage={purchaseAverage}
+							/>
+						) : product.costPerDiaper !== undefined ? (
+							<fbt desc="Cost per diaper display">
+								Cost per item:{' '}
 								<fbt:param name="currency">
 									{CURRENCY_SYMBOLS[currency]}
 								</fbt:param>
-								<fbt:param name="upfrontCost">
-									{product.upfrontCost.toFixed(2)}
+								<fbt:param name="cost">
+									{product.costPerDiaper.toFixed(2)}
 								</fbt:param>
 							</fbt>
 						) : (
-							<fbt desc="Text showing no upfront cost is set for reusable diapers">
-								No upfront cost set
-							</fbt>
+							<fbt desc="Text showing no cost is set">No cost set</fbt>
 						)}
 					</p>
-				)}
-			</div>
-			<div className="flex items-center gap-2">
-				{!product.isReusable && (
+					{product.isReusable && (
+						<p className="text-xs text-muted-foreground">
+							{typeof product.upfrontCost === 'number' ? (
+								<fbt desc="Reusable diaper upfront cost display">
+									Upfront cost:{' '}
+									<fbt:param name="currency">
+										{CURRENCY_SYMBOLS[currency]}
+									</fbt:param>
+									<fbt:param name="upfrontCost">
+										{product.upfrontCost.toFixed(2)}
+									</fbt:param>
+								</fbt>
+							) : (
+								<fbt desc="Text showing no upfront cost is set for reusable diapers">
+									No upfront cost set
+								</fbt>
+							)}
+						</p>
+					)}
+				</div>
+				<div className="flex items-center gap-2">
+					{!product.isReusable && (
+						<Button
+							aria-label={fbs(
+								'Purchases',
+								'Accessible label for the button that opens the purchases of a diaper product',
+							)}
+							onClick={() => onShowPurchases(product.id)}
+							size="icon"
+							variant="ghost"
+						>
+							<ShoppingCart className="h-4 w-4 text-muted-foreground" />
+						</Button>
+					)}
 					<Button
-						aria-label={fbs(
-							'Purchases',
-							'Accessible label for the button that opens the purchases of a diaper product',
-						)}
-						onClick={() => onShowPurchases(product.id)}
+						onClick={() => onToggleArchived(product)}
 						size="icon"
 						variant="ghost"
 					>
-						<ShoppingCart className="h-4 w-4 text-muted-foreground" />
+						{product.archived ? (
+							<Plus className="h-4 w-4" />
+						) : (
+							<Archive className="h-4 w-4 text-muted-foreground" />
+						)}
 					</Button>
-				)}
-				<Button
-					onClick={() => onToggleArchived(product)}
-					size="icon"
-					variant="ghost"
-				>
-					{product.archived ? (
-						<Plus className="h-4 w-4" />
-					) : (
-						<Archive className="h-4 w-4 text-muted-foreground" />
-					)}
-				</Button>
-				<Button
-					onClick={() => onDelete(product.id)}
-					size="icon"
-					variant="ghost"
-				>
-					<Trash2 className="h-4 w-4 text-destructive" />
-				</Button>
+					<Button
+						onClick={() => onDelete(product.id)}
+						size="icon"
+						variant="ghost"
+					>
+						<Trash2 className="h-4 w-4 text-destructive" />
+					</Button>
+				</div>
 			</div>
+			{!product.archived && (
+				<ChildVisibilityChips
+					productId={product.id}
+					productName={product.name}
+				/>
+			)}
 		</div>
 	);
 }
@@ -190,6 +200,7 @@ export default function DiapersSettingsPage() {
 	const [currency] = useCurrency();
 	const upsertProduct = useUpsertDiaperProduct();
 	const removeProduct = useRemoveDiaperProduct();
+	const { removeProduct: removeVisibility } = useDiaperProductVisibility();
 	const productIds = useSortedDiaperProductIds();
 	const purchases = useDiaperPurchasesSnapshot();
 	const upsertPurchase = useUpsertDiaperPurchase();
@@ -215,6 +226,7 @@ export default function DiapersSettingsPage() {
 		for (const purchase of purchases) {
 			if (purchase.diaperProductId === productId) removePurchase(purchase.id);
 		}
+		removeVisibility(productId);
 		removeProduct(productId);
 	};
 

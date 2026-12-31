@@ -13,6 +13,7 @@ export const STORE_VALUE_UNIT_SYSTEM = 'unitSystem';
 export const TABLE_IDS = {
 	ACTIVE_SESSIONS: 'activeSessions',
 	DIAPER_CHANGES: 'diaperChanges',
+	DIAPER_PRODUCT_VISIBILITY: 'diaperProductVisibility',
 	DIAPER_PRODUCTS: 'diaperProducts',
 	DIAPER_PURCHASES: 'diaperPurchases',
 	EVENTS: 'events',

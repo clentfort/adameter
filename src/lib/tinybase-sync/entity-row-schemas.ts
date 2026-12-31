@@ -10,6 +10,7 @@ import {
 	diaperChangeDataSchema,
 	diaperProductDataSchema,
 } from '@/types/diaper';
+import { diaperProductVisibilitySchema } from '@/types/diaper-product-visibility';
 import { diaperPurchaseDataSchema } from '@/types/diaper-purchase';
 import { eventDataSchema } from '@/types/event';
 import { feedingSessionDataSchema } from '@/types/feeding';
@@ -116,6 +117,10 @@ export function sanitizeImportedRow(
 ): SanitizedRow | null | undefined {
 	if (tableId === TABLE_IDS.DIAPER_PRODUCTS) {
 		return sanitizeRowWithSchema(row, diaperProductDataSchema);
+	}
+
+	if (tableId === TABLE_IDS.DIAPER_PRODUCT_VISIBILITY) {
+		return sanitizeRowWithSchema(row, diaperProductVisibilitySchema);
 	}
 
 	if (tableId === TABLE_IDS.DIAPER_CHANGES) {

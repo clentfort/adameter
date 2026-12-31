@@ -5937,6 +5937,56 @@
           "variations": []
         }
       ]
+    },
+    "X8YkNObHEW3ZNG4EeMGLvw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Show {productName} for",
+          "variations": []
+        }
+      ]
+    },
+    "B41RBbU51Z5G5u2osfE1Pg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Show for",
+          "variations": []
+        }
+      ]
+    },
+    "nxATP8kV2v7C+xJYebE11A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Unnamed child",
+          "variations": []
+        }
+      ]
+    },
+    "IauSUR+HhKTu8GPykdjLbw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Missing a product? Add or show it in the settings.",
+          "variations": []
+        }
+      ]
+    },
+    "ME1cV3A+X536qf0JRruh1A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "There are no disposable diaper products to choose from.",
+          "variations": []
+        }
+      ]
     }
   }
 }

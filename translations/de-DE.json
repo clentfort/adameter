@@ -6541,6 +6541,56 @@
           "variations": []
         }
       ]
+    },
+    "X8YkNObHEW3ZNG4EeMGLvw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "{productName} anzeigen für",
+          "variations": []
+        }
+      ]
+    },
+    "B41RBbU51Z5G5u2osfE1Pg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Anzeigen für",
+          "variations": []
+        }
+      ]
+    },
+    "nxATP8kV2v7C+xJYebE11A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Kind ohne Namen",
+          "variations": []
+        }
+      ]
+    },
+    "IauSUR+HhKTu8GPykdjLbw==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Fehlt ein Produkt? In den Einstellungen hinzufügen oder einblenden.",
+          "variations": []
+        }
+      ]
+    },
+    "ME1cV3A+X536qf0JRruh1A==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Es gibt keine Einwegwindeln zur Auswahl.",
+          "variations": []
+        }
+      ]
     }
   }
 }

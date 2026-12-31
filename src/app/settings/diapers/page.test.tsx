@@ -1,6 +1,14 @@
-import { render, screen, within } from '@testing-library/react';
+import {
+	act,
+	render,
+	renderHook,
+	screen,
+	within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { useHiddenDiaperProductIds } from '@/hooks/use-diaper-product-visibility';
+import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import { STORE_VALUE_CURRENCY, TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import {
 	createTestStore,
@@ -107,5 +115,70 @@ describe('DiapersSettingsPage purchases', () => {
 
 		expect(store.getRowIds(TABLE_IDS.DIAPER_PRODUCTS)).toEqual([]);
 		expect(store.getRowIds(TABLE_IDS.DIAPER_PURCHASES)).toEqual([]);
+	});
+});
+
+describe('DiapersSettingsPage children', () => {
+	it('hides a shared product for one child only and cleans up with the product', async () => {
+		const user = userEvent.setup();
+		const store = createTestStore();
+		store.setRow(TABLE_IDS.PROFILES, 'mia', { name: 'Mia' });
+		store.setRow(TABLE_IDS.PROFILES, 'ben', { name: 'Ben' });
+		store.setRow(TABLE_IDS.DIAPER_PRODUCTS, 'cloth', {
+			isReusable: true,
+			name: 'Cloth',
+		});
+		const { result } = renderHook(
+			() => ({
+				hidden: useHiddenDiaperProductIds(),
+				select: useSelectedProfileId()[1],
+			}),
+			{
+				wrapper: ({ children }) => (
+					<TinyBaseTestWrapper store={store}>
+						<DiapersSettingsPage />
+						{children}
+					</TinyBaseTestWrapper>
+				),
+			},
+		);
+
+		const mia = screen.getByRole('button', { name: 'Mia' });
+		const ben = screen.getByRole('button', { name: 'Ben' });
+		expect(mia).toHaveAttribute('aria-pressed', 'true');
+		expect(ben).toHaveAttribute('aria-pressed', 'true');
+
+		await user.click(ben);
+		expect(mia).toHaveAttribute('aria-pressed', 'true');
+		expect(ben).toHaveAttribute('aria-pressed', 'false');
+
+		act(() => result.current.select('mia'));
+		expect([...result.current.hidden]).toEqual([]);
+		act(() => result.current.select('ben'));
+		expect([...result.current.hidden]).toEqual(['cloth']);
+
+		await user.click(ben);
+		expect([...result.current.hidden]).toEqual([]);
+
+		await user.click(ben);
+		const row = screen.getByText('Cloth').closest('.rounded-xl');
+		const buttons = within(row as HTMLElement).getAllByRole('button');
+		await user.click(buttons[1]);
+		expect(store.hasTable(TABLE_IDS.DIAPER_PRODUCT_VISIBILITY)).toBe(false);
+	});
+
+	it('does not ask about visibility with one child', () => {
+		const store = createTestStore();
+		store.setRow(TABLE_IDS.PROFILES, 'mia', { name: 'Mia' });
+		store.setRow(TABLE_IDS.DIAPER_PRODUCTS, 'cloth', {
+			isReusable: true,
+			name: 'Cloth',
+		});
+		render(
+			<TinyBaseTestWrapper store={store}>
+				<DiapersSettingsPage />
+			</TinyBaseTestWrapper>,
+		);
+		expect(screen.queryByText(/show for/i)).not.toBeInTheDocument();
 	});
 });

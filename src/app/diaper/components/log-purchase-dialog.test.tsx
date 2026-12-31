@@ -9,6 +9,10 @@ vi.mock('@/hooks/use-diaper-products', () => ({
 	useFrecencySortedDiaperProductIds: () => ['cloth'],
 }));
 
+vi.mock('@/hooks/use-diaper-product-visibility', () => ({
+	useHiddenDiaperProductIds: () => new Set(),
+}));
+
 describe('LogPurchaseDialog', () => {
 	it('links to the product settings when there are no disposable products', () => {
 		render(
@@ -20,7 +24,7 @@ describe('LogPurchaseDialog', () => {
 		);
 
 		expect(
-			screen.getByText(/no disposable diaper products yet/i),
+			screen.getByText(/no disposable diaper products to choose from/i),
 		).toBeInTheDocument();
 		expect(
 			screen.getByRole('link', { name: /missing a product/i }),
