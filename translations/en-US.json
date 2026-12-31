@@ -6327,6 +6327,46 @@
           "variations": []
         }
       ]
+    },
+    "LXMx8fVNyJd/88KOdmvoqA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Restore product",
+          "variations": []
+        }
+      ]
+    },
+    "MTjOmP6WiVp8jcBUYSqQcQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Archive product",
+          "variations": []
+        }
+      ]
+    },
+    "jV2PCQIy3rxIy+vWBLvKOg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Delete product",
+          "variations": []
+        }
+      ]
+    },
+    "lXzYVjd0DGUhfmkMxR8dLQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "This deletes the product and its purchases for all children and changes past costs. Archive it instead to stop using it. This action cannot be undone.",
+          "variations": []
+        }
+      ]
     }
   }
 }

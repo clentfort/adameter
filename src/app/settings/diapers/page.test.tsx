@@ -1,10 +1,4 @@
-import {
-	act,
-	render,
-	renderHook,
-	screen,
-	within,
-} from '@testing-library/react';
+import { act, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { useHiddenDiaperProductIds } from '@/hooks/use-diaper-product-visibility';
@@ -109,9 +103,9 @@ describe('DiapersSettingsPage purchases', () => {
 		const user = userEvent.setup();
 		const store = renderPage();
 
-		const productRow = screen.getByText('Pampers').closest('.rounded-xl');
-		const buttons = within(productRow as HTMLElement).getAllByRole('button');
-		await user.click(buttons.at(-1)!);
+		await user.click(screen.getByRole('button', { name: 'Delete product' }));
+		expect(store.getRowIds(TABLE_IDS.DIAPER_PRODUCTS)).toEqual(['pampers']);
+		await user.click(screen.getByRole('button', { name: 'Delete' }));
 
 		expect(store.getRowIds(TABLE_IDS.DIAPER_PRODUCTS)).toEqual([]);
 		expect(store.getRowIds(TABLE_IDS.DIAPER_PURCHASES)).toEqual([]);
@@ -161,9 +155,8 @@ describe('DiapersSettingsPage children', () => {
 		expect([...result.current.hidden]).toEqual([]);
 
 		await user.click(ben);
-		const row = screen.getByText('Cloth').closest('.rounded-xl');
-		const buttons = within(row as HTMLElement).getAllByRole('button');
-		await user.click(buttons[1]);
+		await user.click(screen.getByRole('button', { name: 'Delete product' }));
+		await user.click(screen.getByRole('button', { name: 'Delete' }));
 		expect(store.hasTable(TABLE_IDS.DIAPER_PRODUCT_VISIBILITY)).toBe(false);
 	});
 

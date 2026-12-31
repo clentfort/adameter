@@ -6931,6 +6931,46 @@
           "variations": []
         }
       ]
+    },
+    "LXMx8fVNyJd/88KOdmvoqA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Produkt wiederherstellen",
+          "variations": []
+        }
+      ]
+    },
+    "MTjOmP6WiVp8jcBUYSqQcQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Produkt archivieren",
+          "variations": []
+        }
+      ]
+    },
+    "jV2PCQIy3rxIy+vWBLvKOg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Produkt löschen",
+          "variations": []
+        }
+      ]
+    },
+    "lXzYVjd0DGUhfmkMxR8dLQ==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Das Produkt und seine Käufe werden für alle Kinder gelöscht, dadurch ändern sich auch vergangene Kosten. Archiviere es stattdessen, wenn du es nur nicht mehr nutzt. Diese Aktion kann nicht rückgängig gemacht werden.",
+          "variations": []
+        }
+      ]
     }
   }
 }

@@ -4,6 +4,7 @@ import type { DiaperProduct } from '@/types/diaper';
 import { fbs, fbt } from 'fbtee';
 import { Archive, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import DiaperPurchaseForm from '@/components/diaper-purchase-form';
 import ProductForm from '@/components/product-form';
 import { Button } from '@/components/ui/button';
@@ -167,6 +168,17 @@ function DiaperProductListItem({
 						</Button>
 					)}
 					<Button
+						aria-label={
+							product.archived
+								? fbs(
+										'Restore product',
+										'Accessible label for the button that restores an archived diaper product',
+									)
+								: fbs(
+										'Archive product',
+										'Accessible label for the button that archives a diaper product',
+									)
+						}
 						onClick={() => onToggleArchived(product)}
 						size="icon"
 						variant="ghost"
@@ -178,6 +190,10 @@ function DiaperProductListItem({
 						)}
 					</Button>
 					<Button
+						aria-label={fbs(
+							'Delete product',
+							'Accessible label for the button that deletes a diaper product',
+						)}
 						onClick={() => onDelete(product.id)}
 						size="icon"
 						variant="ghost"
@@ -206,6 +222,7 @@ export default function DiapersSettingsPage() {
 	const upsertPurchase = useUpsertDiaperPurchase();
 	const removePurchase = useRemoveDiaperPurchase();
 	const [editor, setEditor] = useState<EditorState>({ mode: 'list' });
+	const [deletingProductId, setDeletingProductId] = useState<string>();
 	const closeEditor = () => setEditor({ mode: 'list' });
 
 	const purchaseAverages = useMemo(
@@ -328,7 +345,7 @@ export default function DiapersSettingsPage() {
 								<DiaperProductListItem
 									currency={currency}
 									key={productId}
-									onDelete={removeProductWithPurchases}
+									onDelete={setDeletingProductId}
 									onEdit={(id) => setEditor({ mode: 'edit', productId: id })}
 									onShowPurchases={(id) =>
 										setEditor({ mode: 'purchases', productId: id })
@@ -353,6 +370,20 @@ export default function DiapersSettingsPage() {
 		<>
 			<SettingsHeader onBack={getBackAction()} title={getTitle()} />
 			{renderContent()}
+			{deletingProductId && (
+				<DeleteEntryDialog
+					description={
+						<fbt desc="Description for a dialog asking the user to confirm deletion of a diaper product that is shared by all children">
+							This deletes the product and its purchases for all children and
+							changes past costs. Archive it instead to stop using it. This
+							action cannot be undone.
+						</fbt>
+					}
+					entry={deletingProductId}
+					onClose={() => setDeletingProductId(undefined)}
+					onDelete={removeProductWithPurchases}
+				/>
+			)}
 		</>
 	);
 }
