@@ -5388,16 +5388,6 @@
         }
       ]
     },
-    "SUE0Q83X+PQE6HbQz2rc/g==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Feeds",
-          "variations": []
-        }
-      ]
-    },
     "PiQk7F+bf8AZ39zs5h1O3g==": {
       "tokens": [],
       "types": [],
@@ -5494,16 +5484,6 @@
       "translations": [
         {
           "translation": "The smallest restaurant in town. One item on the menu. Open all night.",
-          "variations": []
-        }
-      ]
-    },
-    "d096x8ZCmX3XOjcp8snlrw==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Feeds",
           "variations": []
         }
       ]
@@ -5888,16 +5868,6 @@
         }
       ]
     },
-    "FIjw8FS8pCRrWnmOO8Hn2g==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Feed",
-          "variations": []
-        }
-      ]
-    },
     "MkET/DDOZD2j3iOc78/HVw==": {
       "tokens": [],
       "types": [],
@@ -5944,6 +5914,26 @@
       "translations": [
         {
           "translation": "Entry",
+          "variations": []
+        }
+      ]
+    },
+    "RJB5WA1z3ID0bIKkTw6BDg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Feeding",
+          "variations": []
+        }
+      ]
+    },
+    "UJUolrFUKHYNlSBKHLRmxA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Breastfeeding",
           "variations": []
         }
       ]

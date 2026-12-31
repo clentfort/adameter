@@ -5992,16 +5992,6 @@
         }
       ]
     },
-    "SUE0Q83X+PQE6HbQz2rc/g==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Milchmahlzeiten",
-          "variations": []
-        }
-      ]
-    },
     "PiQk7F+bf8AZ39zs5h1O3g==": {
       "tokens": [],
       "types": [],
@@ -6098,16 +6088,6 @@
       "translations": [
         {
           "translation": "Das kleinste Restaurant der Stadt. Ein Gericht auf der Karte. Nachts durchgehend geöffnet.",
-          "variations": []
-        }
-      ]
-    },
-    "d096x8ZCmX3XOjcp8snlrw==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Milchmahlzeiten",
           "variations": []
         }
       ]
@@ -6492,16 +6472,6 @@
         }
       ]
     },
-    "FIjw8FS8pCRrWnmOO8Hn2g==": {
-      "tokens": [],
-      "types": [],
-      "translations": [
-        {
-          "translation": "Milchmahlzeit",
-          "variations": []
-        }
-      ]
-    },
     "MkET/DDOZD2j3iOc78/HVw==": {
       "tokens": [],
       "types": [],
@@ -6548,6 +6518,26 @@
       "translations": [
         {
           "translation": "Eintrag",
+          "variations": []
+        }
+      ]
+    },
+    "RJB5WA1z3ID0bIKkTw6BDg==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Füttern",
+          "variations": []
+        }
+      ]
+    },
+    "UJUolrFUKHYNlSBKHLRmxA==": {
+      "tokens": [],
+      "types": [],
+      "translations": [
+        {
+          "translation": "Stillen",
           "variations": []
         }
       ]

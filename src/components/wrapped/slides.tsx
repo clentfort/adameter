@@ -11,13 +11,22 @@ export type StoryPage = {
 	art: Illustration;
 	comparison?: { current: number; previous: number };
 	number?: number;
+	repetitions?: boolean;
 	text: ReactNode;
 	title: ReactNode;
 };
 
-function activitySlides(
-	counts: Comparison['current'],
-): Record<Activity | 'night', StoryPage> {
+export function feedingLabel(bottles: number) {
+	return bottles > 0
+		? fbt('Feeding', 'Wrapped activity with bottle feeds')
+		: fbt('Breastfeeding', 'Wrapped activity with only breast feeds');
+}
+
+function activitySlides({
+	current: counts,
+	previous,
+}: Comparison): Record<Activity | 'night', StoryPage> {
+	const bottles = counts.feeds ? counts.bottles : previous.bottles;
 	return {
 		diapers: {
 			art: 'diaper',
@@ -42,15 +51,13 @@ function activitySlides(
 					: fbt('Events saved', 'Wrapped recorded event count'),
 		},
 		feeds: {
-			art: 'bottle',
+			art: bottles ? 'bottle' : 'baby',
+			repetitions: true,
 			text: fbt(
 				'The smallest restaurant in town. One item on the menu. Open all night.',
 				'Wrapped joke about milk feeds',
 			),
-			title:
-				counts.feeds === 1
-					? fbt('Feed', 'Wrapped singular feed')
-					: fbt('Feeds', 'Wrapped breast and bottle feeds'),
+			title: feedingLabel(bottles),
 		},
 		growth: {
 			art: 'star',
@@ -169,7 +176,7 @@ export function makeSlides(
 					? fbt('Hello, world!', 'Wrapped birth title')
 					: fbt('Make a wish!', 'Wrapped birthday title'),
 		});
-	const stats = activitySlides(family.current);
+	const stats = activitySlides(family);
 	if (family.current.total || family.previous.total) {
 		slides.push({
 			art: 'star',
@@ -235,14 +242,13 @@ export function makeSlides(
 		children.forEach((child, index) => {
 			const top = rankedActivities(child).at(0);
 			if (!top && !child.birthday && !child.previous.total) return;
+			const highlight = top ? activitySlides(child)[top] : undefined;
 			slides.push({
 				art: child.birthday
 					? child.birthday.age === 0
 						? 'baby'
 						: 'cake'
-					: top
-						? stats[top].art
-						: 'star',
+					: (highlight?.art ?? 'star'),
 				comparison:
 					child.current.total || child.previous.total
 						? compare(child, 'total')
@@ -254,14 +260,11 @@ export function makeSlides(
 								{milestone(child.birthday, locale)}
 							</span>
 						)}
-						{top && (
+						{top && highlight && (
 							<span className="block font-bold">
 								<fbt desc="Wrapped most frequent activity for a child">
 									On repeat:{' '}
-									<fbt:param name="activity">
-										{activitySlides(child.current)[top].title}
-									</fbt:param>{' '}
-									×{' '}
+									<fbt:param name="activity">{highlight.title}</fbt:param> ×{' '}
 									<fbt:param name="count">
 										{child.current[top].toLocaleString(locale)}
 									</fbt:param>

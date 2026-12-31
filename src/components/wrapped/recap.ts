@@ -24,6 +24,7 @@ export const activityKeys = Object.keys(activities) as Activity[];
 
 function counts() {
 	return {
+		bottles: 0,
 		diapers: 0,
 		events: 0,
 		feeds: 0,
@@ -94,6 +95,7 @@ function* entries(
 			if (profileId && !child) continue;
 			yield {
 				activity,
+				bottle: activity === 'feeds' && row.type === 'bottle',
 				child,
 				date,
 				night:
@@ -118,7 +120,7 @@ export function getRecap(store: Store) {
 	const family = comparison();
 	const children = readChildren(store);
 	const days = new Map<number, Day>();
-	for (const { activity, child, date, night, year } of entries(
+	for (const { activity, bottle, child, date, night, year } of entries(
 		store,
 		children,
 		false,
@@ -130,17 +132,20 @@ export function getRecap(store: Store) {
 			stats[activity]++;
 			stats.total++;
 			if (night) stats.night++;
+			if (bottle) stats.bottles++;
 		}
 		if (year === YEAR) {
 			const minutes = date.getHours() * 60 + date.getMinutes();
 			const time = date.setHours(0, 0, 0, 0);
 			const day: Day = days.get(time) ?? {
+				bottles: 0,
 				count: 0,
 				date,
 				diapers: [],
 				feeds: [],
 			};
 			day.count++;
+			if (bottle) day.bottles++;
 			if (activity === 'diapers' || activity === 'feeds')
 				day[activity].push(minutes);
 			days.set(time, day);

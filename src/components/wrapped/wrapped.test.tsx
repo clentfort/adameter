@@ -108,6 +108,7 @@ describe('Wrapped', () => {
 		expect(story.getByText(/Birthday: February 1/)).toBeVisible();
 		await userEvent.keyboard('{ArrowRight}{ArrowRight}');
 		expect(story.getByText('Which day looked like this?')).toBeVisible();
+		expect(story.getByText(/Breastfeeding × 1/)).toBeVisible();
 		await userEvent.click(story.getByText('March 19'));
 		expect(story.getByText(/It was April 4/)).toBeVisible();
 		await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
@@ -121,6 +122,26 @@ describe('Wrapped', () => {
 		expect(story.getByText(/Take a guess/)).toBeVisible();
 		await userEvent.keyboard('{Escape}');
 		expect(invitation()).toBeVisible();
+	});
+	it('distinguishes nursing from bottle feeding for the family and each child', async () => {
+		const store = family()
+			.delTable('diaperChanges')
+			.setRow('profiles', 'b', { name: 'Lou' })
+			.setRow('feedingSessions', 'bottle', {
+				contents: 'breastMilk',
+				endTime: '2026-04-04T15:05',
+				profileId: 'b',
+				startTime: '2026-04-04T15:00',
+				type: 'bottle',
+			});
+		mount(store);
+		const story = await open();
+		await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+		expect(story.getByRole('heading', { name: /2×\s*Feeding/ })).toBeVisible();
+		await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+		expect(story.getByText(/On repeat: Breastfeeding × 1/)).toBeVisible();
+		await userEvent.keyboard('{ArrowRight}');
+		expect(story.getByText(/On repeat: Feeding × 1/)).toBeVisible();
 	});
 	it('shows the family before the birthday and birth spotlights, with no ambiguous quizzes', async () => {
 		const store = family()

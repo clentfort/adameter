@@ -154,7 +154,10 @@ function Stat({ slide }: { slide: StoryPage }) {
 			<h2 className={number === undefined ? styles.headline : styles.metric}>
 				{number !== undefined && (
 					<>
-						<strong>{number.toLocaleString(locale)}</strong>{' '}
+						<strong>
+							{number.toLocaleString(locale)}
+							{slide.repetitions && '×'}
+						</strong>{' '}
 					</>
 				)}
 				{title}

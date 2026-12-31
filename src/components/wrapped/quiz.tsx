@@ -1,6 +1,7 @@
 import type { Question } from './questions';
 import { Check, X } from 'lucide-react';
 import { useLanguage } from '@/contexts/i18n-context';
+import { feedingLabel } from './slides';
 import styles from './wrapped.module.css';
 
 function Timeline({
@@ -60,7 +61,7 @@ export function Quiz({
 						times={question.day.diapers}
 					/>
 					<Timeline
-						label={<fbt desc="Wrapped timeline feed row">Feeds</fbt>}
+						label={feedingLabel(question.day.bottles)}
 						times={question.day.feeds}
 					/>
 					<div className="flex justify-between font-bold tabular-nums text-xs mt-1">

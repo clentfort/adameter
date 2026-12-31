@@ -1,4 +1,5 @@
 export type Day = {
+	bottles: number;
 	count: number;
 	date: Date;
 	diapers: number[];
