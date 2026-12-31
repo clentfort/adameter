@@ -7,6 +7,7 @@ import { BackupReminder } from '../backup-reminder';
 import ConsoleDebugger from '../console-debugger';
 import ProfilePrompt from '../profile-prompt';
 import { Toaster } from '../ui/toaster';
+import { Wrapped } from '../wrapped/wrapped';
 import { CollapsingHeader } from './collapsing-header';
 import { Footer } from './footer';
 import { RoomInviteHandler } from './room-invite-handler';
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 						<RoomInviteHandler />
 						<ProfilePrompt />
 					</Suspense>
+					{!isSettingsPage && pathname !== '/' && <Wrapped />}
 					{children}
 				</div>
 			</main>

@@ -2,6 +2,7 @@
 
 import { fbt } from 'fbtee';
 import { useEffect, useState } from 'react';
+import { Wrapped } from '@/components/wrapped/wrapped';
 import {
 	BackupReminderState,
 	readBackupReminderState,
@@ -26,6 +27,7 @@ export default function DataSettingsPage() {
 			/>
 
 			<div className="space-y-4 w-full">
+				<Wrapped replay />
 				<ExportDataCard onBackupRecorded={setBackupReminder} />
 				<BackupReminderCard
 					onChange={setBackupReminder}
