@@ -6602,18 +6602,6 @@
       ],
       "types": []
     },
-    "XVjOutxRm/uLx3pKxtdlQw==": {
-      "description": "Short label indicating when a diaper was last changed",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Zuletzt gewickelt",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "TbXEsWB+Os4exUzhyh1vig==": {
       "description": "Accessible label for the app logo home link in care layout",
       "status": "translated",
@@ -6662,54 +6650,6 @@
       ],
       "types": []
     },
-    "P60T2IRvjwq7m+EeXySJSA==": {
-      "description": "Title for diaper spending across all child profiles",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Windelkosten für alle Kinder",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "VS3sKjvyIAEuKBz0p655SQ==": {
-      "description": "Notes that the diaper finances cover all child profiles regardless of the one selected",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Für alle Kinder, auch mit archivierten Produkten.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "/eIhHesrzDIPWAm+BjKVHw==": {
-      "description": "Heading for the estimated cost of diapers used during a selected period, not cash paid",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Geschätzte Kosten der genutzten Windeln",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "PxR0G8uZ7F7QuLvKyWn2qw==": {
-      "description": "No diaper used in the selected date period had a known cost",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Für diesen Zeitraum sind keine Kosten pro Nutzung bekannt.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "wXUJD0dzTEjPpnTbhxXdeA==": {
       "description": "Disclosure label for the explanation of estimated diaper usage costs",
       "status": "translated",
@@ -6717,30 +6657,6 @@
       "translations": [
         {
           "translation": "So wird geschätzt",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "erA/iBy4o4mEuF/R99oK4w==": {
-      "description": "Explains how usage costs are estimated and distinguishes them from purchase payments",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Die Schätzung nutzt bei Einwegwindeln den durchschnittlichen Einkaufspreis und bei Stoffwindeln die Kosten pro Nutzung. Sie zeigt nicht, wie viel du bezahlt hast.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "KGx1d9q339jUoko9sLoNpg==": {
-      "description": "Count of diaper logs excluded from the use estimate due to an unknown product or cost",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "{count} Einträge ohne bekanntes Produkt oder Preis fehlen in der Schätzung.",
           "variations": {}
         }
       ],
@@ -6765,90 +6681,6 @@
       "translations": [
         {
           "translation": "Kosten unbekannt",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "Q+hgkKo3JXPSDbIiYtA5kA==": {
-      "description": "Heading for recorded cash spending on disposable diaper purchases during selected dates",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Erfasste Einwegwindelkäufe",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "HNAX9imCieYIrtEe5klJPg==": {
-      "description": "Empty state when no actual disposable diaper purchases were logged for the selected dates",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Für diesen Zeitraum sind keine Käufe erfasst.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "TuYbXeQcsdkrSk6ak50qzw==": {
-      "description": "Explains the period purchase total excludes prices that were estimated or not entered",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "In diesem Zeitraum bezahlt. Geschätzte Preise zählen nicht mit.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "kW356q986kdKk4J6RfB8Xw==": {
-      "description": "Heading for lifetime cloth diaper break-even calculations",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Wann sich Stoffwindeln rechnen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "SpjiG2spfrHUY5fYdaaN0g==": {
-      "description": "Explains that the selected dates do not apply to the cloth payback section",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Diese Schätzung gilt für alle erfassten Nutzungen, unabhängig vom gewählten Zeitraum.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "4ak2pwJd6QFOV5+Jlw1iYA==": {
-      "description": "Empty state when no cloth diaper products have been saved",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Noch keine Stoffwindeln erfasst.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "IZb7Ri+XKLUvSKMAHkSemA==": {
-      "description": "Explains that duplicate product names are not merged for household calculations",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Jedes Produkt zählt einzeln, auch bei gleichem Namen. Die Anschaffungskosten zählen einmal pro Produkt.",
           "variations": {}
         }
       ],
@@ -6890,18 +6722,6 @@
       ],
       "types": []
     },
-    "Cte+bvMN+F4FjkFfZZvD8w==": {
-      "description": "Cloth products have broken even exactly in the estimate",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Kosten voraussichtlich gedeckt",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "jooHJKlsagmXCnrmREO2Zw==": {
       "description": "Estimated net savings once cloth diapers have paid for themselves",
       "status": "translated",
@@ -6909,30 +6729,6 @@
       "translations": [
         {
           "translation": "Nach Abzug der Kosten {amount} gespart",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "mxuHioeHF3vJBiI9WkqRxA==": {
-      "description": "Historical date when cloth reached its estimated break-even point",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Geschätzt seit {date} kostendeckend",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "lvvlKp+0QvOC2ip6GT8eSA==": {
-      "description": "Projected cloth break-even date if recent usage continues",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Beim Tempo der letzten 30 Tage: {date}",
           "variations": {}
         }
       ],
@@ -6950,78 +6746,6 @@
       ],
       "types": []
     },
-    "YYCWt/BLDL2m+RmjCzwswg==": {
-      "description": "Estimated amount that disposable diapers would have cost instead of cloth",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Geschätzte vermiedene Einwegkosten",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "2uuSGclxMRdw2MJu2aIXqQ==": {
-      "description": "Sum of known cloth running costs, excluding unpriced uses",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Bekannte Kosten der Stoffwindelnutzung",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "WevC4rKWFLdB8ehPr2UN6Q==": {
-      "description": "Sum of known upfront amounts for cloth stashes",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Bekannte Stoffwindel-Anschaffungskosten",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "dQcoC1APWXGuN/CNOM7D/Q==": {
-      "description": "Explains how to make the cloth comparison when there are no priced disposable purchase records",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Erfasse einen Einwegwindelkauf mit Preis für den Vergleich.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "FaM6odBfi1F0iXvFuoBdVg==": {
-      "description": "Explains the per-use cloth estimate based on all purchase records, weighted by number of disposable diapers",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Eine Stoffwindelnutzung ersetzt im Vergleich eine Einwegwindel für {price}. Das ist der Durchschnittspreis pro gekaufter Windel, auch aus geschätzten Käufen.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "2n4PZQBok+JDUfkE+gIhBQ==": {
-      "description": "Missing costs do not count as zero in the cloth payback calculation",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Für die Berechnung fehlen Anschaffungs- oder Nutzungskosten. Trage null ein, wenn keine Kosten anfielen.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "GuXab4+CEv6yFJLtdGOriA==": {
       "description": "Label for selecting the statistics date period",
       "status": "translated",
@@ -7029,66 +6753,6 @@
       "translations": [
         {
           "translation": "Zeitraum",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "/v+ROIUgQEyLXZ6RxL25ZQ==": {
-      "description": "Statistics preset for the most recent seven whole days",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Letzte 7 volle Tage",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "6skxZzxpCnA8lyUnIFWXqQ==": {
-      "description": "Statistics preset for the most recent fourteen whole days",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Letzte 14 volle Tage",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "1k6AxQcjFHlPUBCQ1+E3pg==": {
-      "description": "Statistics preset for the most recent thirty whole days",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Letzte 30 volle Tage",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "fam69XY1Bdgo3aFb/BsAXA==": {
-      "description": "Statistics period option without a start date",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Gesamter Zeitraum",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "WvvBkBzSDTlmQA5q0p7EOw==": {
-      "description": "Statistics period option that lets you enter dates",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Zeitraum wählen",
           "variations": {}
         }
       ],
@@ -7142,162 +6806,6 @@
       ],
       "types": []
     },
-    "RsRlcFDaDxHaiLea3rgzWw==": {
-      "description": "Back link to the child statistics overview",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Statistikübersicht",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "dXYyF6BA9dor2e5VyQSSBw==": {
-      "description": "Heading fallback when the selected child has no name",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Statistik fürs Kind",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "JPFuoYz5H09vkz3OrsNsGA==": {
-      "description": "Help when statistics cannot show a child because no profile is selected",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Wähle ein Kind, um seine Einträge zu sehen.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "bWAqQL8N1KxcRdGnilgB4w==": {
-      "description": "Link to child statistics charts and records",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Verlauf, Rekorde und Wachstum",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "MlJKykYXlL/q9iGLfeo62g==": {
-      "description": "Link from child statistics to diaper finances for all children",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Windelkosten für alle Kinder",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "2O3dFkIpEk7suXVw9QZfeQ==": {
-      "description": "Heading of the selected child's detailed statistics",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Verlauf, Rekorde und Wachstum",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "7KtrUD863OUZZGuMcMlCqA==": {
-      "description": "Details disclosure for feeding patterns within the chosen period",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Fütterungsverlauf",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "XK6ZC/FRUsWtfeeQ8czrFw==": {
-      "description": "Details disclosure for diaper and potty patterns within the chosen period",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Windel- und Töpfchenverlauf",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "NimtmT9RBcYX5JvSkppBxg==": {
-      "description": "Empty child details period when there are no activity logs",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Keine Fütterungs-, Windel- oder Töpfcheneinträge in diesem Zeitraum.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "YJx5DiU6NdQy/Yktv7Q+sg==": {
-      "description": "Details disclosure for feeding, diaper and potty records",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Rekorde",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "buxAtED6+johIXeQRqpLZA==": {
-      "description": "Feeding calendar heading in detailed child statistics",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Füttern",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "i7+yB4GphGJmQcxGhHWguA==": {
-      "description": "Diaper and potty calendar heading in detailed child statistics",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Windel und Töpfchen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "O0VsNonFpbs/pfJE7IDJoA==": {
-      "description": "Details disclosure for growth trends",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Wachstumskurven",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "03CGeWEoXB0T1oQfDMn4aw==": {
       "description": "Empty state when this child has no growth measurements",
       "status": "translated",
@@ -7305,90 +6813,6 @@
       "translations": [
         {
           "translation": "Noch keine Wachstumsdaten erfasst.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "ilRpBQAsI468Txp6uKtung==": {
-      "description": "Explains exclusions specific to the personal records section",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Heute und als Ausnahme markierte Tage zählen bei den Rekorden nicht mit.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "ZGWrxkPSglq24Jr+y6kYlQ==": {
-      "description": "Empty state for no eligible personal records for this child",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Noch keine passenden Rekorde.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "84NyD8O+OTSYTuRwWgvmmA==": {
-      "description": "Heading for the child statistics summary of the last seven finished days",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Letzte 7 volle Tage",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "AuOjCDvMDEYaLdX3Y90wYw==": {
-      "description": "Number of logged feedings for one child in the statistics overview",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Fütterungen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "vNLbGPimE8z0Xh+kR5ZvPg==": {
-      "description": "Number of logged diaper or potty entries for one child in the statistics overview",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Windel- und Töpfcheneinträge",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "djDDprxyyH2xs4Qx2FFR1g==": {
-      "description": "Number of logs where urine or stool reached the potty without the same type going into the diaper",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Durchs Töpfchen eingespart",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "skYIe4+3NNUikZ2tROh3Ww==": {
-      "description": "Empty child statistics overview when neither feeding nor diapers are tracked",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Noch keine Fütterungs- oder Windeleinträge für diese Übersicht.",
           "variations": {}
         }
       ],
@@ -7413,30 +6837,6 @@
       "translations": [
         {
           "translation": "Windeln und Käufe",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "kM32YG1a9Bu/CSvoj0YIvA==": {
-      "description": "Subtitle of the detailed statistics link in settings",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Diagramme, Wachstum und Rekorde",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "rkCgF8J8DAXx1RHP+6nW3w==": {
-      "description": "Link to the detailed statistics dashboard in settings",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Detaillierte Statistik",
           "variations": {}
         }
       ],
@@ -7485,42 +6885,6 @@
       "translations": [
         {
           "translation": "Produkt bearbeiten",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "gpucL2P7w7adSQvw+F+Vkg==": {
-      "description": "Owner label for an older diaper record without a profile",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Kein Profil",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "Z//4XKqIYg604CN0q+4AJg==": {
-      "description": "Owner label for a profile without a name",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Profil ohne Namen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "xxanNsaVbZVAXgzWAXTgpQ==": {
-      "description": "Owner label when the profile of a diaper record is unavailable",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Profil nicht verfügbar",
           "variations": {}
         }
       ],
@@ -7646,30 +7010,6 @@
       ],
       "types": []
     },
-    "ullkGDfMgwwzavYfTr9niA==": {
-      "description": "Expandable section label for archived diaper products",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Archivierte Produkte",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "RDwPd9M43w2TEP2Z3tCWWA==": {
-      "description": "Duplicate diaper product name validation error",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Für dieses Profil gibt es den Namen schon. Wähle das vorhandene Produkt oder gib einen anderen Namen ein.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "MyhHjUBCvLEkxmQivuJ25Q==": {
       "description": "Blocked change to a reusable product type because purchases reference this diaper product",
       "status": "translated",
@@ -7682,54 +7022,6 @@
       ],
       "types": []
     },
-    "6D67AaclutIsJrpPPpntzg==": {
-      "description": "Error shown when a diaper product or purchase is no longer available for saving or deletion",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Dieser Eintrag oder sein Produkt ist für das Profil nicht mehr verfügbar. Schließe das Formular und versuche es erneut.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "Rf4bM0gkqUhN2YG6VvVMpg==": {
-      "description": "Shows the named child profile that owns the diaper purchase or product",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Profil: {owner}",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "2zwLQXPP8Ihl2JXD2GObCw==": {
-      "description": "Label for selecting the owner of a new diaper purchase or product",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Profil",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "fViR1xcJihXN6ADAqgUgPQ==": {
-      "description": "Prompt to select a valid owner for a new diaper purchase or product",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Profil auswählen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "2fYEu76rrm1fonMQO2RwPw==": {
       "description": "Notice for a purchase whose original diaper product has been deleted",
       "status": "translated",
@@ -7737,54 +7029,6 @@
       "translations": [
         {
           "translation": "Das bisherige Produkt fehlt. Wähle ein anderes, um den Kauf zu behalten.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "HF60UyFSz4gr5gOrnzQ/OQ==": {
-      "description": "Inline confirmation question before deleting a diaper purchase",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Diesen Kauf löschen? Windeleinträge bleiben erhalten.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "xvkInaKJsbtSyDvlLmj5+w==": {
-      "description": "Cancel deletion and continue editing a diaper purchase",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Kauf behalten",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "wiIDW4bAbyRHr1iHerVYNQ==": {
-      "description": "Confirm permanent deletion of one diaper purchase",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Kauf löschen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "LLCu+FNj2vvGzBfjVYN5hA==": {
-      "description": "Open confirmation to delete a diaper purchase",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Kauf löschen …",
           "variations": {}
         }
       ],
@@ -7837,126 +7081,6 @@
       "translations": [
         {
           "translation": "1 Windel",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "TSTLSK7avE0ieKhBhHdssA==": {
-      "description": "Price per diaper in an individual purchase",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "{unitPrice} pro Stück",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "kM6Ax2iReyf/JDNjma5nXg==": {
-      "description": "A reusable diaper product with its named owner in settings",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Stoffwindel für {owner}",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "4+xrqilj8sYISlOyrYckTw==": {
-      "description": "A disposable diaper product with its named owner in settings",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Einwegwindel für {owner}",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "Iay4HD2spLzkxoXtc2PXRQ==": {
-      "description": "Manual cost per reusable diaper in the product list",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "{cost} pro Windel",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "Zd42A1OCMueAGW/3nhDTiw==": {
-      "description": "Average price per diaper for a disposable product from purchase totals",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Ø {cost} pro Windel",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "sRINQSz3G6enwwI8ogbCxQ==": {
-      "description": "Upfront cost of a reusable diaper product",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "{cost} Anschaffung",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "yZ2bbPx6m1r2g4grGlkfyQ==": {
-      "description": "Accessible restore action for a named diaper product and its owner",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "{product} für {owner} wiederherstellen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "jo8Ud4C87absS8Kl9j+xfA==": {
-      "description": "Accessible archive action for a named diaper product and its owner",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "{product} für {owner} archivieren",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "u7+KgmsaGD1dp4XeeDSXFg==": {
-      "description": "Button to restore an archived diaper product",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Wiederherstellen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "VLu+89CgKc8hL6dkBA5VNA==": {
-      "description": "Button to archive a diaper product without deleting its data",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Archivieren",
           "variations": {}
         }
       ],
@@ -8046,18 +7170,6 @@
       ],
       "types": []
     },
-    "Bi6WdSn1goyKpNsiRAVyxQ==": {
-      "description": "Description of the diaper product that will be created on purchase save",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Einwegwindel für {owner}",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "ajuXpR6aRLi0TZaU/G9ssw==": {
       "description": "Clarifies that a new disposable product is only created on saving the purchase",
       "status": "translated",
@@ -8065,30 +7177,6 @@
       "translations": [
         {
           "translation": "Die Einwegwindel wird beim Speichern angelegt.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "gKhKZLVDrFrH7/pn84PU5Q==": {
-      "description": "How to select or add a diaper product in a purchase editor",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Wähle eine Einwegwindel aus oder gib einen neuen Namen ein. Stoffwindelkosten erfasst du unter „Produkte“.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "1Hf9B0vNX+3so21wbbEDGg==": {
-      "description": "Explains that correcting the product of a diaper purchase does not alter diaper changes",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Wähle eine Einwegwindel für dieses Profil. Windeleinträge ändern sich nicht.",
           "variations": {}
         }
       ],
@@ -8113,18 +7201,6 @@
       "translations": [
         {
           "translation": "Neue Ansicht ausprobieren",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "SAAk1j0GxbkhZmDE5bYvSA==": {
-      "description": "Heading above feeding controls naming the browsed child",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Füttern für {child}",
           "variations": {}
         }
       ],
@@ -8166,30 +7242,6 @@
       ],
       "types": []
     },
-    "pyx0DVY0rOuYF6G58I+HJQ==": {
-      "description": "Action to record a past household pumping session",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Abpumpen erfassen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "m6jwk1Z/Nvbi8zJjOIznzQ==": {
-      "description": "Heading above quick diaper entries naming their initial child",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Windel für {child} erfassen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "Vw+uRkdnw68FVcrpXytLxw==": {
       "description": "Notice on the diaper page when the browsed child does not track diapers",
       "status": "translated",
@@ -8221,18 +7273,6 @@
       "translations": [
         {
           "translation": "Kind ohne Namen",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "sUJA+n8o+JtB+ZHOCHvpxA==": {
-      "description": "Line naming the child a draft will be saved for",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Kind: {child}",
           "variations": {}
         }
       ],
@@ -8310,54 +7350,6 @@
       ],
       "types": []
     },
-    "L/7pW0zQv8FqPGVygcwjLQ==": {
-      "description": "Heading of a care history section, naming the browsed child",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Verlauf für {child}",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "mFMqIjExay6/kVqhuK1xiw==": {
-      "description": "Section heading for statistics not restricted by the date period",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Unabhängig vom gewählten Zeitraum",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "8rwrFvH/r5sejRdn4LMd3w==": {
-      "description": "Details disclosure for yearly calendar visualizations",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Kalender (letztes Jahr)",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "Wiltcg9VZyHE953dhdgNNQ==": {
-      "description": "A reusable diaper product option and the child profile where the product is managed",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "{product} ({owner})",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "92QEiIr1hzbwrxrmtmPvaQ==": {
       "description": "Tab to add either a breast or bottle feeding in the preview",
       "status": "translated",
@@ -8370,13 +7362,1029 @@
       ],
       "types": []
     },
-    "o2ZQsPRLB+9FdHDwXH3RZQ==": {
-      "description": "Preview dialog title for adding a breast or bottle feeding",
+    "Gv7nAg2QoXts4uVHOLA37A==": {
+      "description": "Time since an entry that is less than a minute old",
       "status": "translated",
       "tokens": [],
       "translations": [
         {
-          "translation": "Fütterung erfassen",
+          "translation": "Gerade eben",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "pP1+n/GZoe2FvgWFBuA1ZQ==": {
+      "description": "Shown in the header when no feeding was logged for this child yet",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Noch keine Fütterung",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "BTZSbILTTDd+Sv2uzc6reg==": {
+      "description": "Clock time of the last feeding, below how long ago it was",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Gefüttert um {time}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "M/g+Vegcyn3IBlLEZFCgzA==": {
+      "description": "Date of the last feeding, below how long ago it was",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Gefüttert am {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "YFLN1lHW599wOSki+U7CKg==": {
+      "description": "Shown in the header when no diaper change was logged for this child yet",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Noch keine Windel",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "SVFC5jGTiNCohN37IAjtIA==": {
+      "description": "Clock time of the last diaper change, below how long ago it was",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Gewickelt um {time}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "D2RcEcRhb0V6WbWIWciYlw==": {
+      "description": "Date of the last diaper change, below how long ago it was",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Gewickelt am {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "li/2irBZUczKWaIKMsGtmQ==": {
+      "description": "Button label to hide location map",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Karte ausblenden",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "sw9zTI2uSpcInXL+Zrlb4A==": {
+      "description": "Button label to show location map",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Karte anzeigen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+jZBnXMGcN5iPtMHs5wD+g==": {
+      "description": "Accessible label of an entry map",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ort",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5/arHGnOvJ+oX1E0VhfGqQ==": {
+      "description": "Title of the amount paid for diapers in the chosen period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Bezahlt",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uqyVBvLRTnTUk7cHHlvbng==": {
+      "description": "Number of diaper purchases in the chosen period",
+      "status": "translated",
+      "tokens": [
+        "number"
+      ],
+      "translations": [
+        {
+          "translation": "{number} Käufe",
+          "variations": {}
+        }
+      ],
+      "types": [
+        28
+      ]
+    },
+    "Kxo2FoZ892lWNMtbaRVJDQ==": {
+      "description": "Number of diaper purchases in the chosen period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "1 Kauf",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "6PYpUXuMbgTBqf3QkYReTw==": {
+      "description": "Title of the estimated value of the diapers used in the chosen period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Verbraucht (geschätzt)",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "aN9uuraTwV+KxdOedRf8ZA==": {
+      "description": "Number of diapers used in the chosen period",
+      "status": "translated",
+      "tokens": [
+        "number"
+      ],
+      "translations": [
+        {
+          "translation": "{number} Windeln",
+          "variations": {}
+        }
+      ],
+      "types": [
+        28
+      ]
+    },
+    "aEhOMOpf0oh+zqGayfbEqQ==": {
+      "description": "Number of diapers used in the chosen period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "1 Windel",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "L3TMp5c78GxNmy7S7Pxh1g==": {
+      "description": "Cost breakdown row for diapers logged without a product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kein Produkt gewählt",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+uIHhkcqhGvPnmir12LQaA==": {
+      "description": "Explains how the cost of used diapers is estimated",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Eine Einwegwindel kostet so viel, wie du im Schnitt für das Produkt bezahlt hast. Eine Stoffwindel kostet, was du pro Nutzung eingetragen hast. Fehlende Preise werden ausgelassen und nicht als null gezählt.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "fYwqUpDkkmQoOQ88Nn9sEA==": {
+      "description": "Explains what a cloth diaper use is compared with",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Jede Stoffwindel ersetzt eine Einwegwindel für {price}, deinen Durchschnitt aus allen Käufen.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Tu1O0hxb83klnHbpZz6xtQ==": {
+      "description": "Heading of the panel that shows whether cloth diapers have paid for themselves",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Stoffwindeln seit Beginn",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "MSf6TDNHEmYe2jRqRKyy8A==": {
+      "description": "What to enter so that the cloth payback can be calculated",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Trage ein, was die Stoffwindeln in der Anschaffung und pro Nutzung kosten, und erfasse zum Vergleich einen Kauf von Einwegwindeln.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "7tGRcjy2WB3LWaSkwJdlNA==": {
+      "description": "Month in which cloth diapers reached their estimated break-even point",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Rechnen sich seit {month}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "wVF+iCB3NHzepXZkBMIZog==": {
+      "description": "Projected month of the cloth break-even if recent use continues",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Bei eurem Tempo der letzten 30 Tage etwa im {month}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "llG3ZhO+dQUKl1k7/3yj2g==": {
+      "description": "Estimated amount that disposable diapers would have cost instead of cloth",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Gesparte Einwegwindeln",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PVQdYCu/OsG6+gdvX8KueA==": {
+      "description": "Sum of known cloth running costs",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Waschen und Nutzung",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "y8IhPcUdyxU4wrrWdr+bsg==": {
+      "description": "Sum of known upfront amounts for cloth diapers",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Anschaffung",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UHcIXJ5NMi5KNZMjQMJD4w==": {
+      "description": "Statistics period covering the most recent whole days",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{count} Tage",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RpCg9fdzdlpHFwW0Mi27Qw==": {
+      "description": "Statistics period without a start date",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Alles",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "C+nQkwlzidCPx5xMWAkEfQ==": {
+      "description": "Statistics period with a start and end date you choose",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Datum",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NVuTTHAsPqesitbqJfrrmQ==": {
+      "description": "Dates of the statistics period and of the earlier period its changes are measured against",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{period}, verglichen mit {earlier}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "WtuCG7FNrInfzb5sKoo+TA==": {
+      "description": "Heading and jump link of the diaper statistics",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Windeln",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "TaH5E34jF/majM8UVdFwrg==": {
+      "description": "Heading and jump link of the feeding statistics",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Füttern",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5XUHN4KOLV67PkVqxIQMJg==": {
+      "description": "Heading and jump link of the growth statistics",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Wachstum",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "X4XqBUbCudxmMHgnBw4Ddg==": {
+      "description": "Heading and jump link of the household diaper costs",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kosten",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "IUlMElV5TyzIUhfP02+H0g==": {
+      "description": "Accessible name of the jump links at the top of the statistics page",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Bereiche der Statistik",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "vvoEvNmjdAp78vUtno10Nw==": {
+      "description": "Notes that the diaper costs cover the whole household",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Alle Kinder zusammen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "9mnOpEv8x9vQdpC+IQTIMA==": {
+      "description": "Heading for the best and lowest days, over all time",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Rekorde seit Beginn",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "jWTWYa9tktEHObQGri8/8w==": {
+      "description": "Subtext for children settings",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kinderprofile verwalten",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Jgj7jibZeTtdonyQnBaDgg==": {
+      "description": "Label for children settings",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kinder",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Z2XNbIOkHjeRYATql9yAEw==": {
+      "description": "Button to undo the last change",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Rückgängig",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/QAa9WbQFmWiEqWz5mrZpA==": {
+      "description": "Confirmation after merging two entries of the same diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Alles steht jetzt unter {product}.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QpaRt7RaOFJ973+7+d/qYw==": {
+      "description": "Status after deleting an unused product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Produkt gelöscht.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "oonBOrS2weZL61DWLPyl4g==": {
+      "description": "Status after deleting a purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kauf gelöscht.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "62AmAzk5u4EU/WVL1jRVqA==": {
+      "description": "Question about a diaper product that was entered twice with the same name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{product} gibt es zweimal. Ist es dasselbe?",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PsstwfoAYf+0kEswzsCcBA==": {
+      "description": "Question whether a diaper product is a misspelled entry of another one",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ist {typo} dasselbe wie {product}?",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "GcBX6yW1Nu6+frWaBLkHsw==": {
+      "description": "Button to keep two similar diaper products apart",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nein",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "FCGEhC0nQzT5CmMvfbOL6g==": {
+      "description": "Button to merge two entries of the same diaper product after being asked whether they are the same",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ja, zusammenlegen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "jySMkem/Ef1uCeB5JjEUgg==": {
+      "description": "Button to list all diaper purchases instead of the latest ones",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Alle {count} anzeigen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "0uE4NAPqvsGk2HD2zi5tig==": {
+      "description": "Expandable section of diaper products that are used up",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nicht mehr in Gebrauch ({count})",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NQFKEV5jNUoRAqQ8ebiqbw==": {
+      "description": "Duplicate household diaper product name validation error",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ein Produkt mit diesem Namen gibt es schon. Nimm das vorhandene oder wähle einen anderen Namen.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "0oLT7LFH+SBa0UI/4w+05Q==": {
+      "description": "Error shown when a household diaper product or purchase is no longer available for saving or deletion",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Dieser Eintrag oder sein Produkt ist nicht mehr verfügbar. Schließe das Formular und versuche es erneut.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "f1biwR4jIdpzz82K5CkoIQ==": {
+      "description": "Price per diaper of the purchase being entered",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{price} pro Windel",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "2Xv3xtV0x476uQCwjmk9/Q==": {
+      "description": "Button to delete one diaper purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kauf löschen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uDqQ36yfd5jg96kPI4wUZA==": {
+      "description": "Offer to merge when a diaper product is renamed to a name that exists",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Dieses Produkt gibt es schon.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "DUJ7KrNkVFqDx+xlppFGig==": {
+      "description": "Button to merge two entries of the same diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Zusammenlegen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "wyG8M40DnpSuc/i3rbckkw==": {
+      "description": "Label of the choice between disposable and cloth diapers",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Art",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "0hw2cBTabFNRqupEB0fekw==": {
+      "description": "Type of a disposable diaper product in the household product list",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Einwegwindel",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XeaZU6eqlgCKsuZ58KWufQ==": {
+      "description": "Type of a reusable diaper product in the household product list",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Stoffwindel",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "hILxuJXWLbW5ezvME9dy8g==": {
+      "description": "Label for what using a cloth diaper once costs, such as washing",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kosten pro Nutzung",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "t1/R5FdQVJ8PhzcnVCTaCA==": {
+      "description": "Button to delete a diaper product that was never used",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Produkt löschen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5iB1divOAusM+dQ5xg220A==": {
+      "description": "Button to offer an archived diaper product again",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Wieder verwenden",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qS9F4Tc/XDzEY4h2kAsFcQ==": {
+      "description": "Button to archive a diaper product that is used up; its history stays",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nicht mehr in Gebrauch",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ggiNl7ftPIzRK/XTfVk1pg==": {
+      "description": "Below the cost of a cloth diaper",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "pro Nutzung",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "8nOc9PfHQY0HZahqhk8v1w==": {
+      "description": "Below the average price of a disposable diaper",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "pro Windel",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "rSj0tJtOKqtZR60xcLe5wg==": {
+      "description": "Tells apart diaper products with the same name by their latest purchase date",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Zuletzt gekauft am {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "s7w9fxr9VbujIX26pDWI0g==": {
+      "description": "Tells apart diaper products with the same name when one has no purchases",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Noch keine Käufe",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "l31KUJpW+uPmLp7x2Hwbsw==": {
+      "description": "Description of the household diaper product that will be created on purchase save",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Neue Einwegwindel",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NnVq+yzrDG2qcHH6IQJp0A==": {
+      "description": "Title of the dialog to edit a feeding, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fütterung ändern für",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UsS145M/jCRzZSmWSs5niw==": {
+      "description": "Title of the dialog to add a feeding, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fütterung für",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "t/S9Vnuw8P6ycwOP3XDJaw==": {
+      "description": "Accessible label of the choice between adding a feeding or a pumping session",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Art des Eintrags",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "J8/MLNyi8UM35622V1STsw==": {
+      "description": "Title of the dialog shown after a bottle was stopped, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fläschchen für",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/z6t1hyWBP375QRV6JcPzA==": {
+      "description": "One letter for the left breast on a history tile",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "L",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "SE1YIioyHlFHgKiQilu8Jw==": {
+      "description": "One letter for the right breast on a history tile",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "R",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "t52L7HuVR/+MnE33/8Eteg==": {
+      "description": "Title of a history entry for pumping the left breast",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Links abgepumpt",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "EU9VDuihNwW94t7iTjyAfg==": {
+      "description": "Title of a history entry for pumping the right breast",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Rechts abgepumpt",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "xKtf9HqL8GAxjKKQsgqqIA==": {
+      "description": "Title of the dialog to edit a diaper entry, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Windel ändern für",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "etQhGBPwaOJCRGqXJPMI3w==": {
+      "description": "Title of the dialog to add a diaper entry, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Windel für",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XFG/RdahUR3qfsguAbH6rg==": {
+      "description": "Short label of the body temperature input in degree Fahrenheit",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Temp. (°F)",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NtE5XfgmeMOqkschJpFDcQ==": {
+      "description": "Short label of the body temperature input in degree Celsius",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Temp. (°C)",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "CsVGumDa8ibYVrMvgeK/VA==": {
+      "description": "Detail of a diaper entry where something also went into the potty",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Töpfchen: {contents}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "mm3FTp3qVHfJEhnJBSQeeg==": {
+      "description": "Detail of an entry that went into the potty",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Im Töpfchen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Bku/2VIwbB0yj6yAaF4zHA==": {
+      "description": "Button that opens all household diaper products while logging a diaper change",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Andere",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "xh4fReDOSIMjQjSSGqLPKg==": {
+      "description": "Accessible label of the search field for all household diaper products",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Windelprodukte suchen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Qf9HHIi+ote9fkznvjSnVg==": {
+      "description": "Placeholder of the search field for all household diaper products",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Suchen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kFv2dr8OSNiKrxft9/22Fw==": {
+      "description": "Empty results when searching household diaper products while logging a diaper change",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kein passendes Produkt. Neue Produkte legst du unter „Windeln und Käufe“ an.",
           "variations": {}
         }
       ],

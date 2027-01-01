@@ -7,12 +7,51 @@ duplicate, or reset room data.
 
 ## What the audit found
 
-| Job                                                 | Friction in the classic UI                                                                                                                                               | Preview decision                                                                                                                                                                                                                                                             |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Log care on a phone                                 | The Feeding and Diaper links disappear as you switch children, moving the other links. A color/initial is the only persistent clue about who is selected.                | Keep the five destinations in order. Show the child's name, put the last feed and diaper change just above the logging controls, and keep the existing quick actions and URLs. Stay on a destination when a child doesn't track it; name the siblings you can log for there. |
-| Log for the other child, or fix a wrong-child entry | The browse profile is also the implicit write target.                                                                                                                    | Show the entry's recipient inside the form and again at Save. A draft can change child without changing whose history you're browsing. When editing, start from the saved recipient; keep live timers bound to their recipient. Pumping is household activity.               |
-| Get an answer from statistics                       | One long scroll puts daily patterns, lifetime records, cost estimates and growth under the same range control.                                                           | Keep a short child overview on the existing Statistics tab. Link to detailed charts and records both there and from the gear menu. Give household diaper costs their own space and date labels.                                                                              |
-| Log a purchase or correct a typo                    | Starting with a product means leaving the purchase workflow to make one. Repair is hidden in per-product history, and archive and visibility solve overlapping problems. | Start from purchases. Search or create a product without leaving the purchase form. Edit the receipt's product without moving existing diaper changes. Keep one archive control rather than adding a second hide setting.                                                    |
+| Job                                                 | Friction in the classic UI                                                                                                               | Preview decision                                                                                                                                                                                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Log care on a phone                                 | The Feeding and Diaper tabs disappear as you switch children, moving the others. A small initial is the only clue about who is selected. | Five tabs that never move. The top of the page is filled with the selected child's color and says how long ago the last feed and diaper were. A tab the child doesn't use offers the siblings who do.                                              |
+| Log for the other child, or fix a wrong-child entry | The browsed child is also the implicit write target.                                                                                     | The child stands next to the dialog's title, and Save names it in its color. Switching there doesn't change whose history you're browsing. Editing starts from the saved child; running timers stay with theirs. Pumping belongs to the household. |
+| Recognize what happened                             | Entries look alike until read.                                                                                                           | One colored tile per entry: gold for urine, brown for stool, blue for the potty, L and R for the breasts, teal for a bottle. Tap a row to edit it.                                                                                                 |
+| Explore statistics                                  | Everything is easy to find by scrolling, but care, records and money run into each other.                                                | Still one page with the same figures and charts, now in four colored sections. A bar below the tabs jumps to each from anywhere, and one period applies to all of them.                                                                            |
+| Buy diapers, or fix a typo                          | A purchase needs a product first, and products belong to a child.                                                                        | Purchases and products belong to the household. Search or create the product while logging the purchase. A product that looks like it was entered twice can be merged in one tap, with undo.                                                       |
+
+### After trying the first version
+
+The first version removed too much: most color, and the single statistics page,
+which had been split into an overview and a details page. It also still asked
+which child a purchase was for. All three are reversed above.
+
+### What we took from Monzo
+
+From Monzo's posts on its
+[home screen](https://monzo.com/blog/the-new-and-improved-home-screen),
+[Trends](https://monzo.com/blog/trends) and
+[change aversion](https://monzo.com/blog/how-we-measured-change-aversion-with-our-new-home-screen):
+
+- One saturated panel holds the figure that matters. Everything else is a plain
+  white surface on a tinted page, one level deep.
+- Each row starts with a solid colored icon, so the category is clear before
+  anything is read.
+- The statistics tab is one scrolling page: options, a large figure, a chart,
+  then the breakdown.
+- Established habits come first. In Monzo's experiment people took about two
+  weeks to get used to a new layout, hence the fixed tab order and the switch
+  back to the classic one.
+
+## Diapers belong to the household
+
+Nobody is asked whose diapers they are. When logging a diaper, a child's own
+recent products are one tap away and the rest of the household's inventory is
+behind "Other": leftovers, shared cloth, the next size. Whatever gets logged
+joins that child's shortlist, so a size 1 child isn't offered size 6.
+
+The stored rows keep their `profileId`, because the classic screens filter by
+it. It is filled in silently: a purchase takes the one of its product, a new
+product the selected child's.
+
+Merging moves the purchases and diaper changes of one product to the other and
+removes the first. Numbers in a name are never treated as typos, so "Pampers 1"
+and "Pampers 6" stay apart.
 
 ## Prior work and design review
 
@@ -28,8 +67,7 @@ duplicate, or reset room data.
 - [#1745](https://github.com/clentfort/adameter/pull/1745) correctly identified
   the household scope and missing-price problem. It proposed a schema migration,
   per-child product visibility and four statistics tabs. This preview does not
-  take that migration or visibility model. It separates destinations by purpose
-  instead of placing all four under one tab strip.
+  take that migration or visibility model, and keeps the statistics on one page.
 - [#1750](https://github.com/clentfort/adameter/pull/1750) supplies the
   completed-day presets and record exclusions. The preview keeps those
   semantics.
@@ -39,10 +77,10 @@ duplicate, or reset room data.
 
 ## What the money figures mean
 
-- **Purchases** are receipts in the chosen period, using their recorded local
+- **Paid** covers receipts in the chosen period, using their recorded local
   dates. Rows synthesized from earlier manual prices are not receipts.
-- **Usage** is an estimate based on logged changes and the known unit cost of
-  the product that was used. Missing prices aren't treated as free.
+- **Used** is an estimate based on logged changes and the known unit cost of the
+  product that was used. Missing prices aren't treated as free.
 - **Cloth diapers** use all-time household usage. A stash is counted once by
   product ID; both siblings can log against that same stash. Separate IDs are
   separate records, even for the same display name, so existing duplicates are
@@ -50,13 +88,17 @@ duplicate, or reset room data.
   over known household purchase prices. Potty hits are not credited toward cloth
   payback.
 
-The preview writes to the existing tables with the existing row shape. Product
-and purchase ownership fields are preserved. A sibling using the same reusable
-stash writes the ordinary diaper-change product reference, not a shared-product
-record. Archive removes a product from new selection, not from historical
-accounting. Retargeting a receipt can change the estimated unit prices of both
-products, but it doesn't move diaper changes or change the household receipt
-total.
+The preview writes to the existing tables with the existing row shape. Taking a
+product out of use hides it from new entries, not from past costs. Moving a
+purchase to another product changes the estimated price of both, but not what
+was paid in total.
 
 Preview screens load on demand. A device that hasn't downloaded a preview screen
 and opens it offline can still use the cached classic screen.
+
+## Reference phones
+
+The primary phones are the Google Pixel 7a and Pixel 8a.
+`tests/care-layout-pixel.spec.ts` checks both: the diaper dialog has to fit
+below Chrome's address bar without scrolling, and the child and Save have to
+stay in view while the keyboard is open. Also check 320 px with text at 130%.

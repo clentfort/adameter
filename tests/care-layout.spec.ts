@@ -35,20 +35,22 @@ test('keeps destinations still across children and lets this device switch back'
 		await expect(menu.getByRole('link').nth(index)).toContainText(title);
 	}
 	await expect(page.getByTestId('care-last-entries')).toContainText(
-		'Last Feeding',
+		'No feeding yet',
 	);
+	const position = await menu.boundingBox();
 	await page.getByRole('button', { name: 'E2E Baby' }).click();
 	await page.getByRole('menuitemradio', { name: 'Mika' }).click();
 	await expect(page.getByRole('button', { name: 'Mika' })).toBeVisible();
 	await expect(page).toHaveURL(/\/feeding$/);
+	expect(await menu.boundingBox()).toEqual(position);
 	await expect(
 		menu.getByRole('link', { exact: true, name: 'Feeding' }),
 	).toHaveAttribute('aria-current', 'page');
 	await expect(page.getByTestId('care-last-entries')).not.toContainText(
-		'Last Feeding',
+		'No feeding yet',
 	);
 	await expect(page.getByTestId('care-last-entries')).toContainText(
-		'Last Diaper Change',
+		'No diaper yet',
 	);
 
 	await page.reload();
@@ -58,10 +60,6 @@ test('keeps destinations still across children and lets this device switch back'
 	await menu.getByRole('link', { exact: true, name: 'Diaper' }).click();
 	await expect(page).toHaveURL(/\/diaper$/);
 	await page.getByRole('link', { name: 'Settings' }).click();
-	await expect(page.getByTestId('settings-statistics-details')).toHaveAttribute(
-		'href',
-		'/statistics?view=details',
-	);
 	await page.getByTestId('settings-appearance').click();
 	await expect(page.getByRole('switch', { name: preview })).toBeChecked();
 	await page.getByRole('switch', { name: preview }).click();
@@ -101,7 +99,7 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 	await expect(page.getByTestId('back-button')).toBeVisible();
 
 	const previewCode =
-		/care-navigation|usage-cost-heading|diaper-settings-purchases/;
+		/care-navigation|care-statistics|care-dialog-fields|diaper-lookalike/;
 	expect(await downloadedScripts()).not.toMatch(previewCode);
 	const cachedPreview = await page.evaluate(async () => {
 		for (const name of await caches.keys()) {
@@ -111,7 +109,7 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 				const text = await (await cache.match(request))?.text();
 				if (
 					text &&
-					/care-navigation|usage-cost-heading|diaper-settings-purchases/.test(
+					/care-navigation|care-statistics|care-dialog-fields|diaper-lookalike/.test(
 						text,
 					)
 				)
@@ -139,14 +137,13 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 	await context.setOffline(false);
 
 	await page.reload();
-	await expect(
-		page.getByRole('heading', { name: 'Household diaper costs' }),
-	).toBeVisible();
+	await expect(page.getByTestId('care-statistics')).toBeVisible();
 	await page.goto(`${PRODUCTION_BASE_URL}/settings/diapers`);
 	await expect(
 		page.getByRole('heading', { name: 'Diaper supplies' }),
 	).toBeVisible();
 	const enabledScript = await downloadedScripts();
-	expect(enabledScript).toContain('usage-cost-heading');
-	expect(enabledScript).toContain('diaper-settings-purchases');
+	expect(enabledScript).toContain('care-statistics');
+	expect(enabledScript).toContain('diaper-lookalike');
+	expect(enabledScript).toContain('care-dialog-fields');
 });
