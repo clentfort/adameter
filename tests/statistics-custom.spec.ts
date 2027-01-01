@@ -1,57 +1,40 @@
-import { addDays, format, setHours, setMinutes, startOfToday } from 'date-fns';
 import { expect, test } from './fixtures/test';
 import { seedFeedingEntry } from './helpers/feeding';
 
-test.describe('Statistics Custom Range and Comparison', () => {
-	test.beforeEach(async ({ page }) => {
-		await page.goto('/');
-	});
+test.use({ timezoneId: 'America/Los_Angeles' });
 
-	test('should allow selecting a custom range and show comparison automatically', async ({
-		page,
-	}) => {
-		const today = startOfToday();
+test('compares completed days by default and includes today when chosen explicitly', async ({
+	page,
+}) => {
+	await page.clock.install({ time: new Date('2025-01-15T20:00:00Z') });
+
+	for (const startTime of [
+		'2025-01-15T08:00:00Z', // Local midnight today
+		'2025-01-14T18:00:00Z', // Yesterday
+		'2025-01-06T18:00:00Z', // Comparison period
+		'2025-01-05T18:00:00Z',
+	]) {
 		await seedFeedingEntry(page, {
 			breast: 'right',
 			durationMinutes: 10,
-			startTime: setMinutes(setHours(today, 12), 0).toISOString(),
+			startTime,
 		});
+	}
 
-		for (const days of [9, 10]) {
-			await seedFeedingEntry(page, {
-				breast: 'right',
-				durationMinutes: 15,
-				startTime: setMinutes(
-					setHours(addDays(today, -days), 12),
-					0,
-				).toISOString(),
-			});
-		}
+	await page.goto('/statistics');
 
-		await page.goto('/statistics');
+	const totalFeedingsCard = page
+		.getByTestId('stats-card')
+		.filter({ hasText: 'Total Feedings' });
+	await expect(totalFeedingsCard.locator('.text-2xl')).toHaveText('1');
+	await expect(totalFeedingsCard.getByText('↓50%').first()).toBeVisible();
+	await expect(page.getByText(/Comparing to:/)).toBeVisible();
 
-		const totalFeedingsCard = page.locator(
-			'[data-testid="stats-card"]:has-text("Total Feedings")',
-		);
-		await expect(totalFeedingsCard.locator('.text-2xl')).toHaveText('1');
-		await expect(totalFeedingsCard.locator('text=↓50%').first()).toBeVisible();
+	await page.getByRole('combobox').click();
+	await page.getByRole('option', { name: 'Custom Range' }).click();
+	await page.getByLabel('From', { exact: true }).fill('2025-01-01');
+	await page.getByLabel('To', { exact: true }).fill('2025-01-15');
 
-		const comparisonLabel = page.getByText(/Comparing to:/);
-		await expect(comparisonLabel).toBeVisible();
-
-		await page.getByRole('combobox').click({ force: true });
-		await page
-			.getByRole('option', { name: 'Custom Range' })
-			.click({ force: true });
-
-		const fromDate = format(addDays(new Date(), -14), 'yyyy-MM-dd');
-		const toDate = format(new Date(), 'yyyy-MM-dd');
-
-		await page.locator('input#from').fill(fromDate, { force: true });
-		await page.locator('input#to').fill(toDate, { force: true });
-
-		await expect(totalFeedingsCard.locator('.text-2xl')).toHaveText('3');
-
-		await expect(totalFeedingsCard.locator('text=↓50%')).not.toBeVisible();
-	});
+	await expect(totalFeedingsCard.locator('.text-2xl')).toHaveText('4');
+	await expect(totalFeedingsCard.getByText('↓50%').first()).not.toBeVisible();
 });

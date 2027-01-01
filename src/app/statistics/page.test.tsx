@@ -1,4 +1,5 @@
 import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { createDiaperChange } from '@/test-utils/factories/diaper-change';
@@ -90,7 +91,7 @@ function expectRegularStats() {
 	).toBeVisible();
 }
 
-describe('Statistics records', () => {
+describe('Statistics', () => {
 	beforeEach(() => {
 		localStorage.clear();
 		vi.setSystemTime(new Date('2025-01-16T12:00:00Z'));
@@ -106,6 +107,45 @@ describe('Statistics records', () => {
 	afterEach(() => {
 		vi.useRealTimers();
 		vi.unstubAllGlobals();
+	});
+
+	it('does not let today change the feedings-per-day average in the default window', () => {
+		const store = setup();
+		const { id, ...session } = createFeedingSession({
+			profileId: 'child',
+			startTime: '2025-01-16T08:00:00Z',
+		});
+		act(() => {
+			store.setRow(TABLE_IDS.FEEDING_SESSIONS, id, session);
+		});
+
+		expect(screen.getByText('Today not included')).toBeVisible();
+		expect(
+			card('Feedings Per Day').getByText('2.5', { selector: '.text-2xl' }),
+		).toBeVisible();
+		expectRegularStats();
+	});
+
+	it('includes newly synced entries when All Data stays open during the day', async () => {
+		const store = setup();
+		const user = userEvent.setup();
+		await user.click(screen.getByRole('combobox'));
+		await user.click(screen.getByRole('option', { name: 'All Data' }));
+		expect(
+			card('Total Feedings').getByText('11', { selector: '.text-2xl' }),
+		).toBeVisible();
+
+		vi.setSystemTime(new Date('2025-01-16T13:30:00Z'));
+		const { id, ...session } = createFeedingSession({
+			profileId: 'child',
+			startTime: '2025-01-16T13:15:00Z',
+		});
+		act(() => {
+			store.setRow(TABLE_IDS.FEEDING_SESSIONS, id, session);
+		});
+		expect(
+			card('Total Feedings').getByText('12', { selector: '.text-2xl' }),
+		).toBeVisible();
 	});
 
 	it('automatically skips only the actual date of birth for minimum daily records', () => {

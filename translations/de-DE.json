@@ -6577,6 +6577,18 @@
           "variations": {}
         }
       ]
+    },
+    "sOxhlfoESjqlBtogl645og==": {
+      "description": "Note that preset statistics ranges use complete days and leave out today",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Ohne heute",
+          "variations": {}
+        }
+      ]
     }
   }
 }

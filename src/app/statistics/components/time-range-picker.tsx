@@ -90,6 +90,13 @@ export default function TimeRangePicker({
 							</SelectItem>
 						</SelectContent>
 					</Select>
+					{timeRange !== 'custom' && timeRange !== 'all' && (
+						<p className="text-xs text-muted-foreground">
+							<fbt desc="Note that preset statistics ranges use complete days and leave out today">
+								Today not included
+							</fbt>
+						</p>
+					)}
 					{secondaryRange && (
 						<div className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
 							<fbt desc="Label for the comparison date range in statistics">

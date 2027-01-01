@@ -11,49 +11,66 @@ describe('getRangeDates', () => {
 		vi.useRealTimers();
 	});
 
-	it('should return a range from Unix epoch to now when timeRange is "all"', () => {
+	it('includes all of today when the range is "all"', () => {
 		const result = getRangeDates('all');
 		expect(result.primary.from.getTime()).toBe(0);
-		expect(result.primary.to).toEqual(new Date('2024-01-15T12:00:00Z'));
+		expect(result.primary.to).toEqual(new Date('2024-01-15T23:59:59.999Z'));
 		expect(result.secondary).toBeUndefined();
 	});
 
-	it('should return primary and secondary ranges for numeric and custom timeRanges', () => {
-		// Test numeric range ('7' days)
-		const numericResult = getRangeDates('7');
-		// Primary: 2024-01-09 to 2024-01-15
-		expect(numericResult.primary.from).toEqual(
-			new Date('2024-01-09T00:00:00.000Z'),
-		);
-		expect(numericResult.primary.to).toEqual(
-			new Date('2024-01-15T23:59:59.999Z'),
-		);
-		// Secondary: 2024-01-02 to 2024-01-08
-		expect(numericResult.secondary?.from).toEqual(
-			new Date('2024-01-02T00:00:00.000Z'),
-		);
-		expect(numericResult.secondary?.to).toEqual(
-			new Date('2024-01-08T23:59:59.999Z'),
-		);
+	it.each([
+		{
+			from: '2024-01-08',
+			preset: '7',
+			previousFrom: '2024-01-01',
+			previousTo: '2024-01-07',
+		},
+		{
+			from: '2024-01-01',
+			preset: '14',
+			previousFrom: '2023-12-18',
+			previousTo: '2023-12-31',
+		},
+		{
+			from: '2023-12-16',
+			preset: '30',
+			previousFrom: '2023-11-16',
+			previousTo: '2023-12-15',
+		},
+	] as const)(
+		'compares the last $preset complete days with the preceding $preset days',
+		({ from, preset, previousFrom, previousTo }) => {
+			expect(getRangeDates(preset)).toEqual({
+				primary: {
+					from: new Date(`${from}T00:00:00.000Z`),
+					to: new Date('2024-01-14T23:59:59.999Z'),
+				},
+				secondary: {
+					from: new Date(`${previousFrom}T00:00:00.000Z`),
+					to: new Date(`${previousTo}T23:59:59.999Z`),
+				},
+			});
+		},
+	);
 
-		// Test custom range
-		const customResult = getRangeDates('custom', {
-			from: '2024-01-10',
-			to: '2024-01-12',
+	it('includes today when explicitly selected in a custom range', () => {
+		expect(
+			getRangeDates('custom', { from: '2024-01-13', to: '2024-01-15' }),
+		).toEqual({
+			primary: {
+				from: new Date('2024-01-13T00:00:00.000Z'),
+				to: new Date('2024-01-15T23:59:59.999Z'),
+			},
+			secondary: {
+				from: new Date('2024-01-10T00:00:00.000Z'),
+				to: new Date('2024-01-12T23:59:59.999Z'),
+			},
 		});
-		// Primary: 2024-01-10 to 2024-01-12 (3 days)
-		expect(customResult.primary.from).toEqual(
-			new Date('2024-01-10T00:00:00.000Z'),
-		);
-		expect(customResult.primary.to).toEqual(
-			new Date('2024-01-12T23:59:59.999Z'),
-		);
-		// Secondary: 2024-01-07 to 2024-01-09 (3 days back)
-		expect(customResult.secondary?.from).toEqual(
-			new Date('2024-01-07T00:00:00.000Z'),
-		);
-		expect(customResult.secondary?.to).toEqual(
-			new Date('2024-01-09T23:59:59.999Z'),
-		);
+	});
+
+	it('does not try to compare an incomplete custom range while it is being edited', () => {
+		expect(
+			getRangeDates('custom', { from: '', to: '2024-01-15' }).secondary,
+		).toBeUndefined();
 	});
 });

@@ -41,6 +41,7 @@ import TimeRangePicker from './components/time-range-picker';
 import TotalDiaperChangesStats from './components/total-diaper-changes-stats';
 import TotalDurationStats from './components/total-duration-stats';
 import TotalFeedingsStats from './components/total-feedings-stats';
+import { useStatisticsDay } from './hooks/use-statistics-day';
 import { useStatisticsRangeData } from './hooks/use-statistics-range-data';
 import { getDisposableChanges } from './utils/diaper-savings';
 import { getDayKey } from './utils/group-by-day';
@@ -63,7 +64,8 @@ export default function StatisticsPage(): JSX.Element {
 	const events = useEventsSnapshot();
 	const [profile] = useProfile();
 	const birthDateKey = getDayKey(profile?.dob) ?? getDayKey(profile?.birthday);
-	const todayKey = dateToDateInputValue(new Date());
+	const dayStart = useStatisticsDay();
+	const todayKey = dateToDateInputValue(new Date(dayStart));
 	const recordExclusions = useMemo(
 		() => getRecordExclusions(events, todayKey),
 		[events, todayKey],
@@ -93,8 +95,9 @@ export default function StatisticsPage(): JSX.Element {
 			getRangeDates(
 				timeRange,
 				timeRange === 'custom' ? customRange : undefined,
+				new Date(dayStart),
 			),
-		[timeRange, customRange],
+		[timeRange, customRange, dayStart],
 	);
 
 	const {
