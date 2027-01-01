@@ -6,10 +6,11 @@ import { useLanguage } from '@/contexts/i18n-context';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import { getRangeDates } from '@/utils/get-range-dates';
 import { useStatisticsDay } from '../hooks/use-statistics-day';
+import styles from './statistics.module.css';
 
-export function usePreviewPeriod(initialRange: TimeRange = '7') {
+export function usePreviewPeriod() {
 	const dayStart = useStatisticsDay();
-	const [timeRange, setTimeRange] = useState(initialRange);
+	const [timeRange, setTimeRange] = useState<TimeRange>('7');
 	const [from, setFrom] = useState(() =>
 		dateToDateInputValue(subDays(new Date(dayStart), 7)),
 	);
@@ -26,8 +27,9 @@ export function usePreviewPeriod(initialRange: TimeRange = '7') {
 }
 
 const fieldClass =
-	'min-h-11 min-w-0 max-w-full rounded-md border bg-background px-2 text-base focus-visible:outline-2 focus-visible:outline-ring';
+	'min-h-11 w-full min-w-0 rounded-xl bg-(--care-surface) px-3 text-base focus-visible:outline-2 focus-visible:outline-ring';
 
+/** The one period of the page. Always visible options, no menu to open. */
 export default function PeriodPicker({
 	from,
 	range,
@@ -37,59 +39,57 @@ export default function PeriodPicker({
 	timeRange,
 	to,
 }: ReturnType<typeof usePreviewPeriod>) {
-	const id = useId();
+	const name = useId();
 	const { locale } = useLanguage();
 	const dates = new Intl.DateTimeFormat(locale.replace('_', '-'), {
-		dateStyle: 'medium',
+		day: 'numeric',
+		month: 'short',
 	});
+	const days = (count: number) =>
+		fbs(
+			fbs.param('count', count) + ' days',
+			'Statistics period covering the most recent whole days',
+		);
+	const options: { label: string; value: TimeRange }[] = [
+		{ label: String(days(7)), value: '7' },
+		{ label: String(days(14)), value: '14' },
+		{ label: String(days(30)), value: '30' },
+		{
+			label: String(fbs('All', 'Statistics period without a start date')),
+			value: 'all',
+		},
+		{
+			label: String(
+				fbs('Dates', 'Statistics period with a start and end date you choose'),
+			),
+			value: 'custom',
+		},
+	];
 
 	return (
-		<div className="my-4 space-y-2">
-			<label className="flex flex-wrap items-center gap-x-4 gap-y-1">
-				<span className="font-medium">
+		<div className="space-y-2">
+			<fieldset>
+				<legend className="sr-only">
 					<fbt desc="Label for selecting the statistics date period">
 						Period
 					</fbt>
-				</span>
-				<select
-					aria-describedby={id}
-					className={fieldClass}
-					onChange={(event) =>
-						setTimeRange(event.currentTarget.value as TimeRange)
-					}
-					value={timeRange}
-				>
-					<option value="7">
-						{fbs(
-							'Last 7 complete days',
-							'Statistics preset for the most recent seven whole days',
-						)}
-					</option>
-					<option value="14">
-						{fbs(
-							'Last 14 complete days',
-							'Statistics preset for the most recent fourteen whole days',
-						)}
-					</option>
-					<option value="30">
-						{fbs(
-							'Last 30 complete days',
-							'Statistics preset for the most recent thirty whole days',
-						)}
-					</option>
-					<option value="all">
-						{fbs('All time', 'Statistics period option without a start date')}
-					</option>
-					<option value="custom">
-						{fbs(
-							'Custom dates',
-							'Statistics period option that lets you enter dates',
-						)}
-					</option>
-				</select>
-			</label>
+				</legend>
+				<div className={styles.period}>
+					{options.map(({ label, value }) => (
+						<label key={value}>
+							<input
+								checked={timeRange === value}
+								name={name}
+								onChange={() => setTimeRange(value)}
+								type="radio"
+							/>
+							{label}
+						</label>
+					))}
+				</div>
+			</fieldset>
 			{timeRange === 'custom' && (
-				<div className="flex flex-wrap gap-3">
+				<div className="grid grid-cols-2 gap-3">
 					<label className="grid gap-1 text-sm">
 						<fbt desc="Start date of statistics period">From</fbt>
 						<input
@@ -112,19 +112,27 @@ export default function PeriodPicker({
 					</label>
 				</div>
 			)}
-			<p className="text-sm text-muted-foreground" id={id}>
-				{range ? (
-					timeRange === 'all' ? (
-						<fbt desc="Explains that the all-time statistics date range includes today">
-							Includes today
-						</fbt>
-					) : (
-						dates.formatRange(range.primary.from, range.primary.to)
-					)
-				) : (
+			<p className="px-1 text-sm text-muted-foreground" role="status">
+				{!range ? (
 					<fbt desc="Help when dates are empty or the start date is after the end date">
 						Choose a start date and an end date on or after it.
 					</fbt>
+				) : timeRange === 'all' ? (
+					<fbt desc="Explains that the all-time statistics date range includes today">
+						Includes today
+					</fbt>
+				) : range.secondary ? (
+					<fbt desc="Dates of the statistics period and of the earlier period its changes are measured against">
+						<fbt:param name="period">
+							{dates.formatRange(range.primary.from, range.primary.to)}
+						</fbt:param>,
+						compared with{' '}
+						<fbt:param name="earlier">
+							{dates.formatRange(range.secondary.from, range.secondary.to)}
+						</fbt:param>
+					</fbt>
+				) : (
+					dates.formatRange(range.primary.from, range.primary.to)
 				)}
 			</p>
 		</div>

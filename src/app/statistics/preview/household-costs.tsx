@@ -1,335 +1,373 @@
 import type { ReactNode } from 'react';
+import type { DateRange } from '@/utils/get-range-dates';
+import type { createHouseholdFinanceModel } from '../utils/household-finances';
+import { cn } from 'cn';
 import { endOfDay } from 'date-fns';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo } from 'react';
+import care from '@/components/care/care.module.css';
+import { childColor } from '@/components/care/child-color';
 import { useLanguage } from '@/contexts/i18n-context';
 import { useCurrency } from '@/hooks/use-currency';
 import { useProfilesSnapshot } from '@/hooks/use-profile';
 import { formatCurrency } from '@/utils/format-currency';
-import { useHouseholdFinances } from '../hooks/use-household-finances';
+import StatsCard from '../components/stats-card';
 import {
 	getAllTimeClothFinances,
 	getPeriodFinances,
 } from '../utils/household-finances';
-import PeriodPicker, { usePreviewPeriod } from './period-picker';
+import styles from './statistics.module.css';
 
-export default function HouseholdCosts() {
+type FinanceModel = ReturnType<typeof createHouseholdFinanceModel>;
+type Estimate = { priced: number; total: number; unpriced: number };
+
+const uses = (estimate: Estimate) => estimate.priced + estimate.unpriced;
+
+/** What diapers cost the household. The children share one inventory. */
+export default function HouseholdCosts({
+	dayStart,
+	model,
+	range,
+}: {
+	dayStart: number;
+	model: FinanceModel;
+	range: DateRange | undefined;
+}) {
 	const { locale } = useLanguage();
 	const [currency] = useCurrency();
 	const profiles = useProfilesSnapshot();
-	const period = usePreviewPeriod('all');
-	const { range } = period;
-	const model = useHouseholdFinances();
 	const current = useMemo(
-		() => range && getPeriodFinances(model, range.primary),
+		() => range && getPeriodFinances(model, range),
 		[model, range],
 	);
 	const cloth = useMemo(
-		() => getAllTimeClothFinances(model, endOfDay(period.dayStart)),
-		[model, period.dayStart],
+		() => getAllTimeClothFinances(model, endOfDay(dayStart)),
+		[dayStart, model],
 	);
+	const tag = locale.replace('_', '-');
+	const numbers = new Intl.NumberFormat(tag);
 	const money = (value: number) => formatCurrency(value, currency, locale);
-	const dates = new Intl.DateTimeFormat(locale.replace('_', '-'), {
-		dateStyle: 'medium',
-	});
-	const numbers = new Intl.NumberFormat(locale.replace('_', '-'));
-	const owners =
-		current &&
-		[...current.byOwner].map(([id, estimate]) => ({
-			estimate,
-			id,
-			name: profiles.find((profile) => profile.id === id)?.name,
-		}));
+	const cost = (estimate: Estimate) =>
+		estimate.priced ? (
+			money(estimate.total)
+		) : (
+			<span className="font-normal text-muted-foreground">
+				<fbt desc="Cost breakdown value with no known price">Not priced</fbt>
+			</span>
+		);
+
+	const byUse = <K,>([, a]: [K, Estimate], [, b]: [K, Estimate]) =>
+		uses(b) - uses(a);
+	const products = current ? [...current.byProduct].sort(byUse) : [];
+	const children = current ? [...current.byOwner].sort(byUse) : [];
+	const mostUses = products.length > 0 ? uses(products[0][1]) : 0;
 
 	return (
 		<>
-			<header className="mt-2">
-				<h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-					<fbt desc="Title for diaper spending across all child profiles">
-						Household diaper costs
-					</fbt>
-				</h1>
-				<p className="mt-1 text-sm text-muted-foreground">
-					<fbt desc="Notes that the diaper finances cover all child profiles regardless of the one selected">
-						All children together, including archived diaper products.
-					</fbt>
-				</p>
-			</header>
-			<PeriodPicker {...period} />
 			{current && (
-				<>
-					<section
-						aria-labelledby="usage-cost-heading"
-						className="space-y-2 border-t py-4"
+				<div className={styles.tiles}>
+					<StatsCard
+						title={
+							<fbt desc="Title of the amount paid for diapers in the chosen period">
+								Paid
+							</fbt>
+						}
 					>
-						<h2 className="text-lg font-semibold" id="usage-cost-heading">
-							<fbt desc="Heading for the estimated cost of diapers used during a selected period, not cash paid">
-								Estimated cost of diapers used
+						<Figure value={money(current.actualTotal)}>
+							<fbt desc="Number of diaper purchases in the chosen period">
+								<fbt:plural
+									count={current.actualCount}
+									many="purchases"
+									showCount="yes"
+								>
+									purchase
+								</fbt:plural>
 							</fbt>
-						</h2>
-						{current.estimate.priced > 0 ? (
-							<p className="text-3xl font-bold tracking-tight tabular-nums">
-								{money(current.estimate.total)}
-							</p>
-						) : (
-							<p>
-								<fbt desc="No diaper used in the selected date period had a known cost">
-									No priced uses in this period.
-								</fbt>
-							</p>
-						)}
-						<details className="text-sm text-muted-foreground">
-							<summary className="min-h-11 cursor-pointer content-center">
-								<fbt desc="Disclosure label for the explanation of estimated diaper usage costs">
-									How this is estimated
-								</fbt>
-							</summary>
-							<p>
-								<fbt desc="Explains how usage costs are estimated and distinguishes them from purchase payments">
-									Uses each disposable product’s average purchase price per
-									diaper and each cloth product’s cost per use. This is not a
-									payment total.
-								</fbt>
-							</p>
-						</details>
-						{current.estimate.unpriced > 0 && (
-							<p className="text-sm text-muted-foreground">
-								<fbt desc="Count of diaper logs excluded from the use estimate due to an unknown product or cost">
-									Logs left out because the product or its price is unknown:{' '}
-									<fbt:param name="count">
-										{numbers.format(current.estimate.unpriced)}
-									</fbt:param>.
-								</fbt>
-							</p>
-						)}
-						{owners && owners.length > 1 && (
-							<dl className="divide-y border-t">
-								{owners.map(({ estimate, id, name }) => (
-									<CostRow
-										key={id ?? ''}
-										label={
-											name || (
-												<fbt desc="Name shown in cost breakdown if records have no named child profile">
-													Unnamed profile
-												</fbt>
-											)
-										}
-										value={
-											estimate.priced ? (
-												money(estimate.total)
-											) : (
-												<fbt desc="Cost breakdown value with no known price">
-													Not priced
-												</fbt>
-											)
-										}
-									/>
-								))}
-							</dl>
-						)}
-					</section>
-					<section
-						aria-labelledby="actual-cost-heading"
-						className="space-y-2 border-t py-4"
+						</Figure>
+					</StatsCard>
+					<StatsCard
+						title={
+							<fbt desc="Title of the estimated value of the diapers used in the chosen period">
+								Used (estimated)
+							</fbt>
+						}
 					>
-						<h2 className="text-lg font-semibold" id="actual-cost-heading">
-							<fbt desc="Heading for recorded cash spending on disposable diaper purchases during selected dates">
-								Recorded disposable purchases
+						<Figure value={cost(current.estimate)}>
+							<fbt desc="Number of diapers used in the chosen period">
+								<fbt:plural
+									count={uses(current.estimate)}
+									many="diapers"
+									showCount="yes"
+								>
+									diaper
+								</fbt:plural>
 							</fbt>
-						</h2>
-						{current.actualCount ? (
-							<p className="text-3xl font-bold tracking-tight tabular-nums">
-								{money(current.actualTotal)}
-							</p>
-						) : (
-							<p>
-								<fbt desc="Empty state when no actual disposable diaper purchases were logged for the selected dates">
-									No purchases logged in this period.
-								</fbt>
-							</p>
-						)}
-						<p className="text-sm text-muted-foreground">
-							<fbt desc="Explains the period purchase total excludes prices that were estimated or not entered">
-								Money recorded as paid in this period. Estimated prices are not
-								included.
-							</fbt>
-						</p>
-					</section>
-				</>
+						</Figure>
+					</StatsCard>
+				</div>
 			)}
-			<section
-				aria-labelledby="cloth-cost-heading"
-				className="space-y-2 border-y py-4"
-			>
-				<h2 className="text-lg font-semibold" id="cloth-cost-heading">
-					<fbt desc="Heading for lifetime cloth diaper break-even calculations">
-						Cloth payback over all time
+			{children.length > 1 && (
+				<dl className={cn(styles.surface, 'px-4 py-1')}>
+					{children.map(([id, estimate]) => {
+						const profile = profiles.find((child) => child.id === id);
+						return (
+							<div
+								className="flex min-h-11 items-center gap-3 py-1.5"
+								key={id ?? ''}
+							>
+								<dt className="flex min-w-0 flex-1 items-center gap-3">
+									<span
+										aria-hidden="true"
+										className={cn(
+											care.childDot,
+											'size-3.5 shrink-0 rounded-full',
+										)}
+										style={childColor(profile?.color)}
+									/>
+									<span className="wrap-anywhere">
+										{profile?.name || (
+											<fbt desc="Name shown in cost breakdown if records have no named child profile">
+												Unnamed profile
+											</fbt>
+										)}
+									</span>
+								</dt>
+								<dd className="font-semibold tabular-nums">{cost(estimate)}</dd>
+							</div>
+						);
+					})}
+				</dl>
+			)}
+			{products.length > 0 && (
+				<dl className={cn(styles.surface, 'space-y-4 p-4')}>
+					{products.map(([id, estimate]) => {
+						const product = id ? model.products.get(id) : undefined;
+						return (
+							<div key={id ?? ''}>
+								<div className="flex items-baseline justify-between gap-4">
+									<dt className="min-w-0 font-medium wrap-anywhere">
+										{product?.name ?? (
+											<fbt desc="Cost breakdown row for diapers logged without a product">
+												No product chosen
+											</fbt>
+										)}
+									</dt>
+									<dd className="shrink-0 font-semibold tabular-nums">
+										{cost(estimate)}
+									</dd>
+								</div>
+								<div className="mt-1.5 flex items-center gap-3">
+									<div aria-hidden="true" className={cn(styles.bar, 'flex-1')}>
+										<span
+											style={
+												{
+													'--fill': product?.color,
+													'width': `${(uses(estimate) / mostUses) * 100}%`,
+												} as React.CSSProperties
+											}
+										/>
+									</div>
+									<span className="text-sm text-muted-foreground tabular-nums">
+										{numbers.format(uses(estimate))} ×
+									</span>
+								</div>
+							</div>
+						);
+					})}
+				</dl>
+			)}
+			{cloth && (
+				<Cloth
+					cloth={cloth}
+					money={money}
+					month={(date) =>
+						new Intl.DateTimeFormat(tag, {
+							month: 'long',
+							year: 'numeric',
+						}).format(date)
+					}
+					number={(value) => numbers.format(value)}
+				/>
+			)}
+			<details className={cn(styles.surface, 'group px-4')}>
+				<summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-medium [&::-webkit-details-marker]:hidden">
+					<fbt desc="Disclosure label for the explanation of estimated diaper usage costs">
+						How this is estimated
 					</fbt>
-				</h2>
-				<p className="text-sm text-muted-foreground">
-					<fbt desc="Explains that the selected dates do not apply to the cloth payback section">
-						The date selection above does not change this estimate.
-					</fbt>
-				</p>
-				{cloth ? (
-					<ClothPayback
-						cloth={cloth}
-						date={(value) => dates.format(value)}
-						money={money}
-						number={(value) => numbers.format(value)}
-						referencePrice={model.referencePrice}
+					<ChevronRight
+						aria-hidden="true"
+						className="size-5 text-muted-foreground transition-transform group-open:rotate-90"
 					/>
-				) : (
+				</summary>
+				<div className="space-y-2 pb-4 text-sm text-muted-foreground">
 					<p>
-						<fbt desc="Empty state when no cloth diaper products have been saved">
-							No cloth products recorded.
+						<fbt desc="Explains how the cost of used diapers is estimated">
+							A disposable costs the average of what you paid for that product.
+							A cloth diaper costs what you entered per use. Prices that are
+							missing are left out, not counted as zero.
 						</fbt>
 					</p>
-				)}
-			</section>
-			<p className="mt-4 text-sm text-muted-foreground">
-				<fbt desc="Explains that duplicate product names are not merged for household calculations">
-					Each product record is separate, even when two have the same name.
-					Each cloth stash’s upfront cost is counted once per record.
-				</fbt>
-			</p>
+					{cloth && model.referencePrice !== null && (
+						<p>
+							<fbt desc="Explains what a cloth diaper use is compared with">
+								Each cloth use replaces one disposable at{' '}
+								<fbt:param name="price">
+									{money(model.referencePrice)}
+								</fbt:param>,
+								your average across all purchases.
+							</fbt>
+						</p>
+					)}
+				</div>
+			</details>
 			<Link
-				className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+				className={cn(
+					styles.surface,
+					'flex min-h-12 items-center justify-between gap-2 px-4 font-medium',
+				)}
 				href="/settings/diapers"
 				prefetch={false}
 			>
 				<fbt desc="Link to settings where diaper product costs and purchases are managed">
 					Manage diaper products and purchases
 				</fbt>
+				<ChevronRight
+					aria-hidden="true"
+					className="size-5 text-muted-foreground"
+				/>
 			</Link>
 		</>
 	);
 }
 
-function CostRow({ label, value }: { label: ReactNode; value: ReactNode }) {
-	return (
-		<div className="flex items-baseline justify-between gap-4 py-2 text-sm">
-			<dt>{label}</dt>
-			<dd className="shrink-0 font-medium tabular-nums">{value}</dd>
-		</div>
-	);
-}
-
-function ClothPayback({
-	cloth,
-	date,
-	money,
-	number,
-	referencePrice,
+function Figure({
+	children,
+	value,
 }: {
-	cloth: NonNullable<ReturnType<typeof getAllTimeClothFinances>>;
-	date: (value: Date) => string;
-	money: (value: number) => string;
-	number: (value: number) => string;
-	referencePrice: number | null;
+	children: ReactNode;
+	value: ReactNode;
 }) {
 	return (
 		<>
-			<p className="pt-1 text-xl font-bold tabular-nums">
-				{cloth.balance === null ? (
-					<fbt desc="Cloth payback cannot be calculated without the comparison price and the relevant cloth costs">
-						Payback not known yet
+			<div className="text-2xl font-bold tabular-nums">{value}</div>
+			<div className="text-sm text-muted-foreground">{children}</div>
+		</>
+	);
+}
+
+/** Lifetime of the household's cloth diapers, whoever wears them. */
+function Cloth({
+	cloth,
+	money,
+	month,
+	number,
+}: {
+	cloth: NonNullable<ReturnType<typeof getAllTimeClothFinances>>;
+	money: (value: number) => string;
+	month: (date: Date) => string;
+	number: (value: number) => string;
+}) {
+	const { balance, upfrontTotal } = cloth;
+	const earned =
+		balance === null || upfrontTotal <= 0
+			? null
+			: Math.min(1, Math.max(0, (balance + upfrontTotal) / upfrontTotal));
+
+	return (
+		<section
+			aria-labelledby="cloth-cost-heading"
+			className={cn(styles.surface, 'space-y-3 p-4')}
+		>
+			<div>
+				<h3 className="text-muted-foreground" id="cloth-cost-heading">
+					<fbt desc="Heading of the panel that shows whether cloth diapers have paid for themselves">
+						Cloth diapers since the start
 					</fbt>
-				) : cloth.balance < 0 ? (
-					<fbt desc="Estimated remaining cost before cloth diapers pay for themselves">
-						<fbt:param name="amount">{money(-cloth.balance)}</fbt:param> to
-						break even
-					</fbt>
-				) : cloth.balance === 0 ? (
-					<fbt desc="Cloth products have broken even exactly in the estimate">
-						Estimated to break even
-					</fbt>
-				) : (
-					<fbt desc="Estimated net savings once cloth diapers have paid for themselves">
-						<fbt:param name="amount">{money(cloth.balance)}</fbt:param> saved
-						after costs
-					</fbt>
-				)}
-			</p>
-			{cloth.breakEven ? (
+				</h3>
+				<p className="text-2xl leading-tight font-bold tabular-nums">
+					{balance === null ? (
+						<fbt desc="Cloth payback cannot be calculated without the comparison price and the relevant cloth costs">
+							Payback not known yet
+						</fbt>
+					) : balance < 0 ? (
+						<fbt desc="Estimated remaining cost before cloth diapers pay for themselves">
+							<fbt:param name="amount">{money(-balance)}</fbt:param> to break
+							even
+						</fbt>
+					) : (
+						<fbt desc="Estimated net savings once cloth diapers have paid for themselves">
+							<fbt:param name="amount">{money(balance)}</fbt:param> saved after
+							costs
+						</fbt>
+					)}
+				</p>
+			</div>
+			{earned !== null && (
+				<div aria-hidden="true" className={styles.bar}>
+					<span style={{ width: `${earned * 100}%` }} />
+				</div>
+			)}
+			{balance === null ? (
 				<p className="text-sm">
-					<fbt desc="Historical date when cloth reached its estimated break-even point">
-						Estimated break-even date:{' '}
-						<fbt:param name="date">{date(cloth.breakEven)}</fbt:param>
+					<fbt desc="What to enter so that the cloth payback can be calculated">
+						Enter what the cloth diapers cost, per use and up front, and log a
+						purchase of disposables to compare with.
+					</fbt>
+				</p>
+			) : cloth.breakEven ? (
+				<p className="text-sm">
+					<fbt desc="Month in which cloth diapers reached their estimated break-even point">
+						Paid for themselves in{' '}
+						<fbt:param name="month">{month(cloth.breakEven)}</fbt:param>
 					</fbt>
 				</p>
 			) : (
 				cloth.projection && (
 					<p className="text-sm">
-						<fbt desc="Projected cloth break-even date if recent usage continues">
-							At the pace of the last 30 days:{' '}
-							<fbt:param name="date">{date(cloth.projection)}</fbt:param>
+						<fbt desc="Projected month of the cloth break-even if recent use continues">
+							Around{' '}
+							<fbt:param name="month">{month(cloth.projection)}</fbt:param> if
+							you keep going like the last 30 days
 						</fbt>
 					</p>
 				)
 			)}
-			<dl className="divide-y border-t">
-				<CostRow
-					label={
-						<fbt desc="Count label for cloth diaper uses over all time">
-							Logged cloth uses
-						</fbt>
-					}
-					value={number(cloth.uses)}
-				/>
+			<dl className="space-y-1.5 text-sm">
+				<Row value={number(cloth.uses)}>
+					<fbt desc="Count label for cloth diaper uses over all time">
+						Logged cloth uses
+					</fbt>
+				</Row>
 				{cloth.avoided !== null && (
-					<CostRow
-						label={
-							<fbt desc="Estimated amount that disposable diapers would have cost instead of cloth">
-								Estimated disposable cost avoided
-							</fbt>
-						}
-						value={money(cloth.avoided)}
-					/>
+					<Row value={money(cloth.avoided)}>
+						<fbt desc="Estimated amount that disposable diapers would have cost instead of cloth">
+							Disposables saved
+						</fbt>
+					</Row>
 				)}
-				{(cloth.usage.priced > 0 || !cloth.uses) && (
-					<CostRow
-						label={
-							<fbt desc="Sum of known cloth running costs, excluding unpriced uses">
-								Known cloth usage cost
-							</fbt>
-						}
-						value={money(cloth.usage.total)}
-					/>
+				{cloth.usage.priced > 0 && (
+					<Row value={money(cloth.usage.total)}>
+						<fbt desc="Sum of known cloth running costs">Washing and use</fbt>
+					</Row>
 				)}
 				{cloth.unpricedStashes < cloth.stashes && (
-					<CostRow
-						label={
-							<fbt desc="Sum of known upfront amounts for cloth stashes">
-								Known cloth upfront cost
-							</fbt>
-						}
-						value={money(cloth.upfrontTotal)}
-					/>
+					<Row value={money(cloth.upfrontTotal)}>
+						<fbt desc="Sum of known upfront amounts for cloth diapers">
+							Bought for
+						</fbt>
+					</Row>
 				)}
 			</dl>
-			<p className="text-sm text-muted-foreground">
-				{referencePrice === null ? (
-					<fbt desc="Explains how to make the cloth comparison when there are no priced disposable purchase records">
-						Log a priced disposable purchase to estimate what cloth replaced.
-					</fbt>
-				) : (
-					<fbt desc="Explains the per-use cloth estimate based on all purchase records, weighted by number of disposable diapers">
-						Each cloth use is compared with one disposable at{' '}
-						<fbt:param name="price">{money(referencePrice)}</fbt:param> per
-						diaper: the household average weighted by diapers bought, including
-						estimated purchases.
-					</fbt>
-				)}
-			</p>
-			{(cloth.unpricedStashes > 0 || cloth.usage.unpriced > 0) && (
-				<p className="text-sm text-muted-foreground">
-					<fbt desc="Missing costs do not count as zero in the cloth payback calculation">
-						Payback needs the missing cloth upfront or per-use costs. Enter zero
-						only if there was no cost.
-					</fbt>
-				</p>
-			)}
-		</>
+		</section>
+	);
+}
+
+function Row({ children, value }: { children: ReactNode; value: ReactNode }) {
+	return (
+		<div className="flex items-baseline justify-between gap-4">
+			<dt className="text-muted-foreground">{children}</dt>
+			<dd className="shrink-0 font-semibold tabular-nums">{value}</dd>
+		</div>
 	);
 }

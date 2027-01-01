@@ -15,7 +15,6 @@ import { useUnitSystem } from '@/hooks/use-unit-system';
 import { getGrowthChartData } from '../utils/growth-chart-data';
 
 interface GrowthChartProps {
-	flat?: boolean;
 	measurements: readonly GrowthMeasurement[];
 }
 
@@ -34,7 +33,7 @@ const METRIC_CARD_COLORS: Record<GrowthMetricField, MetricColor> = {
 	},
 };
 
-export default function GrowthChart({ flat, measurements }: GrowthChartProps) {
+export default function GrowthChart({ measurements }: GrowthChartProps) {
 	const [profile] = useProfile();
 	const [unitSystem] = useUnitSystem();
 	const isImperial = unitSystem === 'imperial';
@@ -198,7 +197,6 @@ export default function GrowthChart({ flat, measurements }: GrowthChartProps) {
 					{...labels[field]}
 					color={METRIC_CARD_COLORS[field]}
 					emptyStateMessage={commonEmptyState}
-					flat={flat}
 					forecastAge={forecastAge}
 					rangeLabel={rangeLabel}
 					xAxisLabel={commonXAxisLabel}

@@ -1,6 +1,14 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from 'vitest';
 import { STORAGE_KEYS } from '@/lib/storage';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import {
@@ -13,6 +21,11 @@ let view = '';
 vi.mock('next/navigation', () => ({
 	useSearchParams: () => new URLSearchParams(view),
 }));
+
+// The pages load these on demand, which can take a while on a busy machine.
+beforeAll(async () => {
+	await import('./preview-statistics');
+});
 
 function setup({ enabled = true, params = '' } = {}) {
 	view = params;
@@ -100,58 +113,63 @@ describe('statistics layout preview', () => {
 	it('keeps classic statistics off by default even if the preview URL is opened', () => {
 		setup({ enabled: false, params: 'view=costs' });
 		expect(screen.getByRole('heading', { name: 'Statistics' })).toBeVisible();
-		expect(
-			screen.queryByRole('heading', { name: 'Household diaper costs' }),
-		).not.toBeInTheDocument();
+		expect(screen.queryByTestId('care-statistics')).not.toBeInTheDocument();
 	});
 
-	it('names the selected child and links to details and household finances', async () => {
+	it('shows every section on one page, each one tap away', async () => {
 		setup();
-		expect(await screen.findByRole('heading', { name: 'Robin' })).toBeVisible();
-		const logs = screen.getByText('Diaper and potty logs').parentElement!;
-		expect(within(logs).getByText('3')).toBeVisible();
-		expect(
-			screen.getByRole('link', { name: 'Activity, records and growth' }),
-		).toHaveAttribute('href', '/statistics?view=details');
-		expect(
-			screen.getByRole('link', { name: 'Household diaper costs' }),
-		).toHaveAttribute('href', '/statistics?view=costs');
+		const index = await screen.findByRole('navigation', {
+			name: 'Statistics sections',
+		});
+		for (const [name, id] of [
+			['Feeding', 'feeding'],
+			['Diapers', 'diapers'],
+			['Costs', 'money'],
+			['Growth', 'growth'],
+		]) {
+			expect(within(index).getByRole('link', { name })).toHaveAttribute(
+				'href',
+				`#${id}`,
+			);
+			expect(screen.getByRole('region', { name })).toHaveAttribute('id', id);
+		}
+		const diapers = screen.getByRole('region', { name: 'Diapers' });
+		const total = within(diapers)
+			.getByText('Total Changes')
+			.closest<HTMLElement>('[data-testid=stats-card]')!;
+		expect(within(total).getAllByText('3')[0]).toBeVisible();
 	});
 
-	it('keeps the existing record-only event exclusions in the details view', async () => {
+	it('shows records with the record-only event exclusions without opening anything', async () => {
 		setup({ params: 'view=details' });
-		const records = await screen.findByText('Personal records');
-		expect(
-			screen.queryByText('Most diaper changes in a day'),
-		).not.toBeInTheDocument();
-		await userEvent.click(records);
-		const record = await screen.findByText('Most diaper changes in a day');
-		expect(
-			within(record.parentElement!).getByText('Mar 19, 2025'),
-		).toBeVisible();
+		const diapers = await screen.findByRole('region', { name: 'Diapers' });
+		const record = within(diapers)
+			.getByText('Most diaper changes in a day')
+			.closest<HTMLElement>('[data-testid=stats-card]')!;
+		expect(within(record).getByText('Mar 19, 2025')).toBeVisible();
 	});
 
-	it('uses both siblings on the costs page and does not change all-time cloth payback when the period changes', async () => {
+	it('counts both siblings in the costs and keeps the cloth payback apart from the period', async () => {
 		setup({ params: 'view=costs' });
-		const usage = await screen.findByRole('region', {
-			name: 'Estimated cost of diapers used',
-		});
-		const cash = screen.getByRole('region', {
-			name: 'Recorded disposable purchases',
-		});
-		const cloth = screen.getByRole('region', {
-			name: 'Cloth payback over all time',
-		});
-		expect(within(usage).getByText('Robin')).toBeVisible();
-		expect(within(usage).getByText('Alex')).toBeVisible();
-		expect(within(usage).getAllByText('£2.00')).toHaveLength(2);
-		expect(within(cash).getByText('£10.00')).toBeVisible();
-		expect(within(cloth).getByText('£1.50 to break even')).toBeVisible();
-		await userEvent.selectOptions(
-			screen.getByRole('combobox', { name: 'Period' }),
-			'7',
+		const costs = within(await screen.findByRole('region', { name: 'Costs' }));
+		const cloth = within(
+			costs.getByRole('region', { name: 'Cloth diapers since the start' }),
 		);
-		expect(within(usage).getAllByText('£1.50')).toHaveLength(2);
-		expect(within(cloth).getByText('£1.50 to break even')).toBeVisible();
+		const tile = (title: string) =>
+			within(
+				costs
+					.getByText(title)
+					.closest<HTMLElement>('[data-testid=stats-card]')!,
+			);
+		expect(costs.getByText('Robin')).toBeVisible();
+		expect(costs.getByText('Alex')).toBeVisible();
+		// Prices made up from an old manual cost are not money that was paid.
+		expect(tile('Paid').getByText('£10.00')).toBeVisible();
+		expect(tile('Used (estimated)').getByText('£1.50')).toBeVisible();
+		expect(cloth.getByText('£1.50 to break even')).toBeVisible();
+
+		await userEvent.click(screen.getByRole('radio', { name: 'All' }));
+		expect(tile('Used (estimated)').getByText('£2.00')).toBeVisible();
+		expect(cloth.getByText('£1.50 to break even')).toBeVisible();
 	});
 });

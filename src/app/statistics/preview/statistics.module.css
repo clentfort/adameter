@@ -1,0 +1,200 @@
+/*
+  The preview reuses the classic statistics components as they are and only
+  changes how their cards look: white surfaces straight on the page.
+*/
+.page [data-slot='card'] {
+	--card-spacing: 0px;
+
+	background-color: var(--care-surface);
+	border-radius: 1rem;
+	box-shadow: none;
+	gap: 0;
+	min-width: 0;
+	padding-block: 0.25rem;
+}
+
+.page [data-slot='card-description'] {
+	display: none;
+}
+
+.page [data-slot='card-title'] {
+	line-height: 1.3;
+}
+
+.tiles {
+	display: grid;
+	gap: 0.625rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tiles > :last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+}
+
+.tiles [data-slot='card-header'] {
+	padding: 0.625rem 0.875rem 0;
+}
+
+.tiles [data-slot='card-title'] {
+	color: var(--muted-foreground);
+	font-size: 0.875rem;
+}
+
+.tiles [data-slot='card-content'] {
+	padding: 0.125rem 0.875rem 0.625rem;
+}
+
+.tiles [data-slot='card-content'] :global(.text-2xl) {
+	font-size: 1.375rem;
+}
+
+/* Records read as a list: what it was, then how much and when. */
+.records {
+	background-color: var(--care-surface);
+	border-radius: 1rem;
+	overflow: hidden;
+}
+
+.records [data-slot='card'] {
+	align-items: center;
+	border-radius: 0;
+	flex-direction: row;
+	gap: 1rem;
+	justify-content: space-between;
+	padding: 0.75rem 1rem;
+}
+
+.records [data-slot='card'] + [data-slot='card'] {
+	border-top: 1px solid var(--care-line);
+}
+
+.records :is([data-slot='card-header'], [data-slot='card-content']) {
+	padding: 0;
+}
+
+/* The header is a size container, which would collapse it in a row. */
+.records [data-slot='card-header'] {
+	container-type: normal;
+	flex: 1;
+	min-width: 0;
+}
+
+.records [data-slot='card-title'] {
+	font-size: 0.9375rem;
+	font-weight: 400;
+}
+
+.records [data-slot='card-content'] {
+	flex-shrink: 0;
+	text-align: end;
+}
+
+.records [data-slot='card-content'] > :first-child {
+	font-size: 1.0625rem;
+}
+
+.section {
+	scroll-margin-top: 7.75rem;
+}
+
+.heading {
+	color: var(--section);
+}
+
+.index {
+	background-color: var(--care-page);
+	border-bottom: 1px solid var(--care-line);
+	inset-block-start: 3.75rem;
+	position: sticky;
+	z-index: 20;
+}
+
+.jump {
+	align-items: center;
+	border-radius: 999px;
+	color: var(--section);
+	display: flex;
+	flex-shrink: 0;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	min-height: 2.75rem;
+	padding-inline: 0.875rem;
+}
+
+.jump[aria-current='true'] {
+	background-color: var(--section);
+	color: #fff;
+}
+
+:global(.dark) .jump[aria-current='true'] {
+	color: #10171a;
+}
+
+.jump:focus-visible,
+.period label:has(:focus-visible) {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+
+.period {
+	background-color: var(--care-surface);
+	border-radius: 0.875rem;
+	display: grid;
+	grid-auto-columns: 1fr;
+	grid-auto-flow: column;
+	padding: 0.25rem;
+}
+
+.period label {
+	align-items: center;
+	border-radius: 0.625rem;
+	cursor: pointer;
+	display: flex;
+	font-size: 0.875rem;
+	font-weight: 500;
+	justify-content: center;
+	min-height: 2.5rem;
+	padding-inline: 0.25rem;
+	position: relative;
+	text-align: center;
+}
+
+.period label:has(:checked) {
+	background-color: var(--foreground);
+	color: var(--background);
+	font-weight: 650;
+}
+
+.period input {
+	inset: 0;
+	opacity: 0;
+	position: absolute;
+}
+
+.surface {
+	background-color: var(--care-surface);
+	border-radius: 1rem;
+}
+
+.bar {
+	background-color: var(--care-press);
+	border-radius: 999px;
+	height: 0.5rem;
+	overflow: hidden;
+}
+
+.bar > span {
+	background-color: var(--fill, var(--section));
+	border-radius: inherit;
+	display: block;
+	height: 100%;
+}
+
+/* The classic side colors are too dark for figures on a dark surface. */
+:global(.dark) .page :global(.text-left-breast-dark) {
+	color: var(--color-left-breast-light);
+}
+
+:global(.dark) .page :global(.text-right-breast-dark) {
+	color: var(--color-right-breast-light);
+}

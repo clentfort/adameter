@@ -74,6 +74,7 @@ export function getPeriodFinances(
 ) {
 	const estimate = { priced: 0, total: 0, unpriced: 0 };
 	const byOwner = new Map<string | undefined, UsageEstimate>();
+	const byProduct = new Map<string | undefined, UsageEstimate>();
 	for (const change of changes) {
 		const time = Date.parse(change.timestamp);
 		if (!(time >= from.getTime() && time <= to.getTime())) continue;
@@ -99,6 +100,13 @@ export function getPeriodFinances(
 		addUse(estimate, cost);
 		addUse(ownerEstimate, cost);
 		byOwner.set(change.profileId, ownerEstimate);
+		const productEstimate = byProduct.get(product?.id) ?? {
+			priced: 0,
+			total: 0,
+			unpriced: 0,
+		};
+		addUse(productEstimate, cost);
+		byProduct.set(product?.id, productEstimate);
 	}
 
 	const firstDay = dateToDateInputValue(from);
@@ -112,7 +120,7 @@ export function getPeriodFinances(
 		actualTotal += totalPrice;
 	}
 
-	return { actualCount, actualTotal, byOwner, estimate };
+	return { actualCount, actualTotal, byOwner, byProduct, estimate };
 }
 
 export function getAllTimeClothFinances(

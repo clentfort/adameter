@@ -7,7 +7,6 @@ import { RecordCard } from './record-card';
 
 interface PottyRecordsProps {
 	diaperChanges: readonly DiaperChange[];
-	flat?: boolean;
 	recordExclusions?: RecordExclusions;
 }
 
@@ -80,7 +79,6 @@ function calculateLongestStreak(
 
 export default function PottyRecords({
 	diaperChanges = [],
-	flat,
 	recordExclusions,
 }: PottyRecordsProps) {
 	const pottyChanges = useMemo(
@@ -106,7 +104,6 @@ export default function PottyRecords({
 			{mostChanges && (
 				<RecordCard
 					date={parseISO(mostChanges[0])}
-					flat={flat}
 					title={
 						<fbt desc="Title for the day with the most potty successes">
 							Most potty hits in a day
@@ -125,7 +122,6 @@ export default function PottyRecords({
 					endDate={
 						longestStreak.endDate ? parseISO(longestStreak.endDate) : undefined
 					}
-					flat={flat}
 					title={
 						<fbt desc="Title for the longest potty streak stat card">
 							Longest potty streak

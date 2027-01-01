@@ -12,7 +12,6 @@ import { RecordCard } from './record-card';
 
 interface FeedingRecordsProps {
 	birthDateKey?: string;
-	flat?: boolean;
 	recordExclusions?: RecordExclusions;
 	sessions: readonly FeedingSession[];
 }
@@ -92,7 +91,6 @@ function calculateFeedingStats(
 
 export default function FeedingRecords({
 	birthDateKey,
-	flat,
 	recordExclusions,
 	sessions = [],
 }: FeedingRecordsProps) {
@@ -118,7 +116,6 @@ export default function FeedingRecords({
 			{longestGap && longestGap.duration > 0 && (
 				<RecordCard
 					date={parseISO(longestGap.date)}
-					flat={flat}
 					title={
 						<fbt desc="Title for the longest time between two feeding sessions">
 							Longest gap between feedings
@@ -129,7 +126,6 @@ export default function FeedingRecords({
 			)}
 			<RecordCard
 				date={parseISO(mostSessions[0])}
-				flat={flat}
 				title={
 					<fbt desc="Title for the day with the most feeding sessions">
 						Most feedings in a day
@@ -140,7 +136,6 @@ export default function FeedingRecords({
 			{fewestSessions && (
 				<RecordCard
 					date={parseISO(fewestSessions[0])}
-					flat={flat}
 					title={
 						<fbt desc="Title for the day with the fewest feeding sessions">
 							Fewest feedings in a day
@@ -151,7 +146,6 @@ export default function FeedingRecords({
 			)}
 			<RecordCard
 				date={parseISO(longestDuration[0])}
-				flat={flat}
 				title={
 					<fbt desc="Title for the day with the longest total feeding duration">
 						Longest feeding day
@@ -162,7 +156,6 @@ export default function FeedingRecords({
 			{shortestDuration && (
 				<RecordCard
 					date={parseISO(shortestDuration[0])}
-					flat={flat}
 					title={
 						<fbt desc="Title for the day with the shortest total feeding duration">
 							Shortest feeding day
