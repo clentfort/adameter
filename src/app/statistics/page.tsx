@@ -11,6 +11,7 @@ import { useDiaperProductsSnapshot } from '@/hooks/use-diaper-products';
 import { useDiaperPurchasesSnapshot } from '@/hooks/use-diaper-purchases';
 import { useFeedingSessionsSnapshot } from '@/hooks/use-feeding-sessions';
 import { useGrowthMeasurementsSnapshot } from '@/hooks/use-growth-measurements';
+import { useProfile } from '@/hooks/use-profile';
 import { isBreastFeedingSession } from '@/types/feeding';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import {
@@ -33,17 +34,21 @@ import PottyRecords from './components/potty-records';
 import PottySavingsStats from './components/potty-savings-stats';
 import PottySuccessStats from './components/potty-success-stats';
 import ReusableSavingsCard from './components/reusable-savings-card';
+import StatisticsExclusions from './components/statistics-exclusions';
 import TimeBetweenDiaperChangesStats from './components/time-between-diaper-changes-stats';
 import TimeBetweenStats from './components/time-between-stats';
 import TimeRangePicker from './components/time-range-picker';
 import TotalDiaperChangesStats from './components/total-diaper-changes-stats';
 import TotalDurationStats from './components/total-duration-stats';
 import TotalFeedingsStats from './components/total-feedings-stats';
+import { useStatisticsExclusions } from './hooks/use-statistics-exclusions';
 import { useStatisticsRangeData } from './hooks/use-statistics-range-data';
 import { getDisposableChanges } from './utils/diaper-savings';
 
 export default function StatisticsPage(): JSX.Element {
 	const diaperChanges = useDiaperChangesSnapshot();
+	const [profile] = useProfile();
+	const exclusions = useStatisticsExclusions(profile?.id);
 	const storedDiaperProducts = useDiaperProductsSnapshot();
 	const diaperPurchases = useDiaperPurchasesSnapshot();
 	const diaperProducts = useMemo(
@@ -74,16 +79,30 @@ export default function StatisticsPage(): JSX.Element {
 	);
 
 	const {
+		canCompareDiaperTotals,
+		canCompareFeedingTotals,
 		comparisonDiaperChanges,
 		comparisonSessions,
+		diaperExcludedDays,
+		feedingExcludedDays,
 		filteredDiaperChanges,
 		filteredSessions,
+		includedDiaperChanges,
+		includedSessions,
 	} = useStatisticsRangeData({
 		diaperChanges,
+		exclusions,
 		primary,
 		secondary,
 		sessions,
 	});
+
+	const comparisonFeedingTotals = canCompareFeedingTotals
+		? comparisonSessions
+		: undefined;
+	const comparisonDiaperTotals = canCompareDiaperTotals
+		? comparisonDiaperChanges
+		: undefined;
 
 	const productById = useMemo(
 		() => new Map(diaperProducts.map((p) => [p.id, p])),
@@ -91,8 +110,8 @@ export default function StatisticsPage(): JSX.Element {
 	);
 
 	const disposableChanges = useMemo(
-		() => getDisposableChanges(diaperChanges, productById),
-		[diaperChanges, productById],
+		() => getDisposableChanges(includedDiaperChanges, productById),
+		[includedDiaperChanges, productById],
 	);
 
 	return (
@@ -108,6 +127,13 @@ export default function StatisticsPage(): JSX.Element {
 				secondaryRange={secondary}
 				timeRange={timeRange}
 			/>
+			{profile && (
+				<StatisticsExclusions
+					exclusions={exclusions}
+					key={profile.id}
+					profile={profile}
+				/>
+			)}
 
 			{filteredSessions.length === 0 &&
 			filteredDiaperChanges.length === 0 &&
@@ -137,13 +163,14 @@ export default function StatisticsPage(): JSX.Element {
 									sessions={filteredSessions.filter(isBreastFeedingSession)}
 								/>
 								<TotalDurationStats
-									comparisonSessions={comparisonSessions?.filter(
+									comparisonSessions={comparisonFeedingTotals?.filter(
 										isBreastFeedingSession,
 									)}
 									sessions={filteredSessions.filter(isBreastFeedingSession)}
 								/>
 								<TimeBetweenStats
 									comparisonSessions={comparisonSessions}
+									excludedDays={feedingExcludedDays}
 									sessions={filteredSessions}
 								/>
 								<FeedingsPerDayStats
@@ -151,7 +178,7 @@ export default function StatisticsPage(): JSX.Element {
 									sessions={filteredSessions}
 								/>
 								<TotalFeedingsStats
-									comparisonSessions={comparisonSessions}
+									comparisonSessions={comparisonFeedingTotals}
 									sessions={filteredSessions}
 								/>
 								<DeferredSection
@@ -163,13 +190,17 @@ export default function StatisticsPage(): JSX.Element {
 							<DeferredSection fallback={<Skeleton className="h-64 mt-4" />}>
 								<FeedingActivity
 									className="mt-4"
+									excludedDays={feedingExcludedDays}
 									primaryRange={primary}
 									secondaryRange={secondary}
-									sessions={sessions}
+									sessions={includedSessions}
 								/>
 							</DeferredSection>
 							<div className="grid grid-cols-2 gap-4 mt-4">
-								<FeedingRecords sessions={sessions} />
+								<FeedingRecords
+									excludedDays={feedingExcludedDays}
+									sessions={includedSessions}
+								/>
 							</div>
 						</>
 					) : (
@@ -191,34 +222,41 @@ export default function StatisticsPage(): JSX.Element {
 								<TimeBetweenDiaperChangesStats
 									comparisonDiaperChanges={comparisonDiaperChanges}
 									diaperChanges={filteredDiaperChanges}
+									excludedDays={diaperExcludedDays}
 								/>
 								<AvgDiaperChangesStats
 									comparisonDiaperChanges={comparisonDiaperChanges}
 									diaperChanges={filteredDiaperChanges}
+									excludedDays={diaperExcludedDays}
 								/>
 								<TotalDiaperChangesStats
-									comparisonDiaperChanges={comparisonDiaperChanges}
+									comparisonDiaperChanges={comparisonDiaperTotals}
 									diaperChanges={filteredDiaperChanges}
 								/>
 								<DiaperCostStats
+									compareTotals={canCompareDiaperTotals}
 									comparisonDiaperChanges={comparisonDiaperChanges}
 									diaperChanges={filteredDiaperChanges}
+									excludedDays={diaperExcludedDays}
 									products={diaperProducts}
 								/>
 								<PottySavingsStats
-									comparisonDiaperChanges={comparisonDiaperChanges}
+									comparisonDiaperChanges={comparisonDiaperTotals}
 									diaperChanges={filteredDiaperChanges}
 									disposableChanges={disposableChanges}
 								/>
 								<PottySuccessStats
+									compareTotals={canCompareDiaperTotals}
 									comparisonDiaperChanges={comparisonDiaperChanges}
 									diaperChanges={filteredDiaperChanges}
+									excludedDays={diaperExcludedDays}
 								/>
 							</div>
 
 							<DiaperActivity
 								className="mt-4"
-								diaperChanges={diaperChanges}
+								diaperChanges={includedDiaperChanges}
+								excludedDays={diaperExcludedDays}
 								filteredDiaperChanges={filteredDiaperChanges}
 								primaryRange={primary}
 								products={diaperProducts}
@@ -226,8 +264,11 @@ export default function StatisticsPage(): JSX.Element {
 							/>
 
 							<div className="grid grid-cols-2 gap-4 mt-4">
-								<DiaperRecords diaperChanges={diaperChanges} />
-								<PottyRecords diaperChanges={diaperChanges} />
+								<DiaperRecords diaperChanges={includedDiaperChanges} />
+								<PottyRecords
+									diaperChanges={includedDiaperChanges}
+									excludedDays={diaperExcludedDays}
+								/>
 							</div>
 						</>
 					) : (
@@ -240,8 +281,9 @@ export default function StatisticsPage(): JSX.Element {
 
 					<DeferredSection fallback={<Skeleton className="h-48 mt-8" />}>
 						<ReusableSavingsCard
-							allDiaperChanges={diaperChanges}
+							allDiaperChanges={includedDiaperChanges}
 							className="mt-8"
+							excludedDays={diaperExcludedDays}
 							products={diaperProducts}
 						/>
 					</DeferredSection>

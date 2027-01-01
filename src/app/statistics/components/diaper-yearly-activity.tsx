@@ -1,6 +1,7 @@
 'use client';
 
 import type { DiaperChange } from '@/types/diaper';
+import type { ExcludedDays } from '../utils/excluded-days';
 import { useMemo, useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -8,10 +9,12 @@ import YearlyActivityHeatMap from './yearly-activity-heat-map';
 
 interface DiaperYearlyActivityProps {
 	diaperChanges: DiaperChange[];
+	excludedDays?: ExcludedDays;
 }
 
 export default function DiaperYearlyActivity({
 	diaperChanges,
+	excludedDays,
 }: DiaperYearlyActivityProps) {
 	const [showDiaper, setShowDiaper] = useState(true);
 	const [showPotty, setShowPotty] = useState(true);
@@ -54,7 +57,11 @@ export default function DiaperYearlyActivity({
 					</Label>
 				</div>
 			</div>
-			<YearlyActivityHeatMap dates={filteredDates} palette="diaper" />
+			<YearlyActivityHeatMap
+				dates={filteredDates}
+				excludedDays={excludedDays}
+				palette="diaper"
+			/>
 		</div>
 	);
 }

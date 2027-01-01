@@ -1,4 +1,5 @@
 import type { FeedingSession } from '@/types/feeding';
+import type { ExcludedDays } from '../utils/excluded-days';
 import { format, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import {
@@ -10,12 +11,14 @@ import { groupByDay, maxEntry, minEntry } from '../utils/group-by-day';
 import { RecordCard } from './record-card';
 
 interface FeedingRecordsProps {
+	excludedDays?: ExcludedDays;
 	sessions: readonly FeedingSession[];
 }
 
 function calculateFeedingStats(
 	sessions: readonly FeedingSession[],
 	todayKey: string,
+	excludedDays?: ExcludedDays,
 ) {
 	const sessionsByDay = groupByDay(
 		sessions,
@@ -55,6 +58,13 @@ function calculateFeedingStats(
 	for (let i = 1; i < sortedSessions.length; i++) {
 		const previousSession = sortedSessions[i - 1];
 		const currentSession = sortedSessions[i];
+		if (
+			excludedDays?.overlaps(
+				previousSession.startTime,
+				currentSession.startTime,
+			)
+		)
+			continue;
 		const previousEnd = new Date(previousSession.endTime).getTime();
 		const currentStart = new Date(currentSession.startTime).getTime();
 		const gap = (currentStart - previousEnd) / 1000;
@@ -74,7 +84,10 @@ function calculateFeedingStats(
 	};
 }
 
-export default function FeedingRecords({ sessions = [] }: FeedingRecordsProps) {
+export default function FeedingRecords({
+	excludedDays,
+	sessions = [],
+}: FeedingRecordsProps) {
 	const todayKey = format(new Date(), 'yyyy-MM-dd');
 
 	// Group sessions by day
@@ -85,8 +98,8 @@ export default function FeedingRecords({ sessions = [] }: FeedingRecordsProps) {
 		mostSessions,
 		shortestDuration,
 	} = useMemo(
-		() => calculateFeedingStats(sessions, todayKey),
-		[sessions, todayKey],
+		() => calculateFeedingStats(sessions, todayKey, excludedDays),
+		[sessions, todayKey, excludedDays],
 	);
 
 	if (

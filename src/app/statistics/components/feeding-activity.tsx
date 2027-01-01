@@ -2,6 +2,7 @@
 
 import type { FeedingSession } from '@/types/feeding';
 import type { DateRange } from '@/utils/get-range-dates';
+import type { ExcludedDays } from '../utils/excluded-days';
 import { useMemo } from 'react';
 import {
 	Card,
@@ -17,6 +18,7 @@ import YearlyActivityHeatMap from './yearly-activity-heat-map';
 
 interface FeedingActivityProps {
 	className?: string;
+	excludedDays?: ExcludedDays;
 	primaryRange: DateRange;
 	secondaryRange?: DateRange;
 	sessions: FeedingSession[];
@@ -24,6 +26,7 @@ interface FeedingActivityProps {
 
 export default function FeedingActivity({
 	className,
+	excludedDays,
 	primaryRange,
 	secondaryRange,
 	sessions,
@@ -71,13 +74,18 @@ export default function FeedingActivity({
 					<TabsContent className="mt-0" value="duration">
 						<FeedingActivityChart
 							className="px-4 pb-4"
+							excludedDays={excludedDays}
 							primaryRange={primaryRange}
 							secondaryRange={secondaryRange}
 							sessions={breastFeedingSessions}
 						/>
 					</TabsContent>
 					<TabsContent className="mt-0" value="frequency">
-						<YearlyActivityHeatMap dates={sessionDates} palette="feeding" />
+						<YearlyActivityHeatMap
+							dates={sessionDates}
+							excludedDays={excludedDays}
+							palette="feeding"
+						/>
 					</TabsContent>
 				</Tabs>
 			</CardContent>

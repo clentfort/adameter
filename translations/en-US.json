@@ -5937,6 +5937,270 @@
           "variations": []
         }
       ]
+    },
+    "dzV7uawl0rLjBORb8Fgqrg==": {
+      "description": "Chart footnote for days excluded in the selected date range",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "* Day excluded in the selected period.",
+          "variations": {}
+        }
+      ]
+    },
+    "PSxQ0fO3+Dzpbp8CuI/PpQ==": {
+      "description": "Chart footnote for the matching days excluded in the earlier comparison date range",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "† The matching day in the comparison period was excluded.",
+          "variations": {}
+        }
+      ]
+    },
+    "dOlD9PzM8kIPbryy1VaGhw==": {
+      "description": "Exclude days from both kinds of tracker statistics",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Feeding, diapers & potty",
+          "variations": {}
+        }
+      ]
+    },
+    "EU39QfvSj7vcdScptRRZzg==": {
+      "description": "Exclude days from only diaper and potty statistics",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Diapers & potty",
+          "variations": {}
+        }
+      ]
+    },
+    "xnXrBToOY30kmUzBxLIFmg==": {
+      "description": "Exclude days from only feeding statistics",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Feeding only",
+          "variations": {}
+        }
+      ]
+    },
+    "74gJeg/wuPfpQdeyLkjSNQ==": {
+      "description": "Button to open the statistics date exclusions dialog",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Exclude days",
+          "variations": {}
+        }
+      ]
+    },
+    "Hqcdj98pHP6qILmXl6Nfvw==": {
+      "description": "Number of saved date exclusions for this child",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Excluded periods: {count}",
+          "variations": {}
+        }
+      ]
+    },
+    "hlZs8AUERbzgScF+G2fZwQ==": {
+      "description": "Title of the dialog to exclude dates from statistics",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Exclude days from statistics",
+          "variations": {}
+        }
+      ]
+    },
+    "lCCaJnsW6ORtipgSICElBA==": {
+      "description": "Explain that marked dates only affect the named child's statistics",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Skip days when {child}’s log is incomplete. All entries stay in the log.",
+          "variations": {}
+        }
+      ]
+    },
+    "7FBVZNf1TNTbDGqCAfLCxg==": {
+      "description": "Explain why to exclude days and that entries are kept",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Skip days with incomplete tracking. All entries stay in the log.",
+          "variations": {}
+        }
+      ]
+    },
+    "f1rFNW2Bng/kvH5yAOdmsg==": {
+      "description": "Confirmation after saving a statistics exclusion",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Exclusion saved.",
+          "variations": {}
+        }
+      ]
+    },
+    "KZHinDuNxs5SrRih14EwUg==": {
+      "description": "First date to skip in a statistics exclusion",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "First day",
+          "variations": {}
+        }
+      ]
+    },
+    "smN20tw7qslcw2vvPFvilA==": {
+      "description": "Optional inclusive end date for a statistics exclusion",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Last day (optional)",
+          "variations": {}
+        }
+      ]
+    },
+    "pseD5O2SttehWUo7JN9O+Q==": {
+      "description": "Fill the exclusion form with the child's date of birth",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Use date of birth",
+          "variations": {}
+        }
+      ]
+    },
+    "SLuMYE96ElN/XSq13WpXUA==": {
+      "description": "Choose which statistics to exclude the dates from",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Exclude from",
+          "variations": {}
+        }
+      ]
+    },
+    "LHWHqNQsUZ1gb6XqrNy2hQ==": {
+      "description": "Error when the end of an exclusion period is before its start",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Choose a last day on or after the first day.",
+          "variations": {}
+        }
+      ]
+    },
+    "Mng9JLe45nzoNcq6UEM8tg==": {
+      "description": "Error when an identical statistics exclusion already exists",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "This period is already excluded from those statistics.",
+          "variations": {}
+        }
+      ]
+    },
+    "2jU2s7KewgOLvXcFwgTQqg==": {
+      "description": "Apply the selected days to statistics exclusions",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Save exclusion",
+          "variations": {}
+        }
+      ]
+    },
+    "iYi6S5xGf5Vtxm+ExeU03w==": {
+      "description": "Heading of the list of existing exclusions",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Excluded periods",
+          "variations": {}
+        }
+      ]
+    },
+    "iUwVQngcdBxtzvsMsddZVQ==": {
+      "description": "Remove a statistics exclusion and include the period again",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Include again",
+          "variations": {}
+        }
+      ]
+    },
+    "hyN4jlDPgBLGB7zltpeP5w==": {
+      "description": "Tooltip for excluded days in the yearly activity calendar",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Excluded",
+          "variations": {}
+        }
+      ]
+    },
+    "YW2z8SCiQOveqJRnDp6Wmw==": {
+      "description": "Legend for excluded days in the yearly activity calendar",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Excluded days",
+          "variations": {}
+        }
+      ]
     }
   }
 }

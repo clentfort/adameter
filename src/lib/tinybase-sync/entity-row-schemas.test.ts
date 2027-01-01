@@ -181,6 +181,30 @@ describe('entity row schemas', () => {
 		});
 	});
 
+	it('restores exclusions only with a child and valid inclusive dates', () => {
+		const row = { category: 'diaper', from: '2025-01-01', to: '2025-01-03' };
+		const table = TABLE_IDS.STATISTICS_EXCLUSIONS;
+		expect(sanitizeImportedRow(table, { ...row, profileId: 'child' })).toEqual({
+			...row,
+			profileId: 'child',
+		});
+		expect(sanitizeImportedRow(table, row)).toBeNull();
+		expect(
+			sanitizeImportedRow(table, {
+				...row,
+				profileId: 'child',
+				to: '2024-12-31',
+			}),
+		).toBeNull();
+		expect(
+			sanitizeImportedRow(table, {
+				...row,
+				from: '2025-02-29',
+				profileId: 'child',
+			}),
+		).toBeNull();
+	});
+
 	it('covers all branches of sanitizeImportedRow', () => {
 		// DIAPER_CHANGES
 		expect(

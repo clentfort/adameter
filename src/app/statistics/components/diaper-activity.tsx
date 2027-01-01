@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
 import type { DateRange } from '@/utils/get-range-dates';
+import type { ExcludedDays } from '../utils/excluded-days';
 import {
 	Card,
 	CardContent,
@@ -19,6 +20,7 @@ import DiaperYearlyActivity from './diaper-yearly-activity';
 interface DiaperActivityProps {
 	className?: string;
 	diaperChanges: DiaperChange[];
+	excludedDays?: ExcludedDays;
 	filteredDiaperChanges: DiaperChange[];
 	primaryRange: DateRange;
 	products: DiaperProduct[];
@@ -28,6 +30,7 @@ interface DiaperActivityProps {
 export default function DiaperActivity({
 	className,
 	diaperChanges,
+	excludedDays,
 	filteredDiaperChanges,
 	primaryRange,
 	products,
@@ -75,6 +78,7 @@ export default function DiaperActivity({
 							<DiaperPottyActivityChart
 								className="px-4 pb-4"
 								diaperChanges={diaperChanges}
+								excludedDays={excludedDays}
 								primaryRange={primaryRange}
 								secondaryRange={secondaryRange}
 							/>
@@ -85,6 +89,7 @@ export default function DiaperActivity({
 							<DiaperCostChart
 								className="px-4 pb-4"
 								diaperChanges={diaperChanges}
+								excludedDays={excludedDays}
 								primaryRange={primaryRange}
 								products={products}
 								secondaryRange={secondaryRange}
@@ -104,7 +109,10 @@ export default function DiaperActivity({
 					<TabsContent className="mt-0" value="yearly">
 						<DeferredSection fallback={<Skeleton className="h-64 px-4 pb-4" />}>
 							<div className="px-4 pb-4">
-								<DiaperYearlyActivity diaperChanges={diaperChanges} />
+								<DiaperYearlyActivity
+									diaperChanges={diaperChanges}
+									excludedDays={excludedDays}
+								/>
 							</div>
 						</DeferredSection>
 					</TabsContent>

@@ -1,6 +1,7 @@
 'use client';
 
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
+import type { ExcludedDays } from '../utils/excluded-days';
 import { cn } from 'cn';
 import { format } from 'date-fns';
 import { Info } from 'lucide-react';
@@ -28,6 +29,7 @@ import { calculateReusableSavingsMetrics } from '../utils/reusable-savings';
 interface ReusableSavingsCardProps {
 	allDiaperChanges: DiaperChange[];
 	className?: string;
+	excludedDays?: ExcludedDays;
 	products: DiaperProduct[];
 }
 
@@ -61,6 +63,7 @@ function createProductById(products: DiaperProduct[]) {
 export default function ReusableSavingsCard({
 	allDiaperChanges,
 	className,
+	excludedDays,
 	products,
 }: ReusableSavingsCardProps) {
 	const [currency] = useCurrency();
@@ -68,8 +71,13 @@ export default function ReusableSavingsCard({
 
 	const productById = useMemo(() => createProductById(products), [products]);
 	const metrics = useMemo(
-		() => calculateReusableSavingsMetrics(allDiaperChanges, productById),
-		[allDiaperChanges, productById],
+		() =>
+			calculateReusableSavingsMetrics(
+				allDiaperChanges,
+				productById,
+				excludedDays,
+			),
+		[allDiaperChanges, productById, excludedDays],
 	);
 	if (!metrics) return null;
 	const breakEvenLabel = metrics.breakEvenDate

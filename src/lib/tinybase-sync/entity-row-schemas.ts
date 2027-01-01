@@ -5,6 +5,7 @@ import type { FeedingSession } from '@/types/feeding';
 import type { GrowthMeasurement } from '@/types/growth';
 import type { Profile } from '@/types/profile';
 import type { PumpingSession } from '@/types/pumping';
+import type { StatisticsExclusion } from '@/types/statistics-exclusion';
 import type { Tooth } from '@/types/teething';
 import {
 	diaperChangeDataSchema,
@@ -16,6 +17,7 @@ import { feedingSessionDataSchema } from '@/types/feeding';
 import { growthMeasurementDataSchema } from '@/types/growth';
 import { profileDataSchema } from '@/types/profile';
 import { pumpingSessionDataSchema } from '@/types/pumping';
+import { statisticsExclusionDataSchema } from '@/types/statistics-exclusion';
 import { toothDataSchema } from '@/types/teething';
 import { TABLE_IDS } from './constants';
 import { toRow } from './migration-utils';
@@ -110,6 +112,12 @@ export function sanitizeProfileForStore(profile: Profile): SanitizedRow | null {
 	return sanitizeRowWithSchema({ ...profile }, profileDataSchema);
 }
 
+export function sanitizeStatisticsExclusionForStore(
+	exclusion: StatisticsExclusion,
+): SanitizedRow | null {
+	return sanitizeRowWithSchema({ ...exclusion }, statisticsExclusionDataSchema);
+}
+
 export function sanitizeImportedRow(
 	tableId: string,
 	row: InputRow,
@@ -148,6 +156,12 @@ export function sanitizeImportedRow(
 
 	if (tableId === TABLE_IDS.PROFILES) {
 		return sanitizeRowWithSchema(row, profileDataSchema);
+	}
+
+	if (tableId === TABLE_IDS.STATISTICS_EXCLUSIONS) {
+		return getProfileId(row)
+			? sanitizeRowWithSchema(row, statisticsExclusionDataSchema)
+			: null;
 	}
 
 	return undefined;

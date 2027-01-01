@@ -1,4 +1,5 @@
 import type { FeedingSession } from '@/types/feeding';
+import type { ExcludedDays } from '../utils/excluded-days';
 import { differenceInSeconds } from 'date-fns';
 import { useMemo } from 'react';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
@@ -7,11 +8,15 @@ import StatsCard, { StatHeadline } from './stats-card';
 
 interface TimeBetweenStatsProps {
 	comparisonSessions?: FeedingSession[];
+	excludedDays?: ExcludedDays;
 	sessions: FeedingSession[];
 }
 
-function calculateAvgTimeBetween(sessions: FeedingSession[]) {
-	if (sessions.length <= 1) return 0;
+function calculateAvgTimeBetween(
+	sessions: FeedingSession[],
+	excludedDays?: ExcludedDays,
+) {
+	if (sessions.length <= 1) return null;
 
 	// Sort sessions by start time (newest first)
 	const sortedSessions = [...sessions].sort(
@@ -21,8 +26,17 @@ function calculateAvgTimeBetween(sessions: FeedingSession[]) {
 	// Calculate average time between feedings
 	let totalTimeBetween = 0;
 	let timeBetweenCount = 0;
+	let hasObservedGap = false;
 
 	for (let i = 1; i < sortedSessions.length; i++) {
+		if (
+			excludedDays?.overlaps(
+				sortedSessions[i].startTime,
+				sortedSessions[i - 1].startTime,
+			)
+		)
+			continue;
+		hasObservedGap = true;
 		const timeBetween = Math.abs(
 			differenceInSeconds(
 				new Date(sortedSessions[i].startTime),
@@ -36,22 +50,27 @@ function calculateAvgTimeBetween(sessions: FeedingSession[]) {
 		}
 	}
 
-	return timeBetweenCount > 0
-		? Math.abs(totalTimeBetween / timeBetweenCount)
-		: 0;
+	if (!hasObservedGap) return null;
+	return timeBetweenCount > 0 ? totalTimeBetween / timeBetweenCount : 0;
 }
 
 export default function TimeBetweenStats({
 	comparisonSessions,
+	excludedDays,
 	sessions = [],
 }: TimeBetweenStatsProps) {
-	const avgTime = useMemo(() => calculateAvgTimeBetween(sessions), [sessions]);
+	const avgTime = useMemo(
+		() => calculateAvgTimeBetween(sessions, excludedDays),
+		[sessions, excludedDays],
+	);
 	const prevAvgTime = useMemo(
 		() =>
-			comparisonSessions ? calculateAvgTimeBetween(comparisonSessions) : null,
-		[comparisonSessions],
+			comparisonSessions
+				? calculateAvgTimeBetween(comparisonSessions, excludedDays)
+				: null,
+		[comparisonSessions, excludedDays],
 	);
-	if (sessions.length <= 1) return null;
+	if (avgTime === null) return null;
 
 	return (
 		<StatsCard
@@ -63,7 +82,6 @@ export default function TimeBetweenStats({
 		>
 			<StatHeadline
 				comparison={
-					// TODO: prevAvgTime hides comparison when previous value is 0
 					prevAvgTime ? (
 						<ComparisonValue
 							current={avgTime}

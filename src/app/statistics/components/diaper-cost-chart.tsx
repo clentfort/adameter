@@ -1,7 +1,8 @@
 'use client';
 
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
-import { eachDayOfInterval, format } from 'date-fns';
+import type { ExcludedDays } from '../utils/excluded-days';
+import { eachDayOfInterval } from 'date-fns';
 import { fbs, fbt } from 'fbtee';
 import { useMemo } from 'react';
 import { bucketByDay } from '@/app/statistics/utils/bucket-by-day';
@@ -9,10 +10,13 @@ import { resolveChartStartDate } from '@/app/statistics/utils/resolve-chart-star
 import BarChart from '@/components/charts/bar-chart';
 import { useCurrency } from '@/hooks/use-currency';
 import { useShowComparisonCharts } from '@/hooks/use-show-comparison-charts';
+import { getChartDayMasks } from '../utils/chart-day-masks';
+import ChartExclusionNote from './chart-exclusion-note';
 
 interface DiaperCostChartProps {
 	className?: string;
 	diaperChanges: DiaperChange[];
+	excludedDays?: ExcludedDays;
 	primaryRange: { from: Date; to: Date };
 	products: DiaperProduct[];
 	secondaryRange?: { from: Date; to: Date };
@@ -21,6 +25,7 @@ interface DiaperCostChartProps {
 export default function DiaperCostChart({
 	className,
 	diaperChanges,
+	excludedDays,
 	primaryRange,
 	products,
 	secondaryRange,
@@ -33,109 +38,120 @@ export default function DiaperCostChart({
 		[products],
 	);
 
-	const { datasets, labels } = useMemo(() => {
-		const effectivePrimaryFrom = resolveChartStartDate(
-			primaryRange.from,
-			diaperChanges,
-			(c) => c.timestamp,
-		);
-
-		const primaryDays = eachDayOfInterval({
-			end: primaryRange.to,
-			start: effectivePrimaryFrom,
-		});
-
-		const labels = primaryDays.map((day) => format(day, 'MMM d'));
-
-		const productOrder = new Set<string>();
-
-		const primaryBucketsByProduct = bucketByDay(
-			diaperChanges,
-			primaryDays,
-			(c) => c.timestamp,
-			() => new Map<string, number>(),
-			(accMap, change) => {
-				if (!change.diaperProductId) return;
-				const product = productById.get(change.diaperProductId);
-				if (!product || !product.costPerDiaper) return;
-				productOrder.add(product.id);
-				accMap.set(
-					product.id,
-					(accMap.get(product.id) || 0) + product.costPerDiaper,
-				);
-			},
-		);
-
-		// Map of productId -> Array of daily costs
-		const primaryDataByProduct = new Map<string, number[]>();
-		for (const productId of productOrder) {
-			primaryDataByProduct.set(
-				productId,
-				new Array(primaryDays.length).fill(0),
-			);
-		}
-
-		primaryBucketsByProduct.forEach((dayMap, dayIndex) => {
-			dayMap.forEach((cost, productId) => {
-				const data = primaryDataByProduct.get(productId);
-				if (data) data[dayIndex] = cost;
-			});
-		});
-
-		const datasets = [];
-
-		// Primary datasets (one per product)
-		primaryDataByProduct.forEach((data, productId) => {
-			const product = productById.get(productId)!;
-			datasets.push({
-				backgroundColor: product.color || '#10b981',
-				data,
-				label: product.name,
-				stack: 'primary',
-			});
-		});
-
-		// Secondary/Comparison (Simplified to total cost for comparison to keep it readable)
-		if (secondaryRange && showComparisonCharts) {
-			const secondaryDays = eachDayOfInterval({
-				end: secondaryRange.to,
-				start: secondaryRange.from,
-			});
-
-			const secondaryBuckets = bucketByDay(
+	const { datasets, hasPrimaryExclusions, hasSecondaryExclusions, labels } =
+		useMemo(() => {
+			const effectivePrimaryFrom = resolveChartStartDate(
+				primaryRange.from,
 				diaperChanges,
-				secondaryDays,
 				(c) => c.timestamp,
-				() => ({ cost: 0 }),
-				(acc, change) => {
+			);
+
+			const primaryDays = eachDayOfInterval({
+				end: primaryRange.to,
+				start: effectivePrimaryFrom,
+			});
+			const secondaryDays =
+				secondaryRange && showComparisonCharts
+					? eachDayOfInterval({
+							end: secondaryRange.to,
+							start: secondaryRange.from,
+						})
+					: [];
+			const {
+				hasPrimaryExclusions,
+				hasSecondaryExclusions,
+				labels,
+				primaryMask,
+				secondaryMask,
+			} = getChartDayMasks(primaryDays, secondaryDays, excludedDays);
+
+			const productOrder = new Set<string>();
+
+			const primaryBucketsByProduct = bucketByDay(
+				diaperChanges,
+				primaryDays,
+				(c) => c.timestamp,
+				() => new Map<string, number>(),
+				(accMap, change) => {
 					if (!change.diaperProductId) return;
 					const product = productById.get(change.diaperProductId);
 					if (!product || !product.costPerDiaper) return;
-					acc.cost += product.costPerDiaper;
+					productOrder.add(product.id);
+					accMap.set(
+						product.id,
+						(accMap.get(product.id) || 0) + product.costPerDiaper,
+					);
 				},
 			);
 
-			const secondaryData = secondaryBuckets.map((b) => -b.cost);
+			// Map of productId -> Array of daily costs
+			const primaryDataByProduct = new Map<string, number[]>();
+			for (const productId of productOrder) {
+				primaryDataByProduct.set(
+					productId,
+					new Array(primaryDays.length).fill(0),
+				);
+			}
 
-			datasets.push({
-				backgroundColor: '#94a3b8', // slate-400
-				data: secondaryData,
-				label: fbs(
-					'Daily Cost (Prev)',
-					'Label for comparison daily cost in chart',
-				),
-				stack: 'comparison',
+			primaryBucketsByProduct.forEach((dayMap, dayIndex) => {
+				dayMap.forEach((cost, productId) => {
+					const data = primaryDataByProduct.get(productId);
+					if (data) data[dayIndex] = cost;
+				});
 			});
-		}
 
-		return { datasets, labels };
-	}, [
-		diaperChanges,
-		primaryRange,
-		secondaryRange,
-		productById,
-		showComparisonCharts,
-	]);
+			const datasets = [];
+
+			// Primary datasets (one per product)
+			primaryDataByProduct.forEach((data, productId) => {
+				const product = productById.get(productId)!;
+				datasets.push({
+					backgroundColor: product.color || '#10b981',
+					data: data.map((cost, index) => (primaryMask[index] ? null : cost)),
+					label: product.name,
+					stack: 'primary',
+				});
+			});
+
+			// Secondary/Comparison (Simplified to total cost for comparison to keep it readable)
+			if (secondaryDays.length) {
+				const secondaryBuckets = bucketByDay(
+					diaperChanges,
+					secondaryDays,
+					(c) => c.timestamp,
+					() => ({ cost: 0 }),
+					(acc, change) => {
+						if (!change.diaperProductId) return;
+						const product = productById.get(change.diaperProductId);
+						if (!product || !product.costPerDiaper) return;
+						acc.cost += product.costPerDiaper;
+					},
+				);
+
+				const secondaryData = secondaryBuckets.map((b, index) =>
+					secondaryMask[index] ? null : -b.cost,
+				);
+
+				datasets.push({
+					backgroundColor: '#94a3b8', // slate-400
+					data: secondaryData,
+					label: fbs(
+						'Daily Cost (Prev)',
+						'Label for comparison daily cost in chart',
+					),
+					stack: 'comparison',
+				});
+			}
+
+			return { datasets, hasPrimaryExclusions, hasSecondaryExclusions, labels };
+		}, [
+			diaperChanges,
+			primaryRange,
+			secondaryRange,
+			productById,
+			showComparisonCharts,
+			excludedDays,
+		]);
 
 	return (
 		<div className={className}>
@@ -165,6 +181,10 @@ export default function DiaperCostChart({
 					'Y-axis label for diaper cost chart',
 				)}
 				yAxisUnit=""
+			/>
+			<ChartExclusionNote
+				primary={hasPrimaryExclusions}
+				secondary={hasSecondaryExclusions}
 			/>
 		</div>
 	);

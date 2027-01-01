@@ -1,3 +1,4 @@
+import type { ExcludedDays } from '../utils/excluded-days';
 import { cn } from 'cn';
 import {
 	differenceInCalendarWeeks,
@@ -11,13 +12,18 @@ import {
 	startOfWeek,
 	subYears,
 } from 'date-fns';
+import { fbs } from 'fbtee';
 import { useMemo } from 'react';
 
 interface YearlyActivityHeatMapProps {
 	className?: string;
 	dates: string[];
+	excludedDays?: ExcludedDays;
 	palette?: 'diaper' | 'feeding';
 }
+
+const excludedCellClass =
+	'border-dashed border-muted-foreground/70 bg-transparent';
 
 const CONTRIBUTION_PALETTES = {
 	diaper: {
@@ -118,16 +124,18 @@ function calculateCells(
 	countsByDate: Map<string, number>,
 	todayKey: string,
 	maxCount: number,
+	excludedDays?: ExcludedDays,
 ) {
 	return eachDayOfInterval({ end: gridEnd, start: gridStart }).map((day) => {
 		const key = format(day, 'yyyy-MM-dd');
 		const count = countsByDate.get(key) ?? 0;
+		const excluded = excludedDays?.contains(key) ?? false;
 		return {
-			count,
+			excluded,
 			isToday: key === todayKey,
 			key,
 			level: getContributionLevel(count, maxCount),
-			title: `${format(day, 'PPP')}: ${count}`,
+			title: `${format(day, 'PPP')}: ${excluded ? fbs('Excluded', 'Tooltip for excluded days in the yearly activity calendar') : count}`,
 		};
 	});
 }
@@ -135,6 +143,7 @@ function calculateCells(
 export default function YearlyActivityHeatMap({
 	className,
 	dates,
+	excludedDays,
 	palette = 'feeding',
 }: YearlyActivityHeatMapProps) {
 	const { levelClasses, todayRingClass } = CONTRIBUTION_PALETTES[palette];
@@ -155,8 +164,16 @@ export default function YearlyActivityHeatMap({
 	);
 	const todayKey = format(now, 'yyyy-MM-dd');
 	const cells = useMemo(
-		() => calculateCells(gridStart, gridEnd, countsByDate, todayKey, maxCount),
-		[gridEnd, gridStart, countsByDate, todayKey, maxCount],
+		() =>
+			calculateCells(
+				gridStart,
+				gridEnd,
+				countsByDate,
+				todayKey,
+				maxCount,
+				excludedDays,
+			),
+		[gridEnd, gridStart, countsByDate, todayKey, maxCount, excludedDays],
 	);
 
 	return (
@@ -184,7 +201,7 @@ export default function YearlyActivityHeatMap({
 							<div
 								className={cn(
 									'h-3 w-3 rounded-[3px] border transition-colors',
-									levelClasses[cell.level],
+									cell.excluded ? excludedCellClass : levelClasses[cell.level],
 									cell.isToday && todayRingClass,
 								)}
 								data-testid={`yearly-cell-${cell.key}`}
@@ -209,6 +226,17 @@ export default function YearlyActivityHeatMap({
 					<fbt desc="Legend maximum activity label">More</fbt>
 				</span>
 			</div>
+			{cells.some((cell) => cell.excluded) && (
+				<div className="mt-1 flex items-center justify-end gap-2 text-xs">
+					<span
+						aria-hidden="true"
+						className={cn('h-3 w-3 rounded-[3px] border', excludedCellClass)}
+					/>
+					<fbt desc="Legend for excluded days in the yearly activity calendar">
+						Excluded days
+					</fbt>
+				</div>
+			)}
 		</div>
 	);
 }

@@ -1,12 +1,26 @@
-import { differenceInDays } from 'date-fns';
+import type { ExcludedDays } from './excluded-days';
+import { differenceInCalendarDays } from 'date-fns';
 
-/** Number of calendar days covered by the timestamps, inclusive; never less than 1. */
+/** Number of included calendar days spanned by the timestamps, inclusive. */
 export function getDaySpan(
 	timestamps: readonly (string | number | Date)[],
+	excludedDays?: ExcludedDays,
 ): number {
-	if (timestamps.length === 0) return 1;
-	const times = timestamps.map((t) => new Date(t).getTime());
-	const oldest = new Date(Math.min(...times));
-	const newest = new Date(Math.max(...times));
-	return Math.max(1, differenceInDays(newest, oldest) + 1);
+	let first = Infinity;
+	let last = -Infinity;
+	for (const timestamp of timestamps) {
+		const time = new Date(timestamp).getTime();
+		if (!Number.isFinite(time)) continue;
+		first = Math.min(time, first);
+		last = Math.max(time, last);
+	}
+	if (first > last) return 1;
+	const oldest = new Date(first);
+	const newest = new Date(last);
+	return Math.max(
+		1,
+		differenceInCalendarDays(newest, oldest) +
+			1 -
+			(excludedDays?.countBetween(oldest, newest) ?? 0),
+	);
 }
