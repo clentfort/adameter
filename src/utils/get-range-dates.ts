@@ -1,4 +1,10 @@
-import { differenceInDays, endOfDay, startOfDay, subDays } from 'date-fns';
+import {
+	differenceInCalendarDays,
+	endOfDay,
+	parseISO,
+	startOfDay,
+	subDays,
+} from 'date-fns';
 
 export type TimeRange = '7' | '14' | '30' | 'all' | 'custom';
 
@@ -10,38 +16,40 @@ export interface DateRange {
 export function getRangeDates(
 	timeRange: TimeRange,
 	customRange?: { from: string; to: string },
+	now = new Date(),
 ): { primary: DateRange; secondary?: DateRange } {
-	const now = new Date();
 	let primary: DateRange;
 	let secondary: DateRange | undefined;
 
 	if (timeRange === 'all') {
 		primary = {
 			from: new Date(0), // Beginning of time
-			to: now,
+			to: endOfDay(now),
 		};
 		return { primary };
 	}
 
 	if (timeRange === 'custom' && customRange) {
 		primary = {
-			from: startOfDay(new Date(customRange.from)),
-			to: endOfDay(new Date(customRange.to)),
+			from: startOfDay(parseISO(customRange.from)),
+			to: endOfDay(parseISO(customRange.to)),
 		};
-		const daysDiff = differenceInDays(primary.to, primary.from) + 1;
-		secondary = {
-			from: subDays(primary.from, daysDiff),
-			to: subDays(primary.to, daysDiff),
-		};
+		const daysDiff = differenceInCalendarDays(primary.to, primary.from) + 1;
+		if (daysDiff > 0) {
+			secondary = {
+				from: startOfDay(subDays(primary.from, daysDiff)),
+				to: endOfDay(subDays(primary.from, 1)),
+			};
+		}
 	} else {
-		const daysToLookBack = Number.parseInt(timeRange as string);
+		const daysToLookBack = Number(timeRange);
 		primary = {
-			from: startOfDay(subDays(now, daysToLookBack - 1)),
-			to: endOfDay(now),
+			from: startOfDay(subDays(now, daysToLookBack)),
+			to: endOfDay(subDays(now, 1)),
 		};
 		secondary = {
-			from: subDays(primary.from, daysToLookBack),
-			to: subDays(primary.to, daysToLookBack),
+			from: startOfDay(subDays(primary.from, daysToLookBack)),
+			to: endOfDay(subDays(primary.from, 1)),
 		};
 	}
 

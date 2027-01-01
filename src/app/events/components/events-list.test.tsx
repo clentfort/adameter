@@ -23,6 +23,7 @@ function createStoreWithEvents(events: Event[]) {
 		const row: Record<string, boolean | number | string> = {
 			color: event.color ?? '#6366f1',
 			endDate: event.endDate ?? '',
+			excludeFromRecords: event.excludeFromRecords ?? false,
 			notes: event.notes ?? '',
 			startDate: event.startDate,
 			title: event.title,
@@ -108,6 +109,7 @@ describe('EventsList', () => {
 			{
 				color: '#10b981',
 				endDate: '2024-01-18T10:00:00Z',
+				excludeFromRecords: true,
 				id: 'event-2',
 				startDate: '2024-01-15T09:00:00Z',
 				title: 'Flu Illness',
@@ -130,6 +132,7 @@ describe('EventsList', () => {
 		expect(screen.getByText('Vaccination')).toBeInTheDocument();
 		expect(screen.getByText('Vaccination details notes')).toBeInTheDocument();
 
+		expect(screen.getByText('Excluded from records')).toBeVisible();
 		expect(screen.getByText('Flu Illness')).toBeInTheDocument();
 		expect(screen.getAllByText(/15\.01\.2024/)).toHaveLength(2);
 		expect(screen.getByText(/18\.01\.2024/)).toBeInTheDocument();

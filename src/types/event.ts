@@ -1,7 +1,9 @@
+import { addHours, endOfDay, min } from 'date-fns';
 import { z } from 'zod';
 import { baseEntitySchema } from './base-entity';
 import {
 	locationFormFields,
+	optionalBooleanCell,
 	optionalNumberCell,
 	optionalStringCell,
 	parseLocationFormFields,
@@ -13,6 +15,7 @@ const eventTypeSchema = z.enum(['point', 'period']);
 const eventSharedSchema = z.object({
 	color: optionalStringCell, // Optional color for the event
 	endDate: optionalStringCell, // ISO string, optional for ongoing events
+	excludeFromRecords: optionalBooleanCell,
 	locationLatitude: optionalNumberCell,
 	locationLongitude: optionalNumberCell,
 	notes: optionalStringCell,
@@ -25,6 +28,7 @@ export const eventFormSchema = z.object({
 	color: requiredNameField,
 	endDate: z.string(),
 	endTime: z.string(),
+	excludeFromRecords: z.boolean(),
 	hasEndDate: z.boolean(),
 	...locationFormFields,
 	notes: z.string(),
@@ -43,12 +47,13 @@ export const eventFormToDataSchema = eventFormSchema.transform((values) => {
 		: undefined;
 
 	if (endDateTime && endDateTime <= startDateTime) {
-		endDateTime = new Date(startDateTime.getTime() + 3_600_000);
+		endDateTime = min([addHours(startDateTime, 1), endOfDay(startDateTime)]);
 	}
 
 	return eventSharedSchema.parse({
 		color: values.color,
 		endDate: endDateTime?.toISOString(),
+		excludeFromRecords: values.excludeFromRecords,
 		...parseLocationFormFields(values),
 		notes: values.notes,
 		startDate: startDateTime.toISOString(),

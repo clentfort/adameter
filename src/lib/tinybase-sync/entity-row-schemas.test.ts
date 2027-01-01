@@ -33,6 +33,7 @@ describe('entity row schemas', () => {
 		expect(
 			sanitizeEventForStore({
 				color: '#123456',
+				excludeFromRecords: true,
 				id: 'event-1',
 				notes: '  milestone  ',
 				startDate: '2026-03-07T08:00:00.000Z',
@@ -41,6 +42,7 @@ describe('entity row schemas', () => {
 			}),
 		).toEqual({
 			color: '#123456',
+			excludeFromRecords: true,
 			notes: 'milestone',
 			startDate: '2026-03-07T08:00:00.000Z',
 			title: 'Checkup',
@@ -199,12 +201,14 @@ describe('entity row schemas', () => {
 		// EVENTS
 		expect(
 			sanitizeImportedRow(TABLE_IDS.EVENTS, {
+				excludeFromRecords: true,
 				id: 'event-1',
 				startDate: '2026-03-07T08:00:00.000Z',
 				title: 'Checkup',
 				type: 'point',
 			}),
 		).toEqual({
+			excludeFromRecords: true,
 			startDate: '2026-03-07T08:00:00.000Z',
 			title: 'Checkup',
 			type: 'point',

@@ -46,6 +46,7 @@ function getDefaultValues(event: Event | undefined): EventFormValues {
 		color: event?.color ?? COLORS[0],
 		endDate: dateToDateInputValue(event?.endDate ?? new Date()),
 		endTime: dateToTimeInputValue(event?.endDate ?? new Date()),
+		excludeFromRecords: event?.excludeFromRecords ?? false,
 		hasEndDate: !!event?.endDate,
 		locationLatitude: event?.locationLatitude?.toString() ?? '',
 		locationLongitude: event?.locationLongitude?.toString() ?? '',
@@ -79,6 +80,7 @@ export default function EventForm({
 	const eventType = watch('type');
 	const hasEndDate = watch('hasEndDate');
 	const color = watch('color');
+	const excludeFromRecords = watch('excludeFromRecords');
 	const locationLatitude = watch('locationLatitude');
 	const locationLongitude = watch('locationLongitude');
 
@@ -93,6 +95,7 @@ export default function EventForm({
 			...event,
 			color: parsedValues.color,
 			endDate: parsedValues.endDate,
+			excludeFromRecords: parsedValues.excludeFromRecords,
 			id: event?.id || nanoid(),
 			locationLatitude: latitude,
 			locationLongitude: longitude,
@@ -108,6 +111,7 @@ export default function EventForm({
 
 	return (
 		<EntityFormDialog
+			contentClassName="max-h-[calc(100dvh-2rem)] overflow-y-auto"
 			form={form}
 			onClose={onClose}
 			onSave={handleSave}
@@ -236,6 +240,33 @@ export default function EventForm({
 						)}
 					</>
 				)}
+
+				<div className="flex items-start gap-3 border-t pt-4">
+					<div className="min-w-0 flex-1 space-y-1">
+						<Label htmlFor="exclude-from-records">
+							<fbt desc="Event switch label for leaving out its days when calculating statistics records">
+								Exclude from records
+							</fbt>
+						</Label>
+						<p
+							className="text-xs text-muted-foreground"
+							id="exclude-from-records-description"
+						>
+							<fbt desc="Explain that the event's calendar days are only excluded from records, not regular statistics or logs">
+								Skip these days for records only. Charts, averages and entries
+								stay unchanged.
+							</fbt>
+						</p>
+					</div>
+					<Switch
+						aria-describedby="exclude-from-records-description"
+						checked={excludeFromRecords}
+						id="exclude-from-records"
+						onCheckedChange={(checked) =>
+							setValue('excludeFromRecords', checked, { shouldDirty: true })
+						}
+					/>
+				</div>
 
 				<div className="space-y-2">
 					<Label htmlFor="color">

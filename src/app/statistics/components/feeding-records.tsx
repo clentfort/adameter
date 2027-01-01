@@ -1,4 +1,5 @@
 import type { FeedingSession } from '@/types/feeding';
+import type { RecordExclusions } from '../utils/record-exclusions';
 import { format, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import {
@@ -10,12 +11,16 @@ import { groupByDay, maxEntry, minEntry } from '../utils/group-by-day';
 import { RecordCard } from './record-card';
 
 interface FeedingRecordsProps {
+	birthDateKey?: string;
+	recordExclusions?: RecordExclusions;
 	sessions: readonly FeedingSession[];
 }
 
 function calculateFeedingStats(
 	sessions: readonly FeedingSession[],
 	todayKey: string,
+	birthDateKey?: string,
+	recordExclusions?: RecordExclusions,
 ) {
 	const sessionsByDay = groupByDay(
 		sessions,
@@ -42,9 +47,12 @@ function calculateFeedingStats(
 		};
 
 	const mostSessions = maxEntry(sessionsByDay, (val) => val.count);
-	const fewestSessions = minEntry(sessionsByDay, (val) => val.count);
+	const minimumCandidates = [...sessionsByDay].filter(
+		([day]) => day !== birthDateKey,
+	);
+	const fewestSessions = minEntry(minimumCandidates, (val) => val.count);
 	const longestDuration = maxEntry(sessionsByDay, (val) => val.duration);
-	const shortestDuration = minEntry(sessionsByDay, (val) => val.duration);
+	const shortestDuration = minEntry(minimumCandidates, (val) => val.duration);
 
 	// Calculate longest gap between two sessions
 	const sortedSessions = [...sessions].sort((a, b) =>
@@ -55,6 +63,13 @@ function calculateFeedingStats(
 	for (let i = 1; i < sortedSessions.length; i++) {
 		const previousSession = sortedSessions[i - 1];
 		const currentSession = sortedSessions[i];
+		if (
+			recordExclusions?.overlaps(
+				previousSession.startTime,
+				currentSession.startTime,
+			)
+		)
+			continue;
 		const previousEnd = new Date(previousSession.endTime).getTime();
 		const currentStart = new Date(currentSession.startTime).getTime();
 		const gap = (currentStart - previousEnd) / 1000;
@@ -74,7 +89,11 @@ function calculateFeedingStats(
 	};
 }
 
-export default function FeedingRecords({ sessions = [] }: FeedingRecordsProps) {
+export default function FeedingRecords({
+	birthDateKey,
+	recordExclusions,
+	sessions = [],
+}: FeedingRecordsProps) {
 	const todayKey = format(new Date(), 'yyyy-MM-dd');
 
 	// Group sessions by day
@@ -85,18 +104,12 @@ export default function FeedingRecords({ sessions = [] }: FeedingRecordsProps) {
 		mostSessions,
 		shortestDuration,
 	} = useMemo(
-		() => calculateFeedingStats(sessions, todayKey),
-		[sessions, todayKey],
+		() =>
+			calculateFeedingStats(sessions, todayKey, birthDateKey, recordExclusions),
+		[sessions, todayKey, birthDateKey, recordExclusions],
 	);
 
-	if (
-		sessions.length === 0 ||
-		!mostSessions ||
-		!fewestSessions ||
-		!longestDuration ||
-		!shortestDuration
-	)
-		return null;
+	if (!mostSessions || !longestDuration) return null;
 
 	return (
 		<>
@@ -120,15 +133,17 @@ export default function FeedingRecords({ sessions = [] }: FeedingRecordsProps) {
 				}
 				value={mostSessions[1].count}
 			/>
-			<RecordCard
-				date={parseISO(fewestSessions[0])}
-				title={
-					<fbt desc="Title for the day with the fewest feeding sessions">
-						Fewest feedings in a day
-					</fbt>
-				}
-				value={fewestSessions[1].count}
-			/>
+			{fewestSessions && (
+				<RecordCard
+					date={parseISO(fewestSessions[0])}
+					title={
+						<fbt desc="Title for the day with the fewest feeding sessions">
+							Fewest feedings in a day
+						</fbt>
+					}
+					value={fewestSessions[1].count}
+				/>
+			)}
 			<RecordCard
 				date={parseISO(longestDuration[0])}
 				title={
@@ -138,15 +153,17 @@ export default function FeedingRecords({ sessions = [] }: FeedingRecordsProps) {
 				}
 				value={formatDurationAbbreviated(longestDuration[1].duration)}
 			/>
-			<RecordCard
-				date={parseISO(shortestDuration[0])}
-				title={
-					<fbt desc="Title for the day with the shortest total feeding duration">
-						Shortest feeding day
-					</fbt>
-				}
-				value={formatDurationAbbreviated(shortestDuration[1].duration)}
-			/>
+			{shortestDuration && (
+				<RecordCard
+					date={parseISO(shortestDuration[0])}
+					title={
+						<fbt desc="Title for the day with the shortest total feeding duration">
+							Shortest feeding day
+						</fbt>
+					}
+					value={formatDurationAbbreviated(shortestDuration[1].duration)}
+				/>
+			)}
 		</>
 	);
 }

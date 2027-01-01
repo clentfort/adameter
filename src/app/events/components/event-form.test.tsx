@@ -50,6 +50,11 @@ describe('EventForm', () => {
 
 		const notesInput = screen.getByLabelText(/description \(optional\)/i);
 		await user.type(notesInput, 'First dose');
+		const exclude = screen.getByRole('switch', {
+			name: 'Exclude from records',
+		});
+		expect(exclude).not.toBeChecked();
+		await user.click(exclude);
 
 		// Select a color swatch button
 		const colorButtons = screen.getAllByRole('button', { name: /farbe/i });
@@ -67,6 +72,7 @@ describe('EventForm', () => {
 		const savedEvent = mockOnSave.mock.calls[0][0] as Event;
 		expect(savedEvent.title).toBe('Vaccination');
 		expect(savedEvent.notes).toBe('First dose');
+		expect(savedEvent.excludeFromRecords).toBe(true);
 		expect(savedEvent.type).toBe('point');
 		expect(savedEvent.color).toBe('#ec4899');
 		expect(savedEvent.id).toBeDefined();
@@ -78,6 +84,7 @@ describe('EventForm', () => {
 		const existingEvent: Event = {
 			color: '#10b981',
 			endDate: '2024-01-18T10:00:00Z',
+			excludeFromRecords: true,
 			id: 'event-123',
 			notes: 'Existing notes',
 			startDate: '2024-01-15T10:00:00Z',
@@ -101,6 +108,12 @@ describe('EventForm', () => {
 		expect(screen.getByLabelText(/description \(optional\)/i)).toHaveValue(
 			'Existing notes',
 		);
+
+		const exclude = screen.getByRole('switch', {
+			name: 'Exclude from records',
+		});
+		expect(exclude).toBeChecked();
+		await user.click(exclude);
 
 		// Switch event type from period to point
 		const pointRadio = screen.getByTestId('point-event-radio');
@@ -132,6 +145,7 @@ describe('EventForm', () => {
 
 		const savedEvent = mockOnSave.mock.calls[0][0] as Event;
 		expect(savedEvent.id).toBe('event-123');
+		expect(savedEvent.excludeFromRecords).toBe(false);
 		expect(savedEvent.title).toBe('Existing Illness');
 		expect(savedEvent.type).toBe('period');
 		expect(savedEvent.color).toBe('#10b981');

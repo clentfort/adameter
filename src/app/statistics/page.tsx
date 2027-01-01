@@ -9,8 +9,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useDiaperChangesSnapshot } from '@/hooks/use-diaper-changes';
 import { useDiaperProductsSnapshot } from '@/hooks/use-diaper-products';
 import { useDiaperPurchasesSnapshot } from '@/hooks/use-diaper-purchases';
+import { useEventsSnapshot } from '@/hooks/use-events';
 import { useFeedingSessionsSnapshot } from '@/hooks/use-feeding-sessions';
 import { useGrowthMeasurementsSnapshot } from '@/hooks/use-growth-measurements';
+import { useProfile } from '@/hooks/use-profile';
 import { isBreastFeedingSession } from '@/types/feeding';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
 import {
@@ -39,8 +41,11 @@ import TimeRangePicker from './components/time-range-picker';
 import TotalDiaperChangesStats from './components/total-diaper-changes-stats';
 import TotalDurationStats from './components/total-duration-stats';
 import TotalFeedingsStats from './components/total-feedings-stats';
+import { useStatisticsDay } from './hooks/use-statistics-day';
 import { useStatisticsRangeData } from './hooks/use-statistics-range-data';
 import { getDisposableChanges } from './utils/diaper-savings';
+import { getDayKey } from './utils/group-by-day';
+import { getRecordExclusions } from './utils/record-exclusions';
 
 export default function StatisticsPage(): JSX.Element {
 	const diaperChanges = useDiaperChangesSnapshot();
@@ -56,6 +61,27 @@ export default function StatisticsPage(): JSX.Element {
 	);
 	const measurements = useGrowthMeasurementsSnapshot();
 	const sessions = useFeedingSessionsSnapshot();
+	const events = useEventsSnapshot();
+	const [profile] = useProfile();
+	const birthDateKey = getDayKey(profile?.dob) ?? getDayKey(profile?.birthday);
+	const dayStart = useStatisticsDay();
+	const todayKey = dateToDateInputValue(new Date(dayStart));
+	const recordExclusions = useMemo(
+		() => getRecordExclusions(events, todayKey),
+		[events, todayKey],
+	);
+	const recordSessions = useMemo(
+		() =>
+			sessions.filter(({ startTime }) => !recordExclusions.overlaps(startTime)),
+		[sessions, recordExclusions],
+	);
+	const recordDiaperChanges = useMemo(
+		() =>
+			diaperChanges.filter(
+				({ timestamp }) => !recordExclusions.overlaps(timestamp),
+			),
+		[diaperChanges, recordExclusions],
+	);
 
 	const [isPending, startTransition] = useTransition();
 	const [timeRange, setTimeRange] = useState<TimeRange>('7');
@@ -69,8 +95,9 @@ export default function StatisticsPage(): JSX.Element {
 			getRangeDates(
 				timeRange,
 				timeRange === 'custom' ? customRange : undefined,
+				new Date(dayStart),
 			),
-		[timeRange, customRange],
+		[timeRange, customRange, dayStart],
 	);
 
 	const {
@@ -169,7 +196,11 @@ export default function StatisticsPage(): JSX.Element {
 								/>
 							</DeferredSection>
 							<div className="grid grid-cols-2 gap-4 mt-4">
-								<FeedingRecords sessions={sessions} />
+								<FeedingRecords
+									birthDateKey={birthDateKey}
+									recordExclusions={recordExclusions}
+									sessions={recordSessions}
+								/>
 							</div>
 						</>
 					) : (
@@ -226,8 +257,14 @@ export default function StatisticsPage(): JSX.Element {
 							/>
 
 							<div className="grid grid-cols-2 gap-4 mt-4">
-								<DiaperRecords diaperChanges={diaperChanges} />
-								<PottyRecords diaperChanges={diaperChanges} />
+								<DiaperRecords
+									birthDateKey={birthDateKey}
+									diaperChanges={recordDiaperChanges}
+								/>
+								<PottyRecords
+									diaperChanges={recordDiaperChanges}
+									recordExclusions={recordExclusions}
+								/>
 							</div>
 						</>
 					) : (

@@ -5937,6 +5937,54 @@
           "variations": []
         }
       ]
+    },
+    "FgqeRO0owPmTZHCY7M+Hlg==": {
+      "description": "Event switch label for leaving out its days when calculating statistics records",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Exclude from records",
+          "variations": {}
+        }
+      ]
+    },
+    "14lEa/TYUdlckDtIMElNgQ==": {
+      "description": "Explain that the event's calendar days are only excluded from records, not regular statistics or logs",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Skip these days for records only. Charts, averages and entries stay unchanged.",
+          "variations": {}
+        }
+      ]
+    },
+    "bultext+AnfS3x4AF48Niw==": {
+      "description": "Note on an event whose dates do not count towards statistics records",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Excluded from records",
+          "variations": {}
+        }
+      ]
+    },
+    "sOxhlfoESjqlBtogl645og==": {
+      "description": "Note that preset statistics ranges use complete days and leave out today",
+      "tokens": [],
+      "types": [],
+      "status": "translated",
+      "translations": [
+        {
+          "translation": "Today not included",
+          "variations": {}
+        }
+      ]
     }
   }
 }

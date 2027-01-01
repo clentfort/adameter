@@ -9,12 +9,14 @@ function parseDay(dayKey: string): Date {
 }
 
 interface DiaperRecordsProps {
+	birthDateKey?: string;
 	diaperChanges: readonly DiaperChange[];
 }
 
 function calculateDiaperStats(
 	diaperChanges: readonly DiaperChange[],
 	todayKey: string,
+	birthDateKey?: string,
 ) {
 	const changesByDay = groupByDay(
 		diaperChanges,
@@ -28,25 +30,27 @@ function calculateDiaperStats(
 		return { fewestChanges: null, mostChanges: null };
 
 	const mostChanges = maxEntry(changesByDay);
-	const fewestChanges = minEntry(changesByDay);
+	const fewestChanges = minEntry(
+		[...changesByDay].filter(([day]) => day !== birthDateKey),
+	);
 
 	return { fewestChanges, mostChanges };
 }
 
 export default function DiaperRecords({
+	birthDateKey,
 	diaperChanges = [],
 }: DiaperRecordsProps) {
 	const todayKey = format(new Date(), 'yyyy-MM-dd');
 	// Group changes by day
 	const { fewestChanges, mostChanges } = useMemo(
-		() => calculateDiaperStats(diaperChanges, todayKey),
-		[diaperChanges, todayKey],
+		() => calculateDiaperStats(diaperChanges, todayKey, birthDateKey),
+		[diaperChanges, todayKey, birthDateKey],
 	);
 
-	if (diaperChanges.length === 0 || !mostChanges || !fewestChanges) return null;
+	if (!mostChanges) return null;
 
 	const mostChangesDate = parseDay(mostChanges[0]);
-	const fewestChangesDate = parseDay(fewestChanges[0]);
 
 	return (
 		<>
@@ -59,15 +63,17 @@ export default function DiaperRecords({
 				}
 				value={mostChanges[1]}
 			/>
-			<RecordCard
-				date={fewestChangesDate}
-				title={
-					<fbt desc="Title for the day with the fewest diaper changes">
-						Fewest diaper changes in a day
-					</fbt>
-				}
-				value={fewestChanges[1]}
-			/>
+			{fewestChanges && (
+				<RecordCard
+					date={parseDay(fewestChanges[0])}
+					title={
+						<fbt desc="Title for the day with the fewest diaper changes">
+							Fewest diaper changes in a day
+						</fbt>
+					}
+					value={fewestChanges[1]}
+				/>
+			)}
 		</>
 	);
 }
