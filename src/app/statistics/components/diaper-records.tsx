@@ -11,6 +11,7 @@ function parseDay(dayKey: string): Date {
 interface DiaperRecordsProps {
 	birthDateKey?: string;
 	diaperChanges: readonly DiaperChange[];
+	flat?: boolean;
 }
 
 function calculateDiaperStats(
@@ -40,6 +41,7 @@ function calculateDiaperStats(
 export default function DiaperRecords({
 	birthDateKey,
 	diaperChanges = [],
+	flat,
 }: DiaperRecordsProps) {
 	const todayKey = format(new Date(), 'yyyy-MM-dd');
 	// Group changes by day
@@ -56,6 +58,7 @@ export default function DiaperRecords({
 		<>
 			<RecordCard
 				date={mostChangesDate}
+				flat={flat}
 				title={
 					<fbt desc="Title for the day with the most diaper changes">
 						Most diaper changes in a day
@@ -66,6 +69,7 @@ export default function DiaperRecords({
 			{fewestChanges && (
 				<RecordCard
 					date={parseDay(fewestChanges[0])}
+					flat={flat}
 					title={
 						<fbt desc="Title for the day with the fewest diaper changes">
 							Fewest diaper changes in a day

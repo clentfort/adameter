@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { FeedingSession } from '@/types/feeding';
 import { format, parse } from 'date-fns';
 import { fbs } from 'fbtee';
@@ -14,6 +15,7 @@ import { HeatMapTooltip } from './heat-map-tooltip';
 
 interface HeatMapProps {
 	className?: string;
+	flat?: boolean;
 	sessions: FeedingSession[];
 }
 
@@ -105,7 +107,11 @@ function calculateDisplayIntervals(distribution: number[]) {
 	});
 }
 
-export default function HeatMap({ className, sessions = [] }: HeatMapProps) {
+export default function HeatMap({
+	className,
+	flat,
+	sessions = [],
+}: HeatMapProps) {
 	const [activeIndex, setActiveIndex] = useState<number | null>(null);
 	const [timeFormat] = useTimeFormat();
 	const [pointerX, setPointerX] = useState<number | null>(null);
@@ -165,20 +171,8 @@ export default function HeatMap({ className, sessions = [] }: HeatMapProps) {
 		activeIndex !== null ? displayIntervals[activeIndex] : null;
 
 	return (
-		<Card className={className}>
-			<CardHeader className="p-4 pb-2">
-				<CardTitle className="text-base">
-					<fbt desc="Title for the feeding distribution heat map">
-						Daily Feeding Distribution
-					</fbt>
-				</CardTitle>
-				<CardDescription>
-					<fbt desc="Description for the feeding distribution heat map">
-						Distribution of feeding times throughout the day
-					</fbt>
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="p-4 pt-0">
+		<HeatMapFrame className={className} flat={flat}>
+			<>
 				<div className="mt-6 mb-2 rounded-lg border border-border/70 bg-muted/20 p-3 dark:border-zinc-700/80 dark:bg-zinc-900/60">
 					<div className="relative h-16 mb-6">
 						<div
@@ -273,7 +267,48 @@ export default function HeatMap({ className, sessions = [] }: HeatMapProps) {
 						})}
 					</div>
 				</div>
-			</CardContent>
+			</>
+		</HeatMapFrame>
+	);
+}
+
+function HeatMapFrame({
+	children,
+	className,
+	flat,
+}: {
+	children: ReactNode;
+	className?: string;
+	flat?: boolean;
+}) {
+	if (flat) {
+		return (
+			<div className={className}>
+				<h3 className="font-medium">
+					<fbt desc="Feeding chart heading for distribution of feedings by hour">
+						Feeding times by hour
+					</fbt>
+				</h3>
+				{children}
+			</div>
+		);
+	}
+
+	return (
+		<Card className={className}>
+			<CardHeader className="p-4 pb-2">
+				<CardTitle className="text-base">
+					<fbt desc="Title for the feeding distribution heat map">
+						Daily Feeding Distribution
+					</fbt>
+				</CardTitle>
+				<CardDescription>
+					<fbt desc="Description for the feeding distribution heat map">
+						Distribution of feeding times throughout the day
+					</fbt>
+				</CardDescription>
+			</CardHeader>
+			<CardContent className="p-4 pt-0">{children}</CardContent>
 		</Card>
 	);
 }

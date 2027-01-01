@@ -36,6 +36,7 @@ export interface GrowthMetricCardProps {
 	data: Array<{ x: number; y: number }>;
 	datasetLabel: React.ReactNode;
 	emptyStateMessage: React.ReactNode;
+	flat?: boolean;
 	forecastAge?: number;
 	percentile: number | null;
 	range: RangePoint[];
@@ -92,6 +93,7 @@ export default function GrowthMetricCard({
 	data,
 	datasetLabel,
 	emptyStateMessage,
+	flat,
 	forecastAge,
 	percentile,
 	range,
@@ -102,6 +104,40 @@ export default function GrowthMetricCard({
 	xAxisType = 'linear',
 	yAxisLabel,
 }: GrowthMetricCardProps) {
+	const chart = (
+		<LineChart
+			backgroundColor={color.backgroundColor}
+			borderColor={color.borderColor}
+			data={data}
+			datasetLabel={datasetLabel}
+			emptyStateMessage={emptyStateMessage}
+			forecastDate={forecastAge}
+			rangeData={range}
+			rangeLabel={rangeLabel}
+			title={chartTitle}
+			xAxisLabel={xAxisLabel}
+			xAxisType={xAxisType}
+			yAxisLabel={yAxisLabel}
+			yAxisUnit={unit}
+		/>
+	);
+	if (flat) {
+		return (
+			<div className="space-y-2 border-t pt-3 first:border-t-0">
+				<h3 className="font-medium">{title}</h3>
+				{percentile !== null && (
+					<p className="text-sm text-muted-foreground">
+						<fbt desc="Latest child measurement percentile compared with children of the same age and sex">
+							Percentile:{' '}
+							<fbt:param name="percentile">{Math.round(percentile)}</fbt:param>
+						</fbt>
+					</p>
+				)}
+				{chart}
+			</div>
+		);
+	}
+
 	return (
 		<Card>
 			<CardHeader className="p-4 pb-2">
@@ -112,23 +148,7 @@ export default function GrowthMetricCard({
 					</CardAction>
 				)}
 			</CardHeader>
-			<CardContent className="p-4 pt-0">
-				<LineChart
-					backgroundColor={color.backgroundColor}
-					borderColor={color.borderColor}
-					data={data}
-					datasetLabel={datasetLabel}
-					emptyStateMessage={emptyStateMessage}
-					forecastDate={forecastAge}
-					rangeData={range}
-					rangeLabel={rangeLabel}
-					title={chartTitle}
-					xAxisLabel={xAxisLabel}
-					xAxisType={xAxisType}
-					yAxisLabel={yAxisLabel}
-					yAxisUnit={unit}
-				/>
-			</CardContent>
+			<CardContent className="p-4 pt-0">{chart}</CardContent>
 		</Card>
 	);
 }

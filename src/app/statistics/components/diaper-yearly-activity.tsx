@@ -8,10 +8,12 @@ import YearlyActivityHeatMap from './yearly-activity-heat-map';
 
 interface DiaperYearlyActivityProps {
 	diaperChanges: DiaperChange[];
+	flat?: boolean;
 }
 
 export default function DiaperYearlyActivity({
 	diaperChanges,
+	flat,
 }: DiaperYearlyActivityProps) {
 	const [showDiaper, setShowDiaper] = useState(true);
 	const [showPotty, setShowPotty] = useState(true);
@@ -36,25 +38,45 @@ export default function DiaperYearlyActivity({
 				<div className="flex items-center space-x-2">
 					<Checkbox
 						checked={showDiaper}
+						className={flat ? 'after:-inset-3.5' : undefined}
 						id="filter-diaper"
 						onCheckedChange={(checked) => setShowDiaper(!!checked)}
 					/>
-					<Label className="text-xs font-normal" htmlFor="filter-diaper">
+					<Label
+						className={
+							flat
+								? 'min-h-11 cursor-pointer text-sm font-normal'
+								: 'text-xs font-normal'
+						}
+						htmlFor="filter-diaper"
+					>
 						<fbt desc="Label for diaper activity checkbox">Diaper</fbt>
 					</Label>
 				</div>
 				<div className="flex items-center space-x-2">
 					<Checkbox
 						checked={showPotty}
+						className={flat ? 'after:-inset-3.5' : undefined}
 						id="filter-potty"
 						onCheckedChange={(checked) => setShowPotty(!!checked)}
 					/>
-					<Label className="text-xs font-normal" htmlFor="filter-potty">
+					<Label
+						className={
+							flat
+								? 'min-h-11 cursor-pointer text-sm font-normal'
+								: 'text-xs font-normal'
+						}
+						htmlFor="filter-potty"
+					>
 						<fbt desc="Label for potty activity checkbox">Potty</fbt>
 					</Label>
 				</div>
 			</div>
-			<YearlyActivityHeatMap dates={filteredDates} palette="diaper" />
+			<YearlyActivityHeatMap
+				className={flat ? 'px-0' : undefined}
+				dates={filteredDates}
+				palette="diaper"
+			/>
 		</div>
 	);
 }
