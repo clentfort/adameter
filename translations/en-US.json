@@ -7869,6 +7869,18 @@
         }
       ],
       "types": []
+    },
+    "Z8o9RdllWt3bhIFdtB4jGw==": {
+      "description": "Why a breast can't be used right now: another child is drinking from it",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{child} is feeding",
+          "variations": {}
+        }
+      ],
+      "types": []
     }
   }
 }

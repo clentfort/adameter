@@ -4,6 +4,7 @@ import type { Breast, FeedingKind } from '../hooks/use-feeding-controls';
 import { cn } from 'cn';
 import { format } from 'date-fns';
 import { Droplet } from 'lucide-react';
+import { careChildName } from '@/components/care/care-dialog';
 import styles from '@/components/care/care.module.css';
 import { useElapsedTime } from '@/hooks/use-elapsed-time';
 import { useTimeFormat } from '@/hooks/use-time-format';
@@ -13,6 +14,7 @@ import {
 	getBreastBadge,
 	useFeedingControls,
 } from '../hooks/use-feeding-controls';
+import { useNursingSiblings } from '../hooks/use-nursing-siblings';
 import {
 	CareBottleFinish,
 	CareFeedingForm,
@@ -60,8 +62,28 @@ export default function CareFeedingTracker({
 		startOrResume,
 		startOrResumePump,
 	} = useFeedingControls(resumableSession);
+	const siblings = useNursingSiblings();
+
+	// A breast does one thing at a time: feed this child, feed another or pump.
+	const feedableSides = BREASTS.filter((side) => !pumps[side].pump);
+	const pumpableSides = feedableSides.filter((side) => side !== runningKind);
+
+	const siblingHint = (side: Breast) => {
+		const sibling = siblings[side];
+		return (
+			sibling && (
+				<small>
+					<fbt desc="Why a breast can't be used right now: another child is drinking from it">
+						<fbt:param name="child">{careChildName(sibling)}</fbt:param> is
+						feeding
+					</fbt>
+				</small>
+			)
+		);
+	};
 
 	const startButton = (kind: FeedingKind) => {
+		const busy = kind === 'bottle' ? undefined : siblingHint(kind);
 		const hint =
 			kind === 'bottle'
 				? resumableKind === 'bottle'
@@ -71,12 +93,14 @@ export default function CareFeedingTracker({
 		return (
 			<button
 				className={cn(styles.action, styles[kind])}
+				disabled={!!busy}
 				key={kind}
 				onClick={() => startOrResume(kind)}
 				type="button"
 			>
 				{KIND_LABELS[kind]()}
-				{hint && (
+				{busy}
+				{hint && !busy && (
 					<small>
 						{hint === 'next' ? (
 							<fbt desc="Badge on a button that tells the user that they should use this breast for the next feeding session">
@@ -112,9 +136,11 @@ export default function CareFeedingTracker({
 			)}
 			{feedingEnabled && !feedingInProgress && (
 				<>
-					<div className="grid grid-cols-2 gap-3">
-						{BREASTS.map(startButton)}
-					</div>
+					{feedableSides.length > 0 && (
+						<div className="grid auto-cols-fr grid-flow-col gap-3">
+							{feedableSides.map(startButton)}
+						</div>
+					)}
 					{startButton('bottle')}
 				</>
 			)}
@@ -146,37 +172,41 @@ export default function CareFeedingTracker({
 					)
 				);
 			})}
-			<div className="grid auto-cols-fr grid-flow-col gap-3">
-				{BREASTS.filter((side) => !pumps[side].pump).map((side) => (
-					<button
-						className={cn(styles.action, styles.quiet, styles[side])}
-						data-testid={`start-pump-${side}`}
-						key={side}
-						onClick={() => startOrResumePump(side)}
-						type="button"
-					>
-						<span className="flex items-center gap-1.5">
-							<Droplet aria-hidden="true" className="size-4 shrink-0" />
-							{side === 'left' ? (
-								<fbt desc="Label on a button that starts pumping the left breast">
-									Pump left
-								</fbt>
-							) : (
-								<fbt desc="Label on a button that starts pumping the right breast">
-									Pump right
-								</fbt>
+			{pumpableSides.length > 0 && (
+				<div className="grid auto-cols-fr grid-flow-col gap-3">
+					{pumpableSides.map((side) => (
+						<button
+							className={cn(styles.action, styles.quiet, styles[side])}
+							data-testid={`start-pump-${side}`}
+							disabled={!!siblings[side]}
+							key={side}
+							onClick={() => startOrResumePump(side)}
+							type="button"
+						>
+							<span className="flex items-center gap-1.5">
+								<Droplet aria-hidden="true" className="size-4 shrink-0" />
+								{side === 'left' ? (
+									<fbt desc="Label on a button that starts pumping the left breast">
+										Pump left
+									</fbt>
+								) : (
+									<fbt desc="Label on a button that starts pumping the right breast">
+										Pump right
+									</fbt>
+								)}
+							</span>
+							{siblingHint(side)}
+							{pumps[side].resumable && !siblings[side] && (
+								<small>
+									<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
+										Resume
+									</fbt>
+								</small>
 							)}
-						</span>
-						{pumps[side].resumable && (
-							<small>
-								<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
-									Resume
-								</fbt>
-							</small>
-						)}
-					</button>
-				))}
-			</div>
+						</button>
+					))}
+				</div>
+			)}
 
 			{dialog?.type === 'manualFeed' && (
 				<CareFeedingForm

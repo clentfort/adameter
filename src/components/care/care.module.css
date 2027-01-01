@@ -197,11 +197,16 @@
 	width: 100%;
 }
 
-.action:hover {
+.action:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+.action:enabled:hover {
 	filter: brightness(0.96);
 }
 
-.action:active {
+.action:enabled:active {
 	transform: translateY(1px);
 }
 

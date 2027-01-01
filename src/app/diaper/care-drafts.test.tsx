@@ -384,6 +384,46 @@ describe('Preview care drafts with two children in a room', () => {
 		expect(store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, 'feeding:mika')).toBe(true);
 	});
 
+	it('uses each breast for one thing at a time', async () => {
+		const store = createHousehold();
+		renderInRoom(store, <FeedingPage />);
+		const feed = (side: 'Left' | 'Right') =>
+			screen.queryByRole('button', { name: new RegExp(`^${side} Breast`) });
+		const pump = (side: 'left' | 'right') =>
+			screen.queryByTestId(`start-pump-${side}`);
+
+		// While pumping the left side, only the right one or a bottle can feed.
+		fireEvent.click(await screen.findByTestId('start-pump-left'));
+		expect(screen.getByTestId('pump-timer-left')).toBeVisible();
+		expect(feed('Left')).toBeNull();
+		expect(pump('left')).toBeNull();
+		expect(feed('Right')).toBeEnabled();
+		expect(screen.getByRole('button', { name: 'Bottle' })).toBeEnabled();
+
+		// Feeding right as well leaves nothing to pump.
+		fireEvent.click(feed('Right')!);
+		expect(screen.getByTestId('feeding-timer')).toBeVisible();
+		expect(pump('right')).toBeNull();
+
+		// The sibling can't have the side Ada is drinking from.
+		act(() => {
+			store.delRow(TABLE_IDS.ACTIVE_SESSIONS, 'pump:left');
+		});
+		browse('mika');
+		expect(feed('Right')).toBeDisabled();
+		expect(feed('Right')).toHaveTextContent('Ada is feeding');
+		expect(pump('right')).toBeDisabled();
+		expect(feed('Left')).toBeEnabled();
+		expect(pump('left')).toBeEnabled();
+
+		// A timer left behind by a removed child doesn't block a side forever.
+		act(() => {
+			store.delRow(TABLE_IDS.PROFILES, 'ada');
+		});
+		expect(feed('Right')).toBeEnabled();
+		expect(pump('right')).toBeEnabled();
+	});
+
 	it('preserves a stored cross-owner product in the legacy edit form', async () => {
 		const store = createHousehold();
 		seedDiaperProducts(store);
