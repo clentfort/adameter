@@ -20,12 +20,26 @@ const feedingSessionHooks = createEntityHooks<FeedingSession>({
 });
 
 export const useUpsertFeedingSession = feedingSessionHooks.useUpsert;
+export function useUpsertFeedingSessionForProfile() {
+	return feedingSessionHooks.useUpsertForProfile('trackFeeding');
+}
 export const useRemoveFeedingSession = feedingSessionHooks.useRemove;
 export const useFeedingSession = feedingSessionHooks.useOne;
 export const useFeedingSessionsSnapshot = feedingSessionHooks.useSnapshot;
 
-export function useLatestFeedingSessionRecord(): FeedingSession | undefined {
-	return feedingSessionHooks.useLatest('endTime');
+export function useGetLatestFeedingSessionForProfile() {
+	return feedingSessionHooks.useGetLatestForProfile('endTime');
+}
+
+export function useLatestFeedingSessionRecord(
+	profileId?: string | null,
+): FeedingSession | undefined {
+	return feedingSessionHooks.useLatest(
+		'endTime',
+		undefined,
+		undefined,
+		profileId,
+	);
 }
 
 export function useLatestBreastFeedingSession():
@@ -34,7 +48,14 @@ export function useLatestBreastFeedingSession():
 	return session?.type === 'breast' ? session : undefined;
 }
 
-export function useLastBottleContents(): BottleContents {
-	const session = feedingSessionHooks.useLatest('endTime', 'type', 'bottle');
+export function useLastBottleContents(
+	profileId?: string | null,
+): BottleContents {
+	const session = feedingSessionHooks.useLatest(
+		'endTime',
+		'type',
+		'bottle',
+		profileId,
+	);
 	return session?.type === 'bottle' ? session.contents : 'unspecified';
 }

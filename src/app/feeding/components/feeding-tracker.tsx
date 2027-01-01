@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { Droplet, Milk } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
+import { useStore } from 'tinybase/ui-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useElapsedTime } from '@/hooks/use-elapsed-time';
@@ -13,7 +14,9 @@ import {
 	useFeedingSession,
 	useLastBottleContents,
 } from '@/hooks/use-feeding-sessions';
+import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import { useTimeFormat } from '@/hooks/use-time-format';
+import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { formatDurationShort } from '@/utils/format-duration-short';
 import { useFeedingTimer } from '../hooks/use-feeding-timer';
 import { usePumpTimer } from '../hooks/use-pump-timer';
@@ -81,9 +84,15 @@ function getBreastBadge(
 }
 
 type TrackerDialog =
-	| { session: FeedingSession; type: 'manualFeed' }
+	| {
+			owner?: string;
+			save: (session: FeedingSession) => void | boolean;
+			session: FeedingSession;
+			type: 'manualFeed';
+	  }
 	| { session: PumpingSession; type: 'manualPump' }
-	| { id: string; type: 'finishBottle' | 'finishPump' };
+	| { id: string; owner?: string; type: 'finishBottle' }
+	| { id: string; type: 'finishPump' };
 
 function usePump(side: PumpingSide) {
 	const [state, dispatch] = usePumpTimer(side);
@@ -100,14 +109,20 @@ function newTimer() {
 }
 
 interface FeedingTrackerProps {
+	feedingEnabled?: boolean;
+	flat?: boolean;
 	nextBreast: Breast;
 	resumableSession?: FeedingSession;
 }
 
 export default function FeedingTracker({
+	feedingEnabled = true,
+	flat = false,
 	nextBreast,
 	resumableSession,
 }: FeedingTrackerProps) {
+	const [owner] = useSelectedProfileId();
+	const store = useStore();
 	const [dialog, setDialog] = useState<TrackerDialog | null>(null);
 	const closeDialog = () => setDialog(null);
 	const [timer, dispatch] = useFeedingTimer();
@@ -147,7 +162,11 @@ export default function FeedingTracker({
 
 		dispatch({ endTime: new Date().toISOString(), type: 'stop' });
 		if (feedingInProgress.type === 'bottle') {
-			setDialog({ id: feedingInProgress.sessionId, type: 'finishBottle' });
+			setDialog({
+				id: feedingInProgress.sessionId,
+				owner,
+				type: 'finishBottle',
+			});
 		}
 	};
 
@@ -159,7 +178,16 @@ export default function FeedingTracker({
 			feedingInProgress,
 			new Date().toISOString(),
 		);
-		setDialog({ session: { ...savedSession, ...session }, type: 'manualFeed' });
+		setDialog({
+			owner,
+			save: (updated) => {
+				if (flat && (!owner || !store?.hasRow(TABLE_IDS.PROFILES, owner)))
+					return false;
+				dispatch({ session: updated, type: 'finish' });
+			},
+			session: { ...savedSession, ...session },
+			type: 'manualFeed',
+		});
 	};
 
 	const startOrResumePump = (side: PumpingSide) => {
@@ -191,6 +219,7 @@ export default function FeedingTracker({
 					End Feeding
 				</fbt>
 			}
+			flat={flat}
 			kind={kind}
 			onEnd={endFeeding}
 			onEnterTimeManually={enterTimeManually}
@@ -200,7 +229,7 @@ export default function FeedingTracker({
 	);
 
 	return (
-		<div className="w-full">
+		<section className={flat ? 'w-full border-y py-3' : 'w-full'}>
 			<div className="grid gap-4">
 				<div className="grid grid-cols-2 gap-4 items-start">
 					{BREASTS.map((breast) => {
@@ -208,7 +237,9 @@ export default function FeedingTracker({
 
 						if (feedingInProgress && runningKind === breast) {
 							return (
-								<div key={breast}>{feedingView(breast, feedingInProgress)}</div>
+								<div className={flat ? 'min-w-0' : undefined} key={breast}>
+									{feedingView(breast, feedingInProgress)}
+								</div>
 							);
 						}
 
@@ -228,6 +259,7 @@ export default function FeedingTracker({
 											End Pumping
 										</fbt>
 									}
+									flat={flat}
 									key={breast}
 									kind={breast}
 									onEnd={() => endPump(pump)}
@@ -244,18 +276,26 @@ export default function FeedingTracker({
 						}
 
 						return (
-							<div className="grid gap-2" key={breast}>
-								{!feedingInProgress && (
+							<div
+								className={flat ? 'grid min-w-0 gap-2' : 'grid gap-2'}
+								key={breast}
+							>
+								{feedingEnabled && !feedingInProgress && (
 									<TrackerButton
 										badge={getBreastBadge(breast, nextBreast, resumableKind)}
-										className="h-24 text-lg"
+										className={flat ? 'min-h-11' : 'h-24 text-lg'}
+										flat={flat}
 										kind={breast}
 										onClick={() => startOrResume(breast)}
 									/>
 								)}
 								<div className="relative">
 									<Button
-										className={`w-full h-10 bg-transparent hover:bg-transparent border-2 ${KIND_CLASS_NAMES[breast].outline}`}
+										className={
+											flat
+												? 'h-auto min-h-11 w-full whitespace-normal py-2'
+												: `w-full h-10 bg-transparent hover:bg-transparent border-2 ${KIND_CLASS_NAMES[breast].outline}`
+										}
 										data-testid={`start-pump-${breast}`}
 										onClick={() => startOrResumePump(breast)}
 										variant="outline"
@@ -274,6 +314,7 @@ export default function FeedingTracker({
 									{resumable && (
 										<StatusBadge
 											className={KIND_CLASS_NAMES[breast].badge}
+											flat={flat}
 											type="resume"
 										/>
 									)}
@@ -285,10 +326,12 @@ export default function FeedingTracker({
 
 				{feedingInProgress && runningKind === 'bottle'
 					? feedingView('bottle', feedingInProgress)
-					: !feedingInProgress && (
+					: feedingEnabled &&
+						!feedingInProgress && (
 							<TrackerButton
 								badge={resumableKind === 'bottle' ? 'resume' : undefined}
-								className="h-16 text-lg"
+								className={flat ? 'min-h-11' : 'h-16 text-lg'}
+								flat={flat}
 								kind="bottle"
 								onClick={() => startOrResume('bottle')}
 							/>
@@ -297,9 +340,14 @@ export default function FeedingTracker({
 
 			{dialog?.type === 'manualFeed' && (
 				<FeedingForm
+					draft={
+						flat
+							? { feature: 'trackFeeding', id: dialog.owner ?? '' }
+							: undefined
+					}
 					feeding={dialog.session}
 					onClose={closeDialog}
-					onSave={(session) => dispatch({ session, type: 'finish' })}
+					onSave={dialog.save}
 					title={
 						<fbt desc="Title of the dialog to add a feeding entry manually">
 							Add Feeding Entry
@@ -308,7 +356,11 @@ export default function FeedingTracker({
 				/>
 			)}
 			{dialog?.type === 'finishBottle' && (
-				<BottleFinishDialog onClose={closeDialog} sessionId={dialog.id} />
+				<BottleFinishDialog
+					onClose={closeDialog}
+					owner={flat ? dialog.owner : undefined}
+					sessionId={dialog.id}
+				/>
 			)}
 			{dialog?.type === 'manualPump' && (
 				<PumpingForm
@@ -316,6 +368,7 @@ export default function FeedingTracker({
 					onSave={(session) =>
 						pumps[dialog.session.side].dispatch({ session, type: 'finish' })
 					}
+					preview={flat}
 					session={dialog.session}
 					title={
 						<fbt desc="Title of the dialog to enter a pumping session by hand">
@@ -327,13 +380,14 @@ export default function FeedingTracker({
 			{dialog?.type === 'finishPump' && (
 				<PumpFinishDialog onClose={closeDialog} sessionId={dialog.id} />
 			)}
-		</div>
+		</section>
 	);
 }
 
 interface RunningViewProps {
 	activity: ReactNode;
 	endLabel: ReactNode;
+	flat?: boolean;
 	kind: FeedingKind;
 	onEnd: () => void;
 	onEnterTimeManually: () => void;
@@ -344,6 +398,7 @@ interface RunningViewProps {
 function RunningView({
 	activity,
 	endLabel,
+	flat,
 	kind,
 	onEnd,
 	onEnterTimeManually,
@@ -356,10 +411,17 @@ function RunningView({
 
 	return (
 		<div
-			className={`flex flex-col items-center gap-2 p-3 rounded-lg text-center ${classNames.card}`}
+			className={
+				flat
+					? 'flex min-w-0 flex-col items-start gap-2 border-b pb-3'
+					: `flex flex-col items-center gap-2 p-3 rounded-lg text-center ${classNames.card}`
+			}
 		>
 			<p className={`font-medium ${classNames.text}`}>{activity}</p>
-			<p className="text-3xl font-bold" data-testid={testId}>
+			<p
+				className={flat ? 'text-xl tabular-nums' : 'text-3xl font-bold'}
+				data-testid={testId}
+			>
 				{formatDurationShort(elapsedTime)}
 			</p>
 			<p className="text-xs text-muted-foreground">
@@ -369,13 +431,17 @@ function RunningView({
 				: {format(startTime, timeFormat === '24h' ? 'HH:mm' : 'p')}
 			</p>
 			<Button
-				className={`w-full h-12 text-white ${classNames.button}`}
+				className={`w-full text-white ${classNames.button} ${flat ? 'h-auto min-h-12 whitespace-normal py-2' : 'h-12'}`}
 				onClick={onEnd}
 			>
 				{endLabel}
 			</Button>
 			<Button
-				className="h-auto py-1 text-xs text-muted-foreground"
+				className={
+					flat
+						? 'min-h-11 whitespace-normal px-0 text-left'
+						: 'h-auto py-1 text-xs text-muted-foreground'
+				}
 				onClick={onEnterTimeManually}
 				variant="link"
 			>
@@ -409,22 +475,28 @@ function RunningFeedingLabel({ feeding }: { feeding: RunningFeeding }) {
 
 function StatusBadge({
 	className,
+	flat,
 	type,
 }: {
 	className: string;
+	flat?: boolean;
 	type: 'next' | 'resume';
 }) {
-	return (
+	const label =
+		type === 'next' ? (
+			<fbt desc="Badge on a button that tells the user that they should use this breast for the next feeding session">
+				Next
+			</fbt>
+		) : (
+			<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
+				Resume
+			</fbt>
+		);
+	return flat ? (
+		<p className="text-xs text-muted-foreground">{label}</p>
+	) : (
 		<Badge className={`absolute -top-2 -right-2 ${className} text-white`}>
-			{type === 'next' ? (
-				<fbt desc="Badge on a button that tells the user that they should use this breast for the next feeding session">
-					Next
-				</fbt>
-			) : (
-				<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
-					Resume
-				</fbt>
-			)}
+			{label}
 		</Badge>
 	);
 }
@@ -432,6 +504,7 @@ function StatusBadge({
 interface TrackerButtonProps {
 	badge?: 'next' | 'resume';
 	className: string;
+	flat?: boolean;
 	kind: FeedingKind;
 	onClick: () => void;
 }
@@ -439,6 +512,7 @@ interface TrackerButtonProps {
 function TrackerButton({
 	badge,
 	className,
+	flat,
 	kind,
 	onClick,
 }: TrackerButtonProps) {
@@ -447,13 +521,20 @@ function TrackerButton({
 	return (
 		<div className="relative">
 			<Button
-				className={`w-full text-white ${className} ${classNames.button}`}
+				className={
+					flat
+						? `h-auto w-full whitespace-normal py-2 ${className}`
+						: `w-full text-white ${className} ${classNames.button}`
+				}
 				onClick={onClick}
 				size="lg"
+				variant={flat ? 'outline' : undefined}
 			>
 				<TrackerButtonLabel kind={kind} />
 			</Button>
-			{badge && <StatusBadge className={classNames.badge} type={badge} />}
+			{badge && (
+				<StatusBadge className={classNames.badge} flat={flat} type={badge} />
+			)}
 		</div>
 	);
 }

@@ -1,9 +1,10 @@
 'use client';
 
 import type { DiaperChange } from '@/types/diaper';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import ReactConfetti from 'react-confetti';
 import HistoryHeader from '@/components/history-header';
+import { useCareLayout } from '@/hooks/use-care-layout';
 import {
 	useDiaperChangesTotal,
 	useUpsertDiaperChange,
@@ -15,8 +16,32 @@ import DiaperHistoryList from './components/diaper-history-list';
 import DiaperTracker from './components/diaper-tracker';
 import { useLastUsedDiaperProduct } from './hooks/use-last-used-diaper-product';
 
+const CarePage = lazy(() =>
+	import('./care-diaper-page').catch(() => ({
+		default: LegacyOfflineFallback,
+	})),
+);
+
 export default function DiaperPage() {
-	useRequireProfileFeature('diapers');
+	const [preview] = useCareLayout();
+	if (!preview) return <LegacyPage />;
+	return (
+		<Suspense fallback={null}>
+			<CarePage />
+		</Suspense>
+	);
+}
+
+function LegacyOfflineFallback() {
+	return <LegacyPage allowRedirectInPreview />;
+}
+
+function LegacyPage({
+	allowRedirectInPreview = false,
+}: {
+	allowRedirectInPreview?: boolean;
+}) {
+	useRequireProfileFeature('diapers', allowRedirectInPreview);
 	const [isAddEntryDialogOpen, setIsAddEntryDialogOpen] = useState(false);
 	const [showConfetti, setShowConfetti] = useState(false);
 

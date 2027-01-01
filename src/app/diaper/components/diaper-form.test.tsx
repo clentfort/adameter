@@ -23,10 +23,6 @@ vi.mock('@/hooks/use-diaper-purchases', () => ({
 	useUpsertDiaperPurchase: () => mockUpsertPurchase,
 }));
 
-vi.mock('@/hooks/use-diaper-changes', () => ({
-	useDiaperChangesSnapshot: () => [],
-}));
-
 vi.mock('@/hooks/use-diaper-products', () => ({
 	useDiaperProduct: (productId: string | undefined) => {
 		if (productId === 'archived-id') {

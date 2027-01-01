@@ -9,7 +9,8 @@ import { useFeedingSession } from '@/hooks/use-feeding-sessions';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import FeedingHistoryList from './feeding-history-list';
 
-vi.mock('@/hooks/use-feeding-sessions', () => ({
+vi.mock('@/hooks/use-feeding-sessions', async (importOriginal) => ({
+	...(await importOriginal<typeof import('@/hooks/use-feeding-sessions')>()),
 	useFeedingSession: vi.fn(),
 	useLastBottleContents: () => 'unspecified',
 	useRemoveFeedingSession: vi.fn(() => vi.fn()),

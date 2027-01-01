@@ -29,23 +29,30 @@ export function SessionFooter({
 	className,
 	disabled,
 	onClose,
+	saveLabel,
 }: {
 	className: string;
 	disabled: boolean;
 	onClose: () => void;
+	saveLabel?: ReactNode;
 }) {
 	return (
-		<div className="flex justify-end gap-2 mt-6">
-			<Button onClick={onClose} type="button" variant="outline">
+		<div className="flex flex-wrap justify-end gap-2 mt-6">
+			<Button
+				className={saveLabel ? 'min-h-11' : undefined}
+				onClick={onClose}
+				type="button"
+				variant="outline"
+			>
 				<fbt common>Cancel</fbt>
 			</Button>
 			<Button
-				className={className}
+				className={saveLabel ? `min-h-11 ${className}` : className}
 				data-testid="save-button"
 				disabled={disabled}
 				type="submit"
 			>
-				<fbt common>Save</fbt>
+				{saveLabel ?? <fbt common>Save</fbt>}
 			</Button>
 		</div>
 	);

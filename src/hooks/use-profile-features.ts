@@ -1,5 +1,6 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { getItem, STORAGE_KEYS } from '@/lib/storage';
 import { useProfile } from './use-profile';
 
 export interface ProfileFeatures {
@@ -33,15 +34,23 @@ export function getStartPath({ diapers, feeding }: ProfileFeatures): string {
 }
 
 /** Leaves the page when the selected child does not track `feature`. */
-export function useRequireProfileFeature(feature: ProfileFeature) {
+export function useRequireProfileFeature(
+	feature: ProfileFeature,
+	allowRedirectInPreview = false,
+) {
 	const features = useProfileFeatures();
 	const router = useRouter();
 	const isEnabled = features[feature];
 	const startPath = getStartPath(features);
 
 	useEffect(() => {
-		if (!isEnabled) {
+		// The preview hook deliberately reports off during hydration. Read the
+		// device preference here so the legacy effect cannot redirect first.
+		if (
+			!isEnabled &&
+			(allowRedirectInPreview || getItem(STORAGE_KEYS.CARE_LAYOUT) !== 'true')
+		) {
 			router.replace(startPath);
 		}
-	}, [isEnabled, router, startPath]);
+	}, [allowRedirectInPreview, isEnabled, router, startPath]);
 }

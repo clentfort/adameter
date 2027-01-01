@@ -7,6 +7,7 @@ import type {
 } from '@/types/pumping';
 import { nanoid } from 'nanoid';
 import { useId, useMemo } from 'react';
+import { CARE_DIALOG_CONTENT } from '@/app/diaper/components/care-draft-child';
 import { EntityFormDialog } from '@/components/form/entity-form-dialog';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -27,6 +28,7 @@ interface PumpingFormProps {
 	header?: ReactNode; // Shown above the fields.
 	onClose: () => void;
 	onSave: (session: PumpingSession) => void;
+	preview?: boolean;
 	session?: PumpingSession;
 	title: ReactNode;
 }
@@ -36,6 +38,7 @@ export default function PumpingForm({
 	header,
 	onClose,
 	onSave,
+	preview = false,
 	session,
 	title,
 }: PumpingFormProps) {
@@ -53,6 +56,7 @@ export default function PumpingForm({
 	const form = useEntityForm<PumpingFormValues, undefined, PumpingFormData>(
 		pumpingFormToDataSchema,
 		defaultValues,
+		{ retainDraft: preview },
 	);
 	const { formState, register, setValue, watch } = form;
 	const side = watch('side');
@@ -72,9 +76,14 @@ export default function PumpingForm({
 
 	return (
 		<EntityFormDialog
+			contentClassName={preview ? CARE_DIALOG_CONTENT : undefined}
 			footer={
 				<SessionFooter
-					className={PUMP_SAVE_BUTTON_CLASS_NAMES[side]}
+					className={
+						preview
+							? `min-h-11 ${PUMP_SAVE_BUTTON_CLASS_NAMES[side]}`
+							: PUMP_SAVE_BUTTON_CLASS_NAMES[side]
+					}
 
 					disabled={formState.isSubmitting}
 					onClose={onClose}

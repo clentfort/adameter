@@ -4,16 +4,19 @@ import type {
 	DiaperFormData,
 	DiaperFormValues,
 } from '@/types/diaper';
+import type { CareDraftChild } from './care-draft-child';
 import type { MatrixField } from './diaper-contents-matrix';
 import { fbs } from 'fbtee';
 import { nanoid } from 'nanoid';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { DateTimeInputs } from '@/components/form/date-time-inputs';
 import { EntityFormDialog } from '@/components/form/entity-form-dialog';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAutomaticLocation } from '@/hooks/use-automatic-location';
+import { useGetLatestDiaperChangeForProfile } from '@/hooks/use-diaper-changes';
 import { useEntityForm } from '@/hooks/use-entity-form';
 import { useUnitSystem } from '@/hooks/use-unit-system';
 import { diaperFormToDataSchema } from '@/types/diaper';
@@ -24,22 +27,29 @@ import {
 	fahrenheitToCelsius,
 } from '@/utils/unit-conversions';
 import { isAbnormalTemperature } from '../utils/is-abnormal-temperature';
+import {
+	CARE_DIALOG_CONTENT,
+	CareDraftChildField,
+	CareDraftRecipient,
+	CareDraftSaveError,
+} from './care-draft-child';
 import { DiaperContentsMatrix } from './diaper-contents-matrix';
 import { DiaperProductSelect } from './diaper-product-select';
 
-export interface AddDiaperProps {
+interface DiaperFormBaseProps {
+	draft?: CareDraftChild;
 	onClose: () => void;
-	onSave: (change: DiaperChange) => void;
-	presetDiaperProductId?: string;
-	presetType?: 'urine' | 'stool' | undefined;
+	onSave: (change: DiaperChange) => void | boolean;
 	title: ReactNode;
 }
 
-export interface EditDiaperProps {
+export interface AddDiaperProps extends DiaperFormBaseProps {
+	presetDiaperProductId?: string;
+	presetType?: 'urine' | 'stool' | undefined;
+}
+
+export interface EditDiaperProps extends DiaperFormBaseProps {
 	change: DiaperChange;
-	onClose: () => void;
-	onSave: (change: DiaperChange) => void;
-	title: ReactNode;
 }
 
 type DiaperFormProps = AddDiaperProps | EditDiaperProps;
@@ -72,6 +82,7 @@ function getDefaultValues(
 export default function DiaperForm(props: AddDiaperProps): ReactNode;
 export default function DiaperForm(props: EditDiaperProps): ReactNode;
 export default function DiaperForm({
+	draft,
 	onClose,
 	onSave,
 	title,
@@ -80,6 +91,8 @@ export default function DiaperForm({
 	const [unitSystem] = useUnitSystem();
 	const isImperial = unitSystem === 'imperial';
 
+	const [saveFailed, setSaveFailed] = useState(false);
+	const getLatestForProfile = useGetLatestDiaperChangeForProfile();
 	const change = 'change' in props ? props.change : undefined;
 	const { resolveLocation } = useAutomaticLocation({ enabled: !change });
 
@@ -101,6 +114,7 @@ export default function DiaperForm({
 	const form = useEntityForm<DiaperFormValues, undefined, DiaperFormData>(
 		diaperFormToDataSchema,
 		defaultValues,
+		{ retainDraft: !!draft },
 	);
 
 	const { formState, register, setValue, watch } = form;
@@ -150,19 +164,66 @@ export default function DiaperForm({
 			timestamp: parsedValues.timestamp,
 		};
 
-		onSave(updatedChange);
+		if (onSave(updatedChange) === false) {
+			setSaveFailed(true);
+			return;
+		}
 		onClose();
 	};
 
 	return (
 		<>
 			<EntityFormDialog
+				contentClassName={draft && CARE_DIALOG_CONTENT}
+				footer={
+					draft && (
+						<div className="mt-4 flex flex-wrap justify-end gap-2">
+							<Button
+								className="min-h-11"
+								onClick={onClose}
+								type="button"
+								variant="outline"
+							>
+								<fbt common>Cancel</fbt>
+							</Button>
+							<Button
+								className="min-h-11"
+								data-testid="save-button"
+								disabled={formState.isSubmitting}
+								type="submit"
+							>
+								<CareDraftRecipient draft={draft} />
+							</Button>
+						</div>
+					)
+				}
 				form={form}
 				onClose={onClose}
 				onSave={handleSave}
 				title={title}
 			>
 				<div className="grid gap-4 py-2">
+					{draft && (
+						<CareDraftChildField
+							disabled={formState.isSubmitting}
+							draft={draft}
+							onChange={
+								draft.onChange &&
+								((id) => {
+									if (id === draft.id) return;
+									setValue(
+										'diaperProductId',
+										(id === draft.originalId
+											? change?.diaperProductId
+											: getLatestForProfile(id)?.diaperProductId) ?? '',
+										{ shouldValidate: true },
+									);
+									setSaveFailed(false);
+									draft.onChange?.(id);
+								})
+							}
+						/>
+					)}
 					<DiaperContentsMatrix
 						containsStool={containsStool}
 						containsUrine={containsUrine}
@@ -193,10 +254,16 @@ export default function DiaperForm({
 					/>
 
 					<DiaperProductSelect
-						currentProductId={change?.diaperProductId}
+						currentProductId={
+							!draft || draft.id === draft.originalId
+								? change?.diaperProductId
+								: undefined
+						}
 						onChange={(val) => {
 							setValue('diaperProductId', val, { shouldValidate: true });
 						}}
+						preview={!!draft}
+						profileId={draft?.id}
 						value={diaperProductId}
 					/>
 
@@ -258,6 +325,7 @@ export default function DiaperForm({
 							{...register('notes')}
 						/>
 					</div>
+					{saveFailed && <CareDraftSaveError />}
 				</div>
 			</EntityFormDialog>
 		</>
