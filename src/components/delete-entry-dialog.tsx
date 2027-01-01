@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -10,6 +11,8 @@ import {
 } from '@/components/ui/alert-dialog';
 
 interface DeleteEntryDialogProps {
+	/** Replaces the default question, e.g. to name what else is deleted. */
+	description?: ReactNode;
 	entry: string;
 	onClose: () => void;
 	onDelete: (id: string) => void;
@@ -19,6 +22,7 @@ interface DeleteEntryDialogProps {
  * Confirmation dialog for entry deletion that automatically calls onClose after onDelete.
  */
 export default function DeleteEntryDialog({
+	description,
 	entry,
 	onClose,
 	onDelete,
@@ -38,10 +42,12 @@ export default function DeleteEntryDialog({
 						</fbt>
 					</AlertDialogTitle>
 					<AlertDialogDescription>
-						<fbt desc="Description for a dialog asking the user to confirm deletion of a feeding session">
-							Do you really want to delete this entry? This action cannot be
-							undone.
-						</fbt>
+						{description ?? (
+							<fbt desc="Description for a dialog asking the user to confirm deletion of a feeding session">
+								Do you really want to delete this entry? This action cannot be
+								undone.
+							</fbt>
+						)}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>

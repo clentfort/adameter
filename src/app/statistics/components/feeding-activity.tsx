@@ -2,6 +2,7 @@
 
 import type { FeedingSession } from '@/types/feeding';
 import type { DateRange } from '@/utils/get-range-dates';
+import { cn } from 'cn';
 import { useMemo } from 'react';
 import {
 	Card,
@@ -38,7 +39,7 @@ export default function FeedingActivity({
 		[sessions],
 	);
 	return (
-		<Card className={className}>
+		<Card className={cn('gap-0 py-0', className)}>
 			<CardHeader className="p-4 pb-2">
 				<CardTitle className="text-base">
 					<fbt desc="Title for the feeding activity card showing Duration and Frequency tabs">

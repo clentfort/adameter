@@ -103,7 +103,7 @@ export default function GrowthMetricCard({
 	yAxisLabel,
 }: GrowthMetricCardProps) {
 	return (
-		<Card>
+		<Card className="gap-0 py-0">
 			<CardHeader className="p-4 pb-2">
 				<CardTitle className="text-base">{title}</CardTitle>
 				{percentile !== null && (

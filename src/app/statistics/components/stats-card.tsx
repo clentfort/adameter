@@ -14,7 +14,7 @@ export default function StatsCard({
 	title,
 }: StatsCardProps) {
 	return (
-		<Card className={className} data-testid="stats-card">
+		<Card className={cn('gap-0 py-0', className)} data-testid="stats-card">
 			<CardHeader className="p-4 pb-2">
 				<CardTitle className="text-base">{title}</CardTitle>
 			</CardHeader>

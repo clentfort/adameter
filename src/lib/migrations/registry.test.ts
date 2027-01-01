@@ -13,7 +13,7 @@ describe('MIGRATION_REGISTRY', () => {
 		expect(() => validateRegistry(MIGRATION_REGISTRY)).not.toThrow();
 	});
 
-	it('converts data with all four old shapes at once', () => {
+	it('converts data with all old shapes at once', () => {
 		const [tables, values] = migrateContent(
 			[
 				{
@@ -21,7 +21,7 @@ describe('MIGRATION_REGISTRY', () => {
 						c1: { diaperProductId: 'p1', timestamp: '2026-03-01T10:00:00Z' },
 					},
 					[TABLE_IDS.DIAPER_PRODUCTS]: {
-						p1: { costPerDiaper: 0.3, name: 'A' },
+						p1: { costPerDiaper: 0.3, name: 'A', profileId: 'kid' },
 					},
 					[TABLE_IDS.FEEDING_SESSIONS]: {
 						f1: {
@@ -44,8 +44,10 @@ describe('MIGRATION_REGISTRY', () => {
 		);
 
 		expect(values).toEqual({});
-		expect(tables[VERSION_TABLE_ID]).toEqual({ '4': { version: 4 } });
-		expect(tables[TABLE_IDS.DIAPER_PURCHASES]['estimated-p1']).toBeDefined();
+		expect(tables[VERSION_TABLE_ID]).toEqual({ '5': { version: 5 } });
+		expect(
+			tables[TABLE_IDS.DIAPER_PURCHASES]['estimated-p1'],
+		).not.toHaveProperty('profileId');
 		expect(tables[TABLE_IDS.PROFILES].kid.trackFeeding).toBe(false);
 		expect(tables[TABLE_IDS.FEEDING_SESSIONS].f1.type).toBe('breast');
 		expect(tables[TABLE_IDS.ACTIVE_SESSIONS]['feeding:kid']).toBeDefined();

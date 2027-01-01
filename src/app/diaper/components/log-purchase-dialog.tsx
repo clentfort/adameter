@@ -18,6 +18,7 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { useHiddenDiaperProductIds } from '@/hooks/use-diaper-product-visibility';
 import {
 	useDiaperProductsSnapshot,
 	useFrecencySortedDiaperProductIds,
@@ -36,7 +37,7 @@ function ManageProductsLink() {
 			href="/settings/diapers"
 		>
 			<fbt desc="Link from the log purchase dialog to the diaper product settings">
-				Missing a product? Add it in the settings.
+				Missing a product? Add or show it in the settings.
 			</fbt>
 		</Link>
 	);
@@ -49,6 +50,7 @@ export function LogPurchaseDialog({
 }: LogPurchaseDialogProps) {
 	const products = useDiaperProductsSnapshot();
 	const sortedProductIds = useFrecencySortedDiaperProductIds();
+	const hiddenProductIds = useHiddenDiaperProductIds();
 
 	// Purchases only exist for disposable products.
 	const disposableProducts = useMemo(() => {
@@ -57,10 +59,13 @@ export function LogPurchaseDialog({
 			.map((id) => productById.get(id))
 			.filter(
 				(product) =>
-					product !== undefined && !product.isReusable && !product.archived,
+					product !== undefined &&
+					!product.isReusable &&
+					!product.archived &&
+					!hiddenProductIds.has(product.id),
 			)
 			.map((product) => product!);
-	}, [products, sortedProductIds]);
+	}, [hiddenProductIds, products, sortedProductIds]);
 
 	const [productId, setProductId] = useState<string | undefined>(() =>
 		disposableProducts.some((product) => product.id === initialProductId)
@@ -85,7 +90,7 @@ export function LogPurchaseDialog({
 					<div className="space-y-2 pt-4">
 						<p className="text-sm">
 							<fbt desc="Shown in the log purchase dialog when there are no disposable diaper products">
-								There are no disposable diaper products yet.
+								There are no disposable diaper products to choose from.
 							</fbt>
 						</p>
 						<ManageProductsLink />

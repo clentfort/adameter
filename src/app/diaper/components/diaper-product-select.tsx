@@ -11,6 +11,7 @@ import {
 } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { useHiddenDiaperProductIds } from '@/hooks/use-diaper-product-visibility';
 import {
 	useDiaperProduct,
 	useFrecencySortedDiaperProductIds,
@@ -20,12 +21,14 @@ import { LogPurchaseDialog } from './log-purchase-dialog';
 
 interface DiaperProductSelectItemProps {
 	currentProductId: string | undefined;
+	isHidden: boolean;
 	productId: string;
 	selectedProductId: string;
 }
 
 function DiaperProductSelectItem({
 	currentProductId,
+	isHidden,
 	productId,
 	selectedProductId,
 }: DiaperProductSelectItemProps) {
@@ -36,7 +39,7 @@ function DiaperProductSelectItem({
 	}
 
 	if (
-		product.archived &&
+		(product.archived || isHidden) &&
 		product.id !== selectedProductId &&
 		product.id !== currentProductId
 	) {
@@ -60,6 +63,7 @@ export function DiaperProductSelect({
 	const [isLoggingPurchase, setIsLoggingPurchase] = useState(false);
 	const upsertPurchase = useUpsertDiaperPurchase();
 	const sortedProductIds = useFrecencySortedDiaperProductIds();
+	const hiddenProductIds = useHiddenDiaperProductIds();
 	const selectedProduct = useDiaperProduct(
 		value.length > 0 ? value : undefined,
 	);
@@ -95,6 +99,7 @@ export function DiaperProductSelect({
 								{sortedProductIds.map((productId) => (
 									<DiaperProductSelectItem
 										currentProductId={currentProductId}
+										isHidden={hiddenProductIds.has(productId)}
 										key={productId}
 										productId={productId}
 										selectedProductId={value}

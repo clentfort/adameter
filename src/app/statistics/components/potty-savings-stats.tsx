@@ -1,10 +1,8 @@
 import type { DiaperChange } from '@/types/diaper';
-import type { DisposableChange } from '../utils/diaper-savings';
-import { useMemo } from 'react';
 import { useLanguage } from '@/contexts/i18n-context';
 import { useCurrency } from '@/hooks/use-currency';
 import { formatCurrency } from '@/utils/format-currency';
-import { getDisposableAverages, isSavedByPotty } from '../utils/diaper-savings';
+import { isSavedByPotty } from '../utils/potty';
 import ComparisonValue from './comparison-value';
 import StatsCard, { StatHeadline } from './stats-card';
 
@@ -12,43 +10,29 @@ interface PottySavingsStatsProps {
 	className?: string;
 	comparisonDiaperChanges?: DiaperChange[];
 	diaperChanges: DiaperChange[];
-	disposableChanges: DisposableChange[];
+	/** Average price of a disposable diaper. */
+	referencePrice: number;
 }
 
-function calculatePottySavings(
-	diaperChanges: DiaperChange[],
-	disposableChanges: DisposableChange[],
-) {
-	const events = diaperChanges.filter(isSavedByPotty);
-	if (!events.length) return 0;
-	const averages = getDisposableAverages(events, disposableChanges);
-	return events.reduce(
-		(total, event) => total + (averages.get(Date.parse(event.timestamp)) ?? 0),
-		0,
-	);
+function countSavedDiapers(changes: DiaperChange[]) {
+	return changes.filter(isSavedByPotty).length;
 }
 
+/** Renders nothing without potty hits in the range or its comparison. */
 export default function PottySavingsStats({
 	className,
 	comparisonDiaperChanges,
 	diaperChanges = [],
-	disposableChanges = [],
+	referencePrice,
 }: PottySavingsStatsProps) {
 	const [currency] = useCurrency();
 	const { locale } = useLanguage();
 
-	const savings = useMemo(
-		() => calculatePottySavings(diaperChanges, disposableChanges),
-		[diaperChanges, disposableChanges],
-	);
-
-	const prevSavings = useMemo(
-		() =>
-			comparisonDiaperChanges
-				? calculatePottySavings(comparisonDiaperChanges, disposableChanges)
-				: undefined,
-		[comparisonDiaperChanges, disposableChanges],
-	);
+	const savings = countSavedDiapers(diaperChanges) * referencePrice;
+	const prevSavings = comparisonDiaperChanges
+		? countSavedDiapers(comparisonDiaperChanges) * referencePrice
+		: undefined;
+	if (!savings && !prevSavings) return null;
 
 	const formattedSavings = formatCurrency(savings, currency, locale);
 

@@ -10,6 +10,7 @@ const toDiaperPurchase = createRowParser(
 );
 
 const diaperPurchaseHooks = createEntityHooks<DiaperPurchase>({
+	household: true,
 	sanitize: sanitizeDiaperPurchaseForStore,
 	tableId: TABLE_IDS.DIAPER_PURCHASES,
 	toEntity: toDiaperPurchase,

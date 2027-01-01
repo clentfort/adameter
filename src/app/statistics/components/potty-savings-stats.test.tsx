@@ -13,25 +13,16 @@ vi.mock('@/contexts/i18n-context', () => ({
 }));
 
 describe('PottySavingsStats', () => {
-	const mockDisposableChanges = [
-		{ cost: 0.3, timestamp: new Date('2026-03-10T12:00:00.000Z') },
-		{ cost: 0.4, timestamp: new Date('2026-03-12T12:00:00.000Z') },
-		{ cost: 0.5, timestamp: new Date('2026-03-25T12:00:00.000Z') }, // far away
-	];
-
-	it('renders with zero savings when no changes are provided', () => {
-		render(
+	it('renders nothing without potty hits', () => {
+		const { container } = render(
 			<PottySavingsStats
-				diaperChanges={[]}
-				disposableChanges={mockDisposableChanges}
+				comparisonDiaperChanges={[]}
+				diaperChanges={createDiaperChanges([{}])}
+				referencePrice={0.35}
 			/>,
 		);
 
-		expect(screen.getByText('Potty Savings')).toBeInTheDocument();
-		expect(screen.getByText('$0.00')).toBeInTheDocument();
-		expect(
-			screen.getByText('Estimated savings from successful potty hits.'),
-		).toBeInTheDocument();
+		expect(container).toBeEmptyDOMElement();
 	});
 
 	it('calculates and renders savings when successful potty hits occur', () => {
@@ -42,13 +33,13 @@ describe('PottySavingsStats', () => {
 				containsStool: false,
 				containsUrine: false,
 				pottyUrine: true,
-				timestamp: '2026-03-11T12:00:00.000Z', // 7-day average of (0.3, 0.4) = 0.35
+				timestamp: '2026-03-11T12:00:00.000Z',
 			},
 			{
 				containsStool: false,
 				containsUrine: false,
 				pottyStool: true,
-				timestamp: '2026-03-13T12:00:00.000Z', // 7-day average of (0.3, 0.4) = 0.35
+				timestamp: '2026-03-13T12:00:00.000Z',
 			},
 			{
 				containsStool: true,
@@ -56,20 +47,9 @@ describe('PottySavingsStats', () => {
 				pottyUrine: true,
 				timestamp: '2026-03-12T12:00:00.000Z', // Not a successful potty hit (contains stool and urine)
 			},
-			{
-				containsStool: false,
-				containsUrine: false,
-				pottyUrine: true,
-				timestamp: '2026-03-01T12:00:00.000Z', // No disposable changes within 7 days, average is null (falls back to 0)
-			},
 		]);
 
-		render(
-			<PottySavingsStats
-				diaperChanges={changes}
-				disposableChanges={mockDisposableChanges}
-			/>,
-		);
+		render(<PottySavingsStats diaperChanges={changes} referencePrice={0.35} />);
 
 		// Savings should be 0.35 + 0.35 = 0.70
 		expect(screen.getByText('$0.70')).toBeInTheDocument();
@@ -81,7 +61,7 @@ describe('PottySavingsStats', () => {
 				containsStool: false,
 				containsUrine: false,
 				pottyUrine: true,
-				timestamp: '2026-03-11T12:00:00.000Z', // average = 0.35
+				timestamp: '2026-03-11T12:00:00.000Z',
 			},
 		]);
 
@@ -104,7 +84,7 @@ describe('PottySavingsStats', () => {
 			<PottySavingsStats
 				comparisonDiaperChanges={comparisonChanges}
 				diaperChanges={currentChanges}
-				disposableChanges={mockDisposableChanges}
+				referencePrice={0.35}
 			/>,
 		);
 

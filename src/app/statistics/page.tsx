@@ -2,61 +2,23 @@
 
 import type { JSX } from 'react';
 import type { TimeRange } from '@/utils/get-range-dates';
+import type { StatisticsTab } from './hooks/use-statistics-tab';
 import { cn } from 'cn';
 import { addDays } from 'date-fns';
 import { useMemo, useState, useTransition } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useDiaperChangesSnapshot } from '@/hooks/use-diaper-changes';
-import { useDiaperProductsSnapshot } from '@/hooks/use-diaper-products';
-import { useDiaperPurchasesSnapshot } from '@/hooks/use-diaper-purchases';
-import { useFeedingSessionsSnapshot } from '@/hooks/use-feeding-sessions';
-import { useGrowthMeasurementsSnapshot } from '@/hooks/use-growth-measurements';
-import { isBreastFeedingSession } from '@/types/feeding';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
-import {
-	getPurchaseAverages,
-	withPurchaseCostPerDiaper,
-} from '@/utils/diaper-purchase-averages';
 import { getRangeDates } from '@/utils/get-range-dates';
-import AvgDiaperChangesStats from './components/avg-diaper-changes-stats';
-import DeferredSection from './components/deferred-section';
-import DiaperActivity from './components/diaper-activity';
-import DiaperCostStats from './components/diaper-cost-stats';
-import DiaperRecords from './components/diaper-records';
-import DurationStats from './components/duration-stats';
-import FeedingActivity from './components/feeding-activity';
-import FeedingRecords from './components/feeding-records';
-import FeedingsPerDayStats from './components/feedings-per-day-stats';
-import GrowthChart from './components/growth-chart';
-import HeatMap from './components/heat-map';
-import PottyRecords from './components/potty-records';
-import PottySavingsStats from './components/potty-savings-stats';
-import PottySuccessStats from './components/potty-success-stats';
-import ReusableSavingsCard from './components/reusable-savings-card';
-import TimeBetweenDiaperChangesStats from './components/time-between-diaper-changes-stats';
-import TimeBetweenStats from './components/time-between-stats';
+import CostsTab from './components/costs-tab';
+import DiapersTab from './components/diapers-tab';
+import FeedingTab from './components/feeding-tab';
+import GrowthTab from './components/growth-tab';
+import StatisticsHeader from './components/statistics-header';
 import TimeRangePicker from './components/time-range-picker';
-import TotalDiaperChangesStats from './components/total-diaper-changes-stats';
-import TotalDurationStats from './components/total-duration-stats';
-import TotalFeedingsStats from './components/total-feedings-stats';
-import { useStatisticsRangeData } from './hooks/use-statistics-range-data';
-import { getDisposableChanges } from './utils/diaper-savings';
+import { useStatisticsTab } from './hooks/use-statistics-tab';
 
 export default function StatisticsPage(): JSX.Element {
-	const diaperChanges = useDiaperChangesSnapshot();
-	const storedDiaperProducts = useDiaperProductsSnapshot();
-	const diaperPurchases = useDiaperPurchasesSnapshot();
-	const diaperProducts = useMemo(
-		() =>
-			withPurchaseCostPerDiaper(
-				storedDiaperProducts,
-				getPurchaseAverages(diaperPurchases),
-			),
-		[storedDiaperProducts, diaperPurchases],
-	);
-	const measurements = useGrowthMeasurementsSnapshot();
-	const sessions = useFeedingSessionsSnapshot();
-
+	const { setTab, tab, tabs } = useStatisticsTab();
 	const [isPending, startTransition] = useTransition();
 	const [timeRange, setTimeRange] = useState<TimeRange>('7');
 	const [customRange, setCustomRange] = useState({
@@ -64,7 +26,7 @@ export default function StatisticsPage(): JSX.Element {
 		to: dateToDateInputValue(new Date()),
 	});
 
-	const { primary, secondary } = useMemo(
+	const range = useMemo(
 		() =>
 			getRangeDates(
 				timeRange,
@@ -73,203 +35,45 @@ export default function StatisticsPage(): JSX.Element {
 		[timeRange, customRange],
 	);
 
-	const {
-		comparisonDiaperChanges,
-		comparisonSessions,
-		filteredDiaperChanges,
-		filteredSessions,
-	} = useStatisticsRangeData({
-		diaperChanges,
-		primary,
-		secondary,
-		sessions,
-	});
-
-	const productById = useMemo(
-		() => new Map(diaperProducts.map((p) => [p.id, p])),
-		[diaperProducts],
-	);
-
-	const disposableChanges = useMemo(
-		() => getDisposableChanges(diaperChanges, productById),
-		[diaperChanges, productById],
-	);
-
 	return (
-		<div className={cn('w-full transition-opacity', isPending && 'opacity-50')}>
-			<TimeRangePicker
-				customRange={customRange}
-				onCustomRangeChange={setCustomRange}
-				onTimeRangeChange={(value) => {
-					startTransition(() => {
-						setTimeRange(value);
-					});
-				}}
-				secondaryRange={secondary}
-				timeRange={timeRange}
-			/>
-
-			{filteredSessions.length === 0 &&
-			filteredDiaperChanges.length === 0 &&
-			measurements.length === 0 ? (
-				<div
-					className="text-center py-8 text-muted-foreground"
-					data-testid="no-data-message"
-				>
-					<fbt desc="Message shown when no data is available for the selected time range on the statistics page">
-						No data available for the selected time range.
-					</fbt>
-				</div>
-			) : (
-				<>
-					<h3 className="text-lg font-medium mt-6 mb-4">
-						<fbt desc="Subtitle for the feeding statistics section">
-							Feeding
-						</fbt>
-					</h3>
-					{filteredSessions.length > 0 ? (
-						<>
-							<div className="grid grid-cols-2 gap-4">
-								<DurationStats
-									comparisonSessions={comparisonSessions?.filter(
-										isBreastFeedingSession,
-									)}
-									sessions={filteredSessions.filter(isBreastFeedingSession)}
-								/>
-								<TotalDurationStats
-									comparisonSessions={comparisonSessions?.filter(
-										isBreastFeedingSession,
-									)}
-									sessions={filteredSessions.filter(isBreastFeedingSession)}
-								/>
-								<TimeBetweenStats
-									comparisonSessions={comparisonSessions}
-									sessions={filteredSessions}
-								/>
-								<FeedingsPerDayStats
-									comparisonSessions={comparisonSessions}
-									sessions={filteredSessions}
-								/>
-								<TotalFeedingsStats
-									comparisonSessions={comparisonSessions}
-									sessions={filteredSessions}
-								/>
-								<DeferredSection
-									fallback={<Skeleton className="h-32 col-span-2" />}
-								>
-									<HeatMap className="col-span-2" sessions={filteredSessions} />
-								</DeferredSection>
-							</div>
-							<DeferredSection fallback={<Skeleton className="h-64 mt-4" />}>
-								<FeedingActivity
-									className="mt-4"
-									primaryRange={primary}
-									secondaryRange={secondary}
-									sessions={sessions}
-								/>
-							</DeferredSection>
-							<div className="grid grid-cols-2 gap-4 mt-4">
-								<FeedingRecords sessions={sessions} />
-							</div>
-						</>
-					) : (
-						<div className="text-center py-4 text-muted-foreground">
-							<fbt desc="Message shown when no feeding data is available for the selected time range">
-								No feeding data available for the selected time range.
-							</fbt>
-						</div>
-					)}
-
-					<h3 className="text-lg font-medium mt-8 mb-4">
-						<fbt desc="Subtitle for the diaper and potty statistics section">
-							Diaper & Potty
-						</fbt>
-					</h3>
-					{filteredDiaperChanges.length > 0 ? (
-						<>
-							<div className="grid grid-cols-2 gap-4">
-								<TimeBetweenDiaperChangesStats
-									comparisonDiaperChanges={comparisonDiaperChanges}
-									diaperChanges={filteredDiaperChanges}
-								/>
-								<AvgDiaperChangesStats
-									comparisonDiaperChanges={comparisonDiaperChanges}
-									diaperChanges={filteredDiaperChanges}
-								/>
-								<TotalDiaperChangesStats
-									comparisonDiaperChanges={comparisonDiaperChanges}
-									diaperChanges={filteredDiaperChanges}
-								/>
-								<DiaperCostStats
-									comparisonDiaperChanges={comparisonDiaperChanges}
-									diaperChanges={filteredDiaperChanges}
-									products={diaperProducts}
-								/>
-								<PottySavingsStats
-									comparisonDiaperChanges={comparisonDiaperChanges}
-									diaperChanges={filteredDiaperChanges}
-									disposableChanges={disposableChanges}
-								/>
-								<PottySuccessStats
-									comparisonDiaperChanges={comparisonDiaperChanges}
-									diaperChanges={filteredDiaperChanges}
-								/>
-							</div>
-
-							<DiaperActivity
-								className="mt-4"
-								diaperChanges={diaperChanges}
-								filteredDiaperChanges={filteredDiaperChanges}
-								primaryRange={primary}
-								products={diaperProducts}
-								secondaryRange={secondary}
-							/>
-
-							<div className="grid grid-cols-2 gap-4 mt-4">
-								<DiaperRecords diaperChanges={diaperChanges} />
-								<PottyRecords diaperChanges={diaperChanges} />
-							</div>
-						</>
-					) : (
-						<div className="text-center py-4 text-muted-foreground">
-							<fbt desc="Message shown when no diaper or potty data is available for the selected time range">
-								No diaper or potty data available for the selected time range.
-							</fbt>
-						</div>
-					)}
-
-					<DeferredSection fallback={<Skeleton className="h-48 mt-8" />}>
-						<ReusableSavingsCard
-							allDiaperChanges={diaperChanges}
-							className="mt-8"
-							products={diaperProducts}
+		<Tabs
+			className="w-full gap-0"
+			onValueChange={(value) => setTab(value as StatisticsTab)}
+			value={tab}
+		>
+			<StatisticsHeader
+				rangePicker={
+					// Growth always covers the whole time since birth.
+					tab !== 'growth' && (
+						<TimeRangePicker
+							customRange={customRange}
+							onCustomRangeChange={setCustomRange}
+							onTimeRangeChange={(value) => {
+								startTransition(() => {
+									setTimeRange(value);
+								});
+							}}
+							secondaryRange={range.secondary}
+							timeRange={timeRange}
 						/>
-					</DeferredSection>
-
-					<h3 className="text-lg font-medium mt-8 mb-4">
-						<fbt desc="Subtitle for the growth statistics section">Growth</fbt>
-					</h3>
-					{measurements.length > 0 ? (
-						<DeferredSection
-							fallback={
-								<div className="space-y-4">
-									<Skeleton className="h-64" />
-									<Skeleton className="h-64" />
-									<Skeleton className="h-64" />
-								</div>
-							}
-						>
-							<GrowthChart measurements={measurements} />
-						</DeferredSection>
-					) : (
-						<div className="text-center py-4 text-muted-foreground">
-							<fbt desc="Message shown when no growth data is available">
-								No growth data available.
-							</fbt>
-						</div>
-					)}
-				</>
-			)}
-		</div>
+					)
+				}
+				tabs={tabs}
+			/>
+			<div className={cn('transition-opacity', isPending && 'opacity-50')}>
+				<TabsContent value="feeding">
+					<FeedingTab {...range} />
+				</TabsContent>
+				<TabsContent value="diapers">
+					<DiapersTab {...range} />
+				</TabsContent>
+				<TabsContent value="costs">
+					<CostsTab {...range} />
+				</TabsContent>
+				<TabsContent value="growth">
+					<GrowthTab />
+				</TabsContent>
+			</div>
+		</Tabs>
 	);
 }

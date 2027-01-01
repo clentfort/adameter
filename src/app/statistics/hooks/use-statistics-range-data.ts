@@ -1,59 +1,33 @@
-import type { DiaperChange } from '@/types/diaper';
-import type { FeedingSession } from '@/types/feeding';
 import type { DateRange } from '@/utils/get-range-dates';
 import { useMemo } from 'react';
 import { filterByRange } from '../utils/filter-by-range';
 
-interface UseStatisticsRangeDataOptions {
-	diaperChanges: readonly DiaperChange[];
+export interface StatisticsRange {
 	primary: DateRange;
 	secondary?: DateRange;
-	sessions: readonly FeedingSession[];
 }
 
-interface UseStatisticsRangeDataResult {
-	comparisonDiaperChanges?: DiaperChange[];
-	comparisonSessions?: FeedingSession[];
-	filteredDiaperChanges: DiaperChange[];
-	filteredSessions: FeedingSession[];
+interface UseStatisticsRangeDataOptions<T> extends StatisticsRange {
+	getTimestamp: (item: T) => string;
+	items: readonly T[];
 }
 
-export function useStatisticsRangeData({
-	diaperChanges,
+/** The items of the selected range and of the range it is compared to. */
+export function useStatisticsRangeData<T>({
+	getTimestamp,
+	items,
 	primary,
 	secondary,
-	sessions,
-}: UseStatisticsRangeDataOptions): UseStatisticsRangeDataResult {
-	const filteredSessions = useMemo(
-		() => filterByRange(sessions, primary, (session) => session.startTime),
-		[sessions, primary],
+}: UseStatisticsRangeDataOptions<T>): { comparison?: T[]; current: T[] } {
+	const current = useMemo(
+		() => filterByRange(items, primary, getTimestamp),
+		[getTimestamp, items, primary],
 	);
-
-	const comparisonSessions = useMemo(
+	const comparison = useMemo(
 		() =>
-			secondary
-				? filterByRange(sessions, secondary, (session) => session.startTime)
-				: undefined,
-		[sessions, secondary],
+			secondary ? filterByRange(items, secondary, getTimestamp) : undefined,
+		[getTimestamp, items, secondary],
 	);
 
-	const filteredDiaperChanges = useMemo(
-		() => filterByRange(diaperChanges, primary, (change) => change.timestamp),
-		[diaperChanges, primary],
-	);
-
-	const comparisonDiaperChanges = useMemo(
-		() =>
-			secondary
-				? filterByRange(diaperChanges, secondary, (change) => change.timestamp)
-				: undefined,
-		[diaperChanges, secondary],
-	);
-
-	return {
-		comparisonDiaperChanges,
-		comparisonSessions,
-		filteredDiaperChanges,
-		filteredSessions,
-	};
+	return { comparison, current };
 }

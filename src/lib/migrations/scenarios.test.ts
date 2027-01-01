@@ -62,7 +62,7 @@ describe('migration scenarios', () => {
 	it('1. fresh install: reloading never changes or loses data', async () => {
 		let device = createDevice('fresh');
 		await device.migrator.run('local-load');
-		expect(getDataVersion(device.store)).toBe(4);
+		expect(getDataVersion(device.store)).toBe(5);
 
 		device.store.setRow(TABLE_IDS.PROFILES, 'kid', {
 			name: 'Kid',
@@ -229,7 +229,7 @@ describe('migration scenarios', () => {
 				expect(store.getRow(TABLE_IDS.PROFILES, 'kid').trackFeeding).toBe(
 					false,
 				);
-				expect(getDataVersion(store)).toBe(4);
+				expect(getDataVersion(store)).toBe(5);
 			}
 			stopWatching();
 		});
@@ -247,7 +247,7 @@ describe('migration scenarios', () => {
 
 			expect(await older.migrator.run('merge')).toEqual({
 				appVersion: 3,
-				dataVersion: 4,
+				dataVersion: 5,
 				state: 'newer-data',
 			});
 			expect(older.store.getContent()).toEqual(synced);

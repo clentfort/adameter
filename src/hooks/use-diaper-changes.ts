@@ -16,6 +16,8 @@ export const useUpsertDiaperChange = diaperChangeHooks.useUpsert;
 export const useRemoveDiaperChange = diaperChangeHooks.useRemove;
 export const useDiaperChange = diaperChangeHooks.useOne;
 export const useDiaperChangesSnapshot = diaperChangeHooks.useSnapshot;
+export const useHouseholdDiaperChangesSnapshot =
+	diaperChangeHooks.useHouseholdSnapshot;
 export const useDiaperChangeIds = diaperChangeHooks.useIds;
 
 export function useDiaperChangesTotal() {

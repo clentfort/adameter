@@ -11,6 +11,7 @@ import { createEntityHooks, createRowParser } from './create-entity-hooks';
 const toDiaperProduct = createRowParser(diaperProductSchema, 'diaper product');
 
 const diaperProductHooks = createEntityHooks<DiaperProduct>({
+	household: true,
 	sanitize: sanitizeDiaperProductForStore,
 	tableId: TABLE_IDS.DIAPER_PRODUCTS,
 	toEntity: toDiaperProduct,

@@ -1,4 +1,5 @@
 import type { FeedingSession } from '@/types/feeding';
+import { cn } from 'cn';
 import { format, parse } from 'date-fns';
 import { fbs } from 'fbtee';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -165,7 +166,7 @@ export default function HeatMap({ className, sessions = [] }: HeatMapProps) {
 		activeIndex !== null ? displayIntervals[activeIndex] : null;
 
 	return (
-		<Card className={className}>
+		<Card className={cn('gap-0 py-0', className)}>
 			<CardHeader className="p-4 pb-2">
 				<CardTitle className="text-base">
 					<fbt desc="Title for the feeding distribution heat map">

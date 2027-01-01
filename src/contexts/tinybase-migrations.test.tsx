@@ -67,7 +67,7 @@ vi.mock('tinybase-synchronizer-partykit-client-encrypted', () => ({
 	saveServerSnapshot: mocks.saveServerSnapshot,
 }));
 
-/** Local data in every old shape the four migrations convert. */
+/** Local data in every old shape the migrations convert. */
 const LEGACY_CONTENT: Content = [
 	{
 		[TABLE_IDS.DIAPER_CHANGES]: {
@@ -130,7 +130,7 @@ function expectNewShape(store: MergeableStore) {
 		startTime: '2026-03-01T12:00:00.000Z',
 		type: 'breast',
 	});
-	expect(getDataVersion(store)).toBe(4);
+	expect(getDataVersion(store)).toBe(5);
 	// Keeps app versions from before this system from re-running their
 	// migrations on the data.
 	expect(store.getRowIds('_migrations')).toHaveLength(13);
