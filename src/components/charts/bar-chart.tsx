@@ -12,7 +12,7 @@ interface BarDataset {
 	backgroundColor: string | CanvasPattern;
 	borderColor?: string;
 	borderWidth?: number;
-	data: (number | null)[];
+	data: number[];
 	label: string;
 	stack?: string;
 }
@@ -88,7 +88,7 @@ export default function BarChart({
 				id: 'verticalLines',
 			};
 
-			return new Chart<'bar', (number | null)[]>(ctx, {
+			return new Chart<'bar', number[]>(ctx, {
 				data: {
 					datasets: datasets.map((ds) => ({
 						...ds,

@@ -33,6 +33,7 @@ describe('entity row schemas', () => {
 		expect(
 			sanitizeEventForStore({
 				color: '#123456',
+				excludeFromRecords: true,
 				id: 'event-1',
 				notes: '  milestone  ',
 				startDate: '2026-03-07T08:00:00.000Z',
@@ -41,6 +42,7 @@ describe('entity row schemas', () => {
 			}),
 		).toEqual({
 			color: '#123456',
+			excludeFromRecords: true,
 			notes: 'milestone',
 			startDate: '2026-03-07T08:00:00.000Z',
 			title: 'Checkup',
@@ -181,30 +183,6 @@ describe('entity row schemas', () => {
 		});
 	});
 
-	it('restores exclusions only with a child and valid inclusive dates', () => {
-		const row = { category: 'diaper', from: '2025-01-01', to: '2025-01-03' };
-		const table = TABLE_IDS.STATISTICS_EXCLUSIONS;
-		expect(sanitizeImportedRow(table, { ...row, profileId: 'child' })).toEqual({
-			...row,
-			profileId: 'child',
-		});
-		expect(sanitizeImportedRow(table, row)).toBeNull();
-		expect(
-			sanitizeImportedRow(table, {
-				...row,
-				profileId: 'child',
-				to: '2024-12-31',
-			}),
-		).toBeNull();
-		expect(
-			sanitizeImportedRow(table, {
-				...row,
-				from: '2025-02-29',
-				profileId: 'child',
-			}),
-		).toBeNull();
-	});
-
 	it('covers all branches of sanitizeImportedRow', () => {
 		// DIAPER_CHANGES
 		expect(
@@ -223,12 +201,14 @@ describe('entity row schemas', () => {
 		// EVENTS
 		expect(
 			sanitizeImportedRow(TABLE_IDS.EVENTS, {
+				excludeFromRecords: true,
 				id: 'event-1',
 				startDate: '2026-03-07T08:00:00.000Z',
 				title: 'Checkup',
 				type: 'point',
 			}),
 		).toEqual({
+			excludeFromRecords: true,
 			startDate: '2026-03-07T08:00:00.000Z',
 			title: 'Checkup',
 			type: 'point',

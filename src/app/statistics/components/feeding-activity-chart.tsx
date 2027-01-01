@@ -2,10 +2,10 @@
 
 import type { BreastFeedingSession } from '@/types/feeding';
 import type { DateRange } from '@/utils/get-range-dates';
-import type { ExcludedDays } from '../utils/excluded-days';
 import {
 	differenceInDays,
 	eachDayOfInterval,
+	format,
 	isAfter,
 	isBefore,
 } from 'date-fns';
@@ -13,15 +13,13 @@ import { useMemo } from 'react';
 import { bucketByDay } from '@/app/statistics/utils/bucket-by-day';
 import { resolveChartStartDate } from '@/app/statistics/utils/resolve-chart-start-date';
 import BarChart from '@/components/charts/bar-chart';
+import { useProfile } from '@/hooks/use-profile';
 import { useShowComparisonCharts } from '@/hooks/use-show-comparison-charts';
 import { useTeethSnapshot } from '@/hooks/use-teething';
 import { getFeedingDurationInSeconds } from '@/types/feeding';
-import { getChartDayMasks } from '../utils/chart-day-masks';
-import ChartExclusionNote from './chart-exclusion-note';
 
 interface FeedingActivityChartProps {
 	className?: string;
-	excludedDays?: ExcludedDays;
 	primaryRange: DateRange;
 	secondaryRange?: DateRange;
 	sessions: BreastFeedingSession[];
@@ -29,21 +27,15 @@ interface FeedingActivityChartProps {
 
 export default function FeedingActivityChart({
 	className,
-	excludedDays,
 	primaryRange,
 	secondaryRange,
 	sessions,
 }: FeedingActivityChartProps) {
+	const [profile] = useProfile();
 	const teeth = useTeethSnapshot();
 	const [showComparisonCharts] = useShowComparisonCharts();
 
-	const {
-		datasets,
-		effectivePrimaryFrom,
-		hasPrimaryExclusions,
-		hasSecondaryExclusions,
-		labels,
-	} = useMemo(() => {
+	const { datasets, effectivePrimaryFrom, labels } = useMemo(() => {
 		const effectivePrimaryFrom = resolveChartStartDate(
 			primaryRange.from,
 			sessions,
@@ -54,20 +46,6 @@ export default function FeedingActivityChart({
 			end: primaryRange.to,
 			start: effectivePrimaryFrom,
 		});
-		const secondaryDays =
-			secondaryRange && showComparisonCharts
-				? eachDayOfInterval({
-						end: secondaryRange.to,
-						start: secondaryRange.from,
-					})
-				: [];
-		const {
-			hasPrimaryExclusions,
-			hasSecondaryExclusions,
-			labels,
-			primaryMask,
-			secondaryMask,
-		} = getChartDayMasks(primaryDays, secondaryDays, excludedDays);
 
 		const primaryBuckets = bucketByDay(
 			sessions,
@@ -83,16 +61,19 @@ export default function FeedingActivityChart({
 			},
 		);
 
-		const primaryLeftData = primaryBuckets.map((b, index) =>
-			primaryMask[index] ? null : b.left / 3600,
-		);
-		const primaryRightData = primaryBuckets.map((b, index) =>
-			primaryMask[index] ? null : b.right / 3600,
-		);
+		const primaryLeftData = primaryBuckets.map((b) => b.left / 3600);
+		const primaryRightData = primaryBuckets.map((b) => b.right / 3600);
+
+		const labels = primaryDays.map((day) => format(day, 'MMM d'));
 
 		const datasets = [];
 
-		if (secondaryDays.length) {
+		if (secondaryRange && showComparisonCharts) {
+			const secondaryDays = eachDayOfInterval({
+				end: secondaryRange.to,
+				start: secondaryRange.from,
+			});
+
 			const secondaryBuckets = bucketByDay(
 				sessions,
 				secondaryDays,
@@ -107,12 +88,8 @@ export default function FeedingActivityChart({
 				},
 			);
 
-			const secondaryLeftData = secondaryBuckets.map((b, index) =>
-				secondaryMask[index] ? null : -b.left / 3600,
-			);
-			const secondaryRightData = secondaryBuckets.map((b, index) =>
-				secondaryMask[index] ? null : -b.right / 3600,
-			);
+			const secondaryLeftData = secondaryBuckets.map((b) => -b.left / 3600);
+			const secondaryRightData = secondaryBuckets.map((b) => -b.right / 3600);
 
 			datasets.push(
 				{
@@ -161,20 +138,8 @@ export default function FeedingActivityChart({
 			},
 		);
 
-		return {
-			datasets,
-			effectivePrimaryFrom,
-			hasPrimaryExclusions,
-			hasSecondaryExclusions,
-			labels,
-		};
-	}, [
-		sessions,
-		primaryRange,
-		secondaryRange,
-		showComparisonCharts,
-		excludedDays,
-	]);
+		return { datasets, effectivePrimaryFrom, labels };
+	}, [sessions, primaryRange, secondaryRange, showComparisonCharts]);
 
 	const verticalLines = useMemo(() => {
 		return teeth
@@ -231,10 +196,6 @@ export default function FeedingActivityChart({
 					</fbt>
 				).toString()}
 				yAxisUnit=""
-			/>
-			<ChartExclusionNote
-				primary={hasPrimaryExclusions}
-				secondary={hasSecondaryExclusions}
 			/>
 		</div>
 	);

@@ -112,6 +112,13 @@ function EventListItem({
 					{event.notes}
 				</Markdown>
 			)}
+			{event.excludeFromRecords && (
+				<p className="text-xs text-muted-foreground">
+					<fbt desc="Note on an event whose dates do not count towards statistics records">
+						Excluded from records
+					</fbt>
+				</p>
+			)}
 		</HistoryEntryCard>
 	);
 }

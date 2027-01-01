@@ -1,7 +1,5 @@
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
-import type { ExcludedDays } from './excluded-days';
-import { addDays } from 'date-fns';
-import { getDaySpan } from './day-span';
+import { addDays, differenceInDays } from 'date-fns';
 import {
 	getDisposableAverages,
 	getDisposableChanges,
@@ -90,7 +88,6 @@ export function findBreakEvenDate(
 export function estimateBreakEvenDate(
 	sortedSavingsEvents: SavingsEvent[],
 	totalSavings: number,
-	excludedDays?: ExcludedDays,
 ): Date | null {
 	if (totalSavings >= 0 || sortedSavingsEvents.length === 0) {
 		return null;
@@ -98,9 +95,9 @@ export function estimateBreakEvenDate(
 
 	const firstEventDate = sortedSavingsEvents[0].timestamp;
 	const latestEventDate = sortedSavingsEvents.at(-1)!.timestamp;
-	const elapsedDays = getDaySpan(
-		[firstEventDate, latestEventDate],
-		excludedDays,
+	const elapsedDays = Math.max(
+		1,
+		differenceInDays(latestEventDate, firstEventDate) + 1,
 	);
 	const positiveContributionTotal = sortedSavingsEvents.reduce(
 		(sum, event) => sum + event.contribution,
@@ -138,7 +135,6 @@ export function getHypotheticalDisposableCost(
 export function calculateReusableSavingsMetrics(
 	allDiaperChanges: DiaperChange[],
 	productById: Map<string, DiaperProduct>,
-	excludedDays?: ExcludedDays,
 ): ReusableSavingsMetrics | null {
 	const reusableProducts = [...productById.values()].filter(
 		(product) => product.isReusable,
@@ -196,7 +192,7 @@ export function calculateReusableSavingsMetrics(
 
 	const estimatedBreakEvenDate = breakEvenDate
 		? null
-		: estimateBreakEvenDate(sortedSavingsEvents, totalSavings, excludedDays);
+		: estimateBreakEvenDate(sortedSavingsEvents, totalSavings);
 
 	const usageCost = reusableChanges.reduce(
 		(sum, change) => sum + change.reusableCost,

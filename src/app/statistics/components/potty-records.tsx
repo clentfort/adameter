@@ -1,5 +1,5 @@
 import type { DiaperChange } from '@/types/diaper';
-import type { ExcludedDays } from '../utils/excluded-days';
+import type { RecordExclusions } from '../utils/record-exclusions';
 import { format, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import { groupByDay, maxEntry } from '../utils/group-by-day';
@@ -7,7 +7,7 @@ import { RecordCard } from './record-card';
 
 interface PottyRecordsProps {
 	diaperChanges: readonly DiaperChange[];
-	excludedDays?: ExcludedDays;
+	recordExclusions?: RecordExclusions;
 }
 
 function calculateMostPottyChanges(
@@ -28,7 +28,7 @@ function calculateMostPottyChanges(
 
 function calculateLongestStreak(
 	diaperChanges: readonly DiaperChange[],
-	excludedDays?: ExcludedDays,
+	recordExclusions?: RecordExclusions,
 ) {
 	const sortedChanges = [...diaperChanges].sort((a, b) =>
 		a.timestamp.localeCompare(b.timestamp),
@@ -43,7 +43,7 @@ function calculateLongestStreak(
 	for (const change of sortedChanges) {
 		if (
 			currentStart &&
-			excludedDays?.overlaps(currentStart, change.timestamp)
+			recordExclusions?.overlaps(currentStart, change.timestamp)
 		) {
 			currentStreak = 0;
 			currentStart = null;
@@ -79,7 +79,7 @@ function calculateLongestStreak(
 
 export default function PottyRecords({
 	diaperChanges = [],
-	excludedDays,
+	recordExclusions,
 }: PottyRecordsProps) {
 	const pottyChanges = useMemo(
 		() => diaperChanges.filter((c) => c.pottyUrine || c.pottyStool),
@@ -93,8 +93,8 @@ export default function PottyRecords({
 	);
 
 	const longestStreak = useMemo(
-		() => calculateLongestStreak(diaperChanges, excludedDays),
-		[diaperChanges, excludedDays],
+		() => calculateLongestStreak(diaperChanges, recordExclusions),
+		[diaperChanges, recordExclusions],
 	);
 
 	if (pottyChanges.length === 0) return null;

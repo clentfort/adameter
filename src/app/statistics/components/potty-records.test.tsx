@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDiaperChanges } from '@/test-utils/factories/diaper-change';
+import { getRecordExclusions } from '../utils/record-exclusions';
 import PottyRecords from './potty-records';
 
 describe('PottyRecords', () => {
@@ -167,5 +168,39 @@ describe('PottyRecords', () => {
 
 		expect(screen.queryByText('Most potty hits in a day')).toBeNull();
 		expect(screen.getByText('Longest potty streak')).toBeInTheDocument();
+	});
+	it('does not count a streak through a marked event with no potty entries', () => {
+		const diaperChanges = createDiaperChanges(
+			[
+				'2024-01-01T10:00:00Z',
+				'2024-01-03T10:00:00Z',
+				'2024-01-03T14:00:00Z',
+			].map((timestamp) => ({
+				containsUrine: false,
+				pottyUrine: true,
+				timestamp,
+			})),
+		);
+		const recordExclusions = getRecordExclusions(
+			[
+				{
+					excludeFromRecords: true,
+					id: 'break',
+					startDate: '2024-01-02T12:00:00Z',
+					title: 'Care break',
+					type: 'point',
+				},
+			],
+			'2024-01-10',
+		);
+		render(
+			<PottyRecords
+				diaperChanges={diaperChanges}
+				recordExclusions={recordExclusions}
+			/>,
+		);
+		expect(screen.getByText('Longest potty streak')).toBeVisible();
+		expect(screen.queryByText('3')).not.toBeInTheDocument();
+		expect(screen.getAllByText('2')).toHaveLength(2);
 	});
 });

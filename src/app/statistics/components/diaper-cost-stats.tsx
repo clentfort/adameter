@@ -1,7 +1,6 @@
 'use client';
 
 import type { DiaperChange, DiaperProduct } from '@/types/diaper';
-import type { ExcludedDays } from '../utils/excluded-days';
 import { useMemo } from 'react';
 import { useLanguage } from '@/contexts/i18n-context';
 import { useCurrency } from '@/hooks/use-currency';
@@ -11,17 +10,14 @@ import ComparisonValue from './comparison-value';
 import StatsCard, { StatBreakdownRow, StatHeadline } from './stats-card';
 
 interface DiaperCostStatsProps {
-	compareTotals?: boolean;
 	comparisonDiaperChanges?: DiaperChange[];
 	diaperChanges: DiaperChange[];
-	excludedDays?: ExcludedDays;
 	products: DiaperProduct[];
 }
 
 function calculateCostMetrics(
 	changes: DiaperChange[],
 	productCostById: Map<string, number>,
-	excludedDays?: ExcludedDays,
 ) {
 	let totalCost = 0;
 	for (const change of changes) {
@@ -32,10 +28,7 @@ function calculateCostMetrics(
 
 	let avgPerDay = 0;
 	if (changes.length > 0) {
-		const days = getDaySpan(
-			changes.map((c) => c.timestamp),
-			excludedDays,
-		);
+		const days = getDaySpan(changes.map((c) => c.timestamp));
 		avgPerDay = totalCost / days;
 	}
 
@@ -43,10 +36,8 @@ function calculateCostMetrics(
 }
 
 export default function DiaperCostStats({
-	compareTotals = true,
 	comparisonDiaperChanges,
 	diaperChanges = [],
-	excludedDays,
 	products = [],
 }: DiaperCostStatsProps) {
 	const [currency] = useCurrency();
@@ -58,20 +49,16 @@ export default function DiaperCostStats({
 	);
 
 	const metrics = useMemo(
-		() => calculateCostMetrics(diaperChanges, productCostById, excludedDays),
-		[diaperChanges, productCostById, excludedDays],
+		() => calculateCostMetrics(diaperChanges, productCostById),
+		[diaperChanges, productCostById],
 	);
 
 	const prevMetrics = useMemo(
 		() =>
 			comparisonDiaperChanges
-				? calculateCostMetrics(
-						comparisonDiaperChanges,
-						productCostById,
-						excludedDays,
-					)
+				? calculateCostMetrics(comparisonDiaperChanges, productCostById)
 				: null,
-		[comparisonDiaperChanges, productCostById, excludedDays],
+		[comparisonDiaperChanges, productCostById],
 	);
 
 	return (
@@ -82,7 +69,6 @@ export default function DiaperCostStats({
 		>
 			<StatHeadline
 				comparison={
-					compareTotals &&
 					prevMetrics && (
 						<ComparisonValue
 							current={metrics.totalCost}

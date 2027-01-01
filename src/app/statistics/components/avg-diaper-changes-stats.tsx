@@ -1,7 +1,6 @@
 'use client';
 
 import type { DiaperChange } from '@/types/diaper';
-import type { ExcludedDays } from '../utils/excluded-days';
 import { useMemo } from 'react';
 import { getDaySpan } from '../utils/day-span';
 import ComparisonValue from './comparison-value';
@@ -10,18 +9,11 @@ import StatsCard, { StatHeadline, StatInlineRow } from './stats-card';
 interface AvgDiaperChangesStatsProps {
 	comparisonDiaperChanges?: DiaperChange[];
 	diaperChanges: DiaperChange[];
-	excludedDays?: ExcludedDays;
 }
 
-function calculateDetailedAvgPerDay(
-	changes: DiaperChange[],
-	excludedDays?: ExcludedDays,
-) {
+function calculateDetailedAvgPerDay(changes: DiaperChange[]) {
 	if (changes.length === 0) return { avg: 0, stool: 0, urine: 0 };
-	const days = getDaySpan(
-		changes.map((c) => c.timestamp),
-		excludedDays,
-	);
+	const days = getDaySpan(changes.map((c) => c.timestamp));
 
 	return {
 		avg: changes.length / days,
@@ -33,18 +25,17 @@ function calculateDetailedAvgPerDay(
 export default function AvgDiaperChangesStats({
 	comparisonDiaperChanges,
 	diaperChanges = [],
-	excludedDays,
 }: AvgDiaperChangesStatsProps) {
 	const stats = useMemo(
-		() => calculateDetailedAvgPerDay(diaperChanges, excludedDays),
-		[diaperChanges, excludedDays],
+		() => calculateDetailedAvgPerDay(diaperChanges),
+		[diaperChanges],
 	);
 	const prevStats = useMemo(
 		() =>
 			comparisonDiaperChanges
-				? calculateDetailedAvgPerDay(comparisonDiaperChanges, excludedDays)
+				? calculateDetailedAvgPerDay(comparisonDiaperChanges)
 				: null,
-		[comparisonDiaperChanges, excludedDays],
+		[comparisonDiaperChanges],
 	);
 
 	return (

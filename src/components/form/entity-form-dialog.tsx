@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
+import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import {
 	Dialog,
@@ -14,6 +15,7 @@ interface EntityFormDialogProps<
 	TTransformedValues extends FieldValues | undefined = undefined,
 > {
 	children: ReactNode;
+	contentClassName?: string;
 	footer?: ReactNode;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	form: UseFormReturn<TFieldValues, any, TTransformedValues>;
@@ -32,6 +34,7 @@ export function EntityFormDialog<
 	TTransformedValues extends FieldValues | undefined = undefined,
 >({
 	children,
+	contentClassName,
 	footer,
 	form,
 	onClose,
@@ -42,7 +45,7 @@ export function EntityFormDialog<
 
 	return (
 		<Dialog onOpenChange={(open) => !open && onClose()} open={true}>
-			<DialogContent className="sm:max-w-[425px]">
+			<DialogContent className={cn('sm:max-w-[425px]', contentClassName)}>
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
 				</DialogHeader>

@@ -26,13 +26,11 @@ import {
 import { logger } from '@/lib/logger';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 
-// Profiles and statistics settings are not tracked entries.
+// Profiles alone are not worth a reminder; wait until something was tracked.
 function hasTrackedEntries(store: Store) {
 	return Object.values(TABLE_IDS).some(
 		(tableId) =>
-			tableId !== TABLE_IDS.PROFILES &&
-			tableId !== TABLE_IDS.STATISTICS_EXCLUSIONS &&
-			store.getRowCount(tableId) > 0,
+			tableId !== TABLE_IDS.PROFILES && store.getRowCount(tableId) > 0,
 	);
 }
 

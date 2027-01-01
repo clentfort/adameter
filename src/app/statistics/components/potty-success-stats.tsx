@@ -1,7 +1,6 @@
 'use client';
 
 import type { DiaperChange } from '@/types/diaper';
-import type { ExcludedDays } from '../utils/excluded-days';
 import { useMemo } from 'react';
 import { getDaySpan } from '../utils/day-span';
 import ComparisonValue from './comparison-value';
@@ -9,26 +8,18 @@ import StatsCard, { StatHeadline, StatInlineRow } from './stats-card';
 
 interface PottySuccessStatsProps {
 	className?: string;
-	compareTotals?: boolean;
 	comparisonDiaperChanges?: DiaperChange[];
 	diaperChanges: DiaperChange[];
-	excludedDays?: ExcludedDays;
 }
 
-function calculateDetailedPottyMetrics(
-	changes: DiaperChange[],
-	excludedDays?: ExcludedDays,
-) {
+function calculateDetailedPottyMetrics(changes: DiaperChange[]) {
 	const total = changes.filter((c) => c.pottyUrine || c.pottyStool).length;
 	const urineCount = changes.filter((c) => c.pottyUrine).length;
 	const stoolCount = changes.filter((c) => c.pottyStool).length;
 
 	let avgPerDay = 0;
 	if (changes.length > 0) {
-		const days = getDaySpan(
-			changes.map((c) => c.timestamp),
-			excludedDays,
-		);
+		const days = getDaySpan(changes.map((c) => c.timestamp));
 		avgPerDay = total / days;
 	}
 	return { avgPerDay, stoolCount, total, urineCount };
@@ -36,21 +27,19 @@ function calculateDetailedPottyMetrics(
 
 export default function PottySuccessStats({
 	className,
-	compareTotals = true,
 	comparisonDiaperChanges,
 	diaperChanges = [],
-	excludedDays,
 }: PottySuccessStatsProps) {
 	const metrics = useMemo(
-		() => calculateDetailedPottyMetrics(diaperChanges, excludedDays),
-		[diaperChanges, excludedDays],
+		() => calculateDetailedPottyMetrics(diaperChanges),
+		[diaperChanges],
 	);
 	const prevMetrics = useMemo(
 		() =>
 			comparisonDiaperChanges
-				? calculateDetailedPottyMetrics(comparisonDiaperChanges, excludedDays)
+				? calculateDetailedPottyMetrics(comparisonDiaperChanges)
 				: null,
-		[comparisonDiaperChanges, excludedDays],
+		[comparisonDiaperChanges],
 	);
 
 	return (
@@ -62,7 +51,6 @@ export default function PottySuccessStats({
 		>
 			<StatHeadline
 				comparison={
-					compareTotals &&
 					prevMetrics && (
 						<ComparisonValue
 							current={metrics.total}
@@ -86,7 +74,7 @@ export default function PottySuccessStats({
 							<span className="font-medium text-foreground">
 								{metrics.urineCount}
 							</span>
-							{compareTotals && prevMetrics && (
+							{prevMetrics && (
 								<ComparisonValue
 									current={metrics.urineCount}
 									previous={prevMetrics.urineCount}
@@ -109,7 +97,7 @@ export default function PottySuccessStats({
 							<span className="font-medium text-foreground">
 								{metrics.stoolCount}
 							</span>
-							{compareTotals && prevMetrics && (
+							{prevMetrics && (
 								<ComparisonValue
 									current={metrics.stoolCount}
 									previous={prevMetrics.stoolCount}

@@ -62,41 +62,6 @@ describe('useStatisticsRangeData', () => {
 		expect(result.current.comparisonSessions).toEqual([sessions[0]]);
 		expect(result.current.filteredDiaperChanges).toEqual([diaperChanges[1]]);
 		expect(result.current.comparisonDiaperChanges).toEqual([diaperChanges[0]]);
-		expect(result.current.canCompareDiaperTotals).toBe(true);
-		expect(result.current.canCompareFeedingTotals).toBe(true);
-	});
-
-	it('applies exclusions separately to the current period, comparison and all-time inputs', () => {
-		const { result } = renderHook(() =>
-			useStatisticsRangeData({
-				diaperChanges,
-				exclusions: [
-					{
-						category: 'feeding',
-						from: '2024-12-25',
-						id: 'birth',
-						to: '2024-12-31',
-					},
-					{
-						category: 'diaper',
-						from: '2025-01-02',
-						id: 'pause',
-						to: '2025-01-02',
-					},
-				],
-				primary: primaryRange,
-				secondary: secondaryRange,
-				sessions,
-			}),
-		);
-		expect(result.current.filteredSessions).toEqual([sessions[1]]);
-		expect(result.current.comparisonSessions).toBeUndefined();
-		expect(result.current.includedSessions).toEqual([sessions[1]]);
-		expect(result.current.filteredDiaperChanges).toEqual([]);
-		expect(result.current.comparisonDiaperChanges).toEqual([diaperChanges[0]]);
-		expect(result.current.includedDiaperChanges).toEqual([diaperChanges[0]]);
-		expect(result.current.canCompareDiaperTotals).toBe(false);
-		expect(result.current.canCompareFeedingTotals).toBe(false);
 	});
 
 	it('returns undefined comparison sessions and diaper changes when secondary range is undefined', () => {
