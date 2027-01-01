@@ -20,6 +20,10 @@ const CareHeader = lazy(() =>
 	import('./care-header').catch(() => ({ default: CollapsingHeader })),
 );
 
+const CareTheme = lazy(() =>
+	import('../care/care-theme').catch(() => ({ default: () => <></> })),
+);
+
 interface RootLayoutProps {
 	children: React.ReactNode;
 }
@@ -42,7 +46,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 			<main className="flex flex-col items-center max-w-md mx-auto w-full flex-grow">
 				{!isSettingsPage &&
 					(careLayout ? (
-						<Suspense fallback={<CollapsingHeader />}>
+						<Suspense fallback={<div className="h-45" />}>
 							<CareHeader />
 						</Suspense>
 					) : (
@@ -60,6 +64,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
 					{children}
 				</div>
 			</main>
+			{careLayout && (
+				<Suspense fallback={null}>
+					<CareTheme />
+				</Suspense>
+			)}
 			<ConsoleDebugger />
 			<BackupReminder />
 			<Toaster />

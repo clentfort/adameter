@@ -9,6 +9,7 @@ import {
 	cleanProductName,
 	hasDuplicateName,
 	isPurchaseProduct,
+	matchesProductName,
 	normalizeProductName,
 } from '../diaper-settings-data';
 
@@ -25,41 +26,19 @@ function sameChoice(a: ProductChoice, b: ProductChoice) {
 		: a.kind === 'new' && b.kind === 'new' && a.name === b.name;
 }
 
-function matchesName(name: string, query: string) {
-	if (name.includes(query)) return true;
-	// Suggest one-letter variants of meaningful searches, without merging them.
-	if (query.length < 4 || Math.abs(name.length - query.length) > 1)
-		return false;
-	if (name.length === query.length) {
-		return (
-			[...query].filter((letter, index) => letter !== name[index]).length <= 1
-		);
-	}
-	const [shorter, longer] =
-		name.length < query.length ? [name, query] : [query, name];
-	const firstDifference = [...shorter].findIndex(
-		(letter, index) => letter !== longer[index],
-	);
-	return (
-		firstDifference === -1 ||
-		shorter.slice(firstDifference) === longer.slice(firstDifference + 1)
-	);
-}
-
 export function ProductLookup({
 	allowCreate,
 	currentProductId,
+	lastPurchase,
 	onChange,
-	ownerId,
-	ownerName,
 	products,
 	value,
 }: {
 	allowCreate: boolean;
 	currentProductId?: string;
+	/** Formatted last purchase date per product, to tell identical names apart. */
+	lastPurchase: (productId: string) => string | undefined;
 	onChange: (choice: ProductChoice | null) => void;
-	ownerId: string | undefined;
-	ownerName: (id: string | undefined) => string;
 	products: DiaperProduct[];
 	value: ProductChoice | null;
 }) {
@@ -69,18 +48,42 @@ export function ProductLookup({
 	const query =
 		value && choiceName(value) === input ? '' : normalizeProductName(input);
 	const matchingProducts = products.filter((product) => {
-		if (product.id !== currentProductId && product.profileId !== ownerId)
-			return false;
-		if (!query) return isPurchaseProduct(product, ownerId, currentProductId);
+		if (!query) return isPurchaseProduct(product, currentProductId);
 		const name = normalizeProductName(product.name);
-		return name === query || (!product.archived && matchesName(name, query));
+		return (
+			name === query || (!product.archived && matchesProductName(name, query))
+		);
 	});
+	const nameCounts = new Map<string, number>();
+	for (const product of matchingProducts) {
+		const name = normalizeProductName(product.name);
+		nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+	}
 	const items: ProductChoice[] = matchingProducts.map((product) => ({
 		kind: 'existing',
 		product,
 	}));
-	if (allowCreate && query && !hasDuplicateName(products, input, ownerId)) {
+	if (allowCreate && query && !hasDuplicateName(products, input)) {
 		items.push({ kind: 'new', name: cleanProductName(input) });
+	}
+
+	function sameNameDetail(product: DiaperProduct) {
+		if ((nameCounts.get(normalizeProductName(product.name)) ?? 0) < 2)
+			return null;
+		const date = lastPurchase(product.id);
+		return (
+			<span className="text-xs text-muted-foreground">
+				{date ? (
+					<fbt desc="Tells apart diaper products with the same name by their latest purchase date">
+						Last bought <fbt:param name="date">{date}</fbt:param>
+					</fbt>
+				) : (
+					<fbt desc="Tells apart diaper products with the same name when one has no purchases">
+						No purchases yet
+					</fbt>
+				)}
+			</span>
+		);
 	}
 
 	return (
@@ -109,8 +112,8 @@ export function ProductLookup({
 			>
 				<Combobox.InputGroup className="relative">
 					<Combobox.Input
-						aria-describedby={hintId}
-						className="h-11 pr-11"
+						aria-describedby={value?.kind === 'new' ? hintId : undefined}
+						className="h-11 rounded-xl pr-11"
 						id={inputId}
 						placeholder={fbs(
 							'Search diaper products',
@@ -137,23 +140,19 @@ export function ProductLookup({
 						className="z-[60] w-(--anchor-width)"
 						sideOffset={4}
 					>
-						<Combobox.Popup className="max-h-(--available-height) overflow-auto rounded-md border bg-popover text-sm text-popover-foreground shadow-sm">
+						<Combobox.Popup className="max-h-[min(18rem,var(--available-height))] overflow-auto rounded-xl bg-popover py-1 text-base text-popover-foreground shadow-lg ring-1 ring-foreground/10">
 							<Combobox.Empty className="px-3 py-2 empty:hidden">
 								<fbt desc="Empty results in the disposable diaper product lookup">
 									No matching disposable products.
 								</fbt>
 							</Combobox.Empty>
-							<Combobox.List className="divide-y">
+							<Combobox.List>
 								{(choice: ProductChoice) => (
 									<Combobox.Item
 										className="flex min-h-11 cursor-default flex-col justify-center px-3 py-2 outline-none data-highlighted:bg-muted data-disabled:cursor-not-allowed data-disabled:text-muted-foreground"
 										disabled={
 											choice.kind === 'existing' &&
-											!isPurchaseProduct(
-												choice.product,
-												ownerId,
-												currentProductId,
-											)
+											!isPurchaseProduct(choice.product, currentProductId)
 										}
 										key={
 											choice.kind === 'existing'
@@ -167,9 +166,7 @@ export function ProductLookup({
 												<span className="wrap-anywhere">
 													{choice.product.name}{' '}
 												</span>
-												<span className="text-xs text-muted-foreground">
-													{ownerName(choice.product.profileId)}{' '}
-												</span>
+												{sameNameDetail(choice.product)}
 												{choice.product.archived && (
 													<span className="text-xs">
 														<fbt desc="An archived product is unavailable to new purchases until restored">
@@ -198,11 +195,8 @@ export function ProductLookup({
 													</fbt>
 												</div>
 												<span className="text-xs text-muted-foreground">
-													<fbt desc="Description of the diaper product that will be created on purchase save">
-														Disposable for{' '}
-														<fbt:param name="owner">
-															{ownerName(ownerId)}
-														</fbt:param>
+													<fbt desc="Description of the household diaper product that will be created on purchase save">
+														New disposable product
 													</fbt>
 												</span>
 											</>
@@ -214,23 +208,13 @@ export function ProductLookup({
 					</Combobox.Positioner>
 				</Combobox.Portal>
 			</Combobox.Root>
-			<p className="text-sm text-muted-foreground" id={hintId}>
-				{value?.kind === 'new' ? (
+			{value?.kind === 'new' && (
+				<p className="text-sm text-muted-foreground" id={hintId}>
 					<fbt desc="Clarifies that a new disposable product is only created on saving the purchase">
 						This disposable product will be created when you save.
 					</fbt>
-				) : allowCreate ? (
-					<fbt desc="How to select or add a diaper product in a purchase editor">
-						Choose a disposable product or type a new name. Set reusable costs
-						in Products.
-					</fbt>
-				) : (
-					<fbt desc="Explains that correcting the product of a diaper purchase does not alter diaper changes">
-						Choose a disposable product for this profile. Diaper changes won’t
-						be edited.
-					</fbt>
-				)}
-			</p>
+				</p>
+			)}
 		</div>
 	);
 }

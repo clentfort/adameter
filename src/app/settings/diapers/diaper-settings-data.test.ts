@@ -1,7 +1,13 @@
 import { createStore } from 'tinybase';
 import { describe, expect, it, vi } from 'vitest';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
-import { saveProduct, savePurchase } from './diaper-settings-data';
+import {
+	deleteUnusedProduct,
+	looksLikeSameProduct,
+	mergeProducts,
+	saveProduct,
+	savePurchase,
+} from './diaper-settings-data';
 
 vi.mock('@/utils/device-id', () => ({ getDeviceId: () => 'test-device' }));
 
@@ -15,7 +21,7 @@ const draft = {
 const newProduct = {
 	mode: 'add',
 	newProductName: '  Cloud  Plus  ',
-	ownerId: 'ada',
+	selectedProfileId: 'ada',
 } as const;
 
 function setup() {
@@ -67,8 +73,69 @@ describe('diaper settings writes', () => {
 		expect(store.getTable(TABLE_IDS.DIAPER_PURCHASES)).toEqual({});
 	});
 
+	it('rejects a new product whose name another household product already uses', () => {
+		const store = setup();
+		store.setRow(TABLE_IDS.DIAPER_PRODUCTS, 'other', {
+			isReusable: false,
+			name: 'CLOUD plus',
+			profileId: 'ben',
+		});
+		expect(savePurchase(store, draft, newProduct)).toBe('duplicate');
+		expect(store.getRowIds(TABLE_IDS.DIAPER_PRODUCTS)).toEqual(['other']);
+	});
+
+	it('logs a new receipt for an existing product under that product’s profile', () => {
+		const store = setup();
+		store.setRow(TABLE_IDS.DIAPER_PRODUCTS, 'target', {
+			isReusable: false,
+			name: 'Cloud',
+			profileId: 'ben',
+		});
+		expect(
+			savePurchase(store, draft, { mode: 'add', selectedProfileId: 'ada' }),
+		).toBeUndefined();
+		expect(store.getRow(TABLE_IDS.DIAPER_PURCHASES, 'purchase')).toMatchObject({
+			diaperProductId: 'target',
+			profileId: 'ben',
+		});
+	});
+
+	it('keeps id, device and estimate when correcting a receipt to another owner’s product', () => {
+		const store = setup();
+		const original = {
+			...draft,
+			diaperProductId: 'original',
+			profileId: 'ada',
+		};
+		const { id, ...row } = original;
+		store.setRow(TABLE_IDS.DIAPER_PURCHASES, id, {
+			...row,
+			deviceId: 'other-device',
+			isEstimated: true,
+		});
+		store.setRow(TABLE_IDS.DIAPER_PRODUCTS, 'target', {
+			isReusable: false,
+			name: 'Cloud',
+			profileId: 'ben',
+		});
+		expect(
+			savePurchase(
+				store,
+				{ ...original, diaperProductId: 'target', totalPrice: 7 },
+				{ mode: 'edit', original },
+			),
+		).toBeUndefined();
+		expect(store.getRow(TABLE_IDS.DIAPER_PURCHASES, id)).toEqual({
+			...row,
+			deviceId: 'other-device',
+			diaperProductId: 'target',
+			isEstimated: true,
+			profileId: 'ben',
+			totalPrice: 7,
+		});
+	});
+
 	it.each([
-		{ archived: false, isReusable: false, profileId: 'ben' },
 		{ archived: false, isReusable: true, profileId: 'ada' },
 		{ archived: true, isReusable: false, profileId: 'ada' },
 	])(
@@ -151,5 +218,108 @@ describe('diaper settings writes', () => {
 			),
 		).toBe('has-purchases');
 		expect(store.getRow(TABLE_IDS.DIAPER_PRODUCTS, 'target')).toEqual(original);
+	});
+});
+
+const product = (name: string, isReusable = false) => ({
+	id: name,
+	isReusable,
+	name,
+});
+
+function setupTypo() {
+	const store = setup();
+	store.setTables({
+		...store.getTables(),
+		[TABLE_IDS.DIAPER_CHANGES]: {
+			change: { diaperProductId: 'typo', profileId: 'ben' },
+			other: { diaperProductId: 'right', profileId: 'ada' },
+		},
+		[TABLE_IDS.DIAPER_PRODUCTS]: {
+			cloth: { isReusable: true, name: 'Cloth' },
+			right: { isReusable: false, name: 'Pampers', profileId: 'ada' },
+			typo: { isReusable: false, name: 'Pamper', profileId: 'ben' },
+		},
+		[TABLE_IDS.DIAPER_PURCHASES]: {
+			receipt: {
+				diaperCount: 20,
+				diaperProductId: 'typo',
+				isEstimated: true,
+				profileId: 'ben',
+				purchaseDate: '2026-03-16',
+				totalPrice: 5,
+			},
+		},
+	});
+	return store;
+}
+
+describe('cleaning up products', () => {
+	it.each([
+		['Pamper Size 1', 'Pampers Size 1', true],
+		['Pampers  size 1', 'pampers Size 1', true],
+		['Pampers Size 1', 'Pampers Size 6', false],
+		['Pampers Size 1', 'Pampers Size 11', false],
+		['Pampers', 'Pampers 2', false],
+		['Lillydoo', 'Pampers', false],
+	])('compares %s with %s', (a, b, expected) => {
+		expect(looksLikeSameProduct(product(a), product(b))).toBe(expected);
+	});
+
+	it('never confuses cloth with disposables', () => {
+		expect(
+			looksLikeSameProduct(product('Cotton', true), product('Cotton')),
+		).toBe(false);
+	});
+
+	it('moves purchases and changes to the kept product and can undo it', () => {
+		const store = setupTypo();
+		const before = store.getTables();
+		const undo = mergeProducts(store, 'typo', 'right');
+
+		expect(store.hasRow(TABLE_IDS.DIAPER_PRODUCTS, 'typo')).toBe(false);
+		// The child who wore it stays; only the product changes.
+		expect(store.getRow(TABLE_IDS.DIAPER_CHANGES, 'change')).toEqual({
+			diaperProductId: 'right',
+			profileId: 'ben',
+		});
+		expect(store.getRow(TABLE_IDS.DIAPER_PURCHASES, 'receipt')).toMatchObject({
+			diaperProductId: 'right',
+			isEstimated: true,
+			profileId: 'ada',
+			totalPrice: 5,
+		});
+
+		undo!();
+		expect(store.getTables()).toEqual(before);
+	});
+
+	it('leaves later edits alone when undoing', () => {
+		const store = setupTypo();
+		const undo = mergeProducts(store, 'typo', 'right');
+		store.setCell(
+			TABLE_IDS.DIAPER_CHANGES,
+			'change',
+			'diaperProductId',
+			'cloth',
+		);
+		store.delRow(TABLE_IDS.DIAPER_PURCHASES, 'receipt');
+		undo!();
+		expect(
+			store.getCell(TABLE_IDS.DIAPER_CHANGES, 'change', 'diaperProductId'),
+		).toBe('cloth');
+		expect(store.hasRow(TABLE_IDS.DIAPER_PURCHASES, 'receipt')).toBe(false);
+	});
+
+	it('refuses to merge different kinds and to delete what is in use', () => {
+		const store = setupTypo();
+		const before = store.getTables();
+		expect(mergeProducts(store, 'typo', 'cloth')).toBeUndefined();
+		expect(mergeProducts(store, 'typo', 'typo')).toBeUndefined();
+		expect(mergeProducts(store, 'gone', 'right')).toBeUndefined();
+		expect(deleteUnusedProduct(store, 'typo')).toBeUndefined();
+		expect(store.getTables()).toEqual(before);
+		deleteUnusedProduct(store, 'cloth')!();
+		expect(store.getTables()).toEqual(before);
 	});
 });

@@ -1,7 +1,5 @@
-import type { DiaperChange } from '@/types/diaper';
 import { cn } from 'cn';
 import { fbt } from 'fbtee';
-import { useState } from 'react';
 import { useCell, useStore } from 'tinybase/ui-react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
@@ -12,7 +10,6 @@ import {
 	useDiaperChange,
 	useRemoveDiaperChange,
 	useUpsertDiaperChange,
-	useUpsertDiaperChangeForProfile,
 } from '@/hooks/use-diaper-changes';
 import { useHistoryDialog } from '@/hooks/use-history-dialog';
 import { useHistoryRange } from '@/hooks/use-history-range';
@@ -43,14 +40,12 @@ function DiaperProductName({ productId }: { productId: string }) {
 
 function DiaperHistoryEntry({
 	changeId,
-	flat,
 	onDelete,
 	onEdit,
 }: {
 	changeId: string;
-	flat: boolean;
 	onDelete: (changeId: string) => void;
-	onEdit: (change: DiaperChange) => void;
+	onEdit: (changeId: string) => void;
 }) {
 	const change = useDiaperChange(changeId);
 	const [unitSystem] = useUnitSystem();
@@ -73,12 +68,7 @@ function DiaperHistoryEntry({
 
 	return (
 		<HistoryEntryCard
-			accentColor={flat ? undefined : accentColor}
-			className={
-				flat
-					? 'rounded-none border-0 border-b px-0 py-2 shadow-none [&_[data-testid=history-entry-actions]]:size-11'
-					: undefined
-			}
+			accentColor={accentColor}
 			data-testid="diaper-history-entry"
 			formattedTime={
 				<div className="flex items-center gap-2">
@@ -153,7 +143,7 @@ function DiaperHistoryEntry({
 				longitude: change.locationLongitude,
 			}}
 			onDelete={() => onDelete(change.id)}
-			onEdit={() => onEdit(change)}
+			onEdit={() => onEdit(change.id)}
 		>
 			<div className="text-sm space-y-1">
 				{(change.diaperProductId || change.leakage) && (
@@ -185,11 +175,7 @@ function DiaperHistoryEntry({
 	);
 }
 
-export default function DiaperHistoryList({
-	flat = false,
-	visible = true,
-}: { flat?: boolean; visible?: boolean } = {}) {
-	const [draftEdit, setDraftEdit] = useState<DiaperChange>();
+export default function DiaperHistoryList() {
 	const { close, confirmDelete, dialog, edit } = useHistoryDialog();
 	const removeDiaperChange = useRemoveDiaperChange();
 	const upsertDiaperChange = useUpsertDiaperChange();
@@ -206,32 +192,18 @@ export default function DiaperHistoryList({
 
 	return (
 		<>
-			{visible && (
-				<>
-					<HistoryFilterIndicator {...historyFilterIndicatorProps} />
+			<HistoryFilterIndicator {...historyFilterIndicatorProps} />
 
-					<IndexedHistoryList {...indexedHistoryListProps} indexId={indexId}>
-						{(changeId) => (
-							<DiaperHistoryEntry
-								changeId={changeId}
-								flat={flat}
-								key={changeId}
-								onDelete={confirmDelete}
-								onEdit={(entry) =>
-									flat ? setDraftEdit(entry) : edit(entry.id)
-								}
-							/>
-						)}
-					</IndexedHistoryList>
-				</>
-			)}
-			{draftEdit && (
-				<CareDiaperEdit
-					change={draftEdit}
-					key={draftEdit.id}
-					onClose={() => setDraftEdit(undefined)}
-				/>
-			)}
+			<IndexedHistoryList {...indexedHistoryListProps} indexId={indexId}>
+				{(changeId) => (
+					<DiaperHistoryEntry
+						changeId={changeId}
+						key={changeId}
+						onDelete={confirmDelete}
+						onEdit={edit}
+					/>
+				)}
+			</IndexedHistoryList>
 			{dialog.type === 'delete' && (
 				<DeleteEntryDialog
 					entry={dialog.entry}
@@ -252,36 +224,5 @@ export default function DiaperHistoryList({
 				/>
 			)}
 		</>
-	);
-}
-
-function CareDiaperEdit({
-	change,
-	onClose,
-}: {
-	change: DiaperChange;
-	onClose: () => void;
-}) {
-	const [profileId, setProfileId] = useState(change.profileId ?? '');
-	const upsert = useUpsertDiaperChangeForProfile();
-	return (
-		<DiaperForm
-			change={change}
-			draft={{
-				feature: 'trackDiapers',
-				id: profileId,
-				onChange: change.profileId ? setProfileId : undefined,
-				originalId: change.profileId,
-			}}
-			onClose={onClose}
-			onSave={(updated) =>
-				change.profileId ? upsert(updated, profileId, change.profileId) : false
-			}
-			title={
-				<fbt desc="Title for the edit diaper entry dialog">
-					Edit Diaper Entry
-				</fbt>
-			}
-		/>
 	);
 }

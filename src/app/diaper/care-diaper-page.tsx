@@ -1,75 +1,94 @@
+import type { DiaperChange } from '@/types/diaper';
+import { cn } from 'cn';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import ReactConfetti from 'react-confetti';
+import { careChildName } from '@/components/care/care-dialog';
 import {
+	CareHistoryHeader,
+	CareUnavailable,
+} from '@/components/care/care-sections';
+import styles from '@/components/care/care.module.css';
+import {
+	useDiaperChangesTotal,
 	useLatestDiaperChangeRecord,
 	useUpsertDiaperChangeForProfile,
 } from '@/hooks/use-diaper-changes';
 import { useHistoryRangeParams } from '@/hooks/use-history-range';
 import { useProfile, useProfilesSnapshot } from '@/hooks/use-profile';
-import { careChildName } from './components/care-draft-child';
-import {
-	CareHistoryHeader,
-	CareUnavailable,
-} from './components/care-route-sections';
-import DiaperForm from './components/diaper-form';
-import DiaperHistoryList from './components/diaper-history-list';
+import CareDiaperForm from './components/care-diaper-form';
+import CareDiaperHistory from './components/care-diaper-history';
 
 interface Draft {
 	id: string;
-	type?: 'urine' | 'stool';
+	type?: 'stool' | 'urine';
 }
 
 export default function CareDiaperPage() {
-	const [browsedChild] = useProfile();
+	const [child] = useProfile();
 	const profiles = useProfilesSnapshot();
 	const [draft, setDraft] = useState<Draft>();
+	const [celebrating, setCelebrating] = useState(false);
+	const total = useDiaperChangesTotal();
 	const latestChange = useLatestDiaperChangeRecord(draft?.id ?? null);
 	const upsert = useUpsertDiaperChangeForProfile();
 	const { from, setRange, to } = useHistoryRangeParams('/diaper');
-	const enabled = browsedChild?.trackDiapers === true;
+	const enabled = child?.trackDiapers === true;
+
+	const save = (change: DiaperChange) => {
+		if (!draft || !upsert(change, draft.id)) return false;
+		if (
+			(draft.id === child?.id && total > 0 && total % 100 === 0) ||
+			change.notes?.includes('🎉')
+		) {
+			setCelebrating(true);
+		}
+		return true;
+	};
 
 	return (
-		<div className="w-full space-y-6">
+		<div className="w-full space-y-7">
+			{celebrating && (
+				<ReactConfetti
+					onConfettiComplete={() => setCelebrating(false)}
+					recycle={false}
+				/>
+			)}
 			{enabled ? (
-				<section className="space-y-2 border-y py-3">
-					<h2 className="text-base font-medium">
-						<fbt desc="Heading above quick diaper entries naming their initial child">
-							Log a diaper for{' '}
-							<fbt:param name="child">{careChildName(browsedChild)}</fbt:param>
+				<div className="grid grid-cols-2 gap-3">
+					<button
+						className={cn(styles.action, styles.urine)}
+						data-testid="quick-urine-button"
+						onClick={() => setDraft({ id: child.id, type: 'urine' })}
+						type="button"
+					>
+						<span aria-hidden="true" className="text-2xl leading-none">
+							💧
+						</span>
+						<fbt desc="Label for a button that tracks a urine diaper">
+							Urine
 						</fbt>
-					</h2>
-					<div className="flex flex-wrap gap-2">
-						<Button
-							className="min-h-11 flex-1"
-							data-testid="quick-urine-button"
-							onClick={() => setDraft({ id: browsedChild.id, type: 'urine' })}
-							variant="outline"
-						>
-							<fbt desc="Label for a button that tracks a urine diaper">
-								Urine
-							</fbt>
-						</Button>
-						<Button
-							className="min-h-11 flex-1"
-							data-testid="quick-stool-button"
-							onClick={() => setDraft({ id: browsedChild.id, type: 'stool' })}
-							variant="outline"
-						>
-							<fbt desc="Label for a button that tracks a stool diaper">
-								Stool
-							</fbt>
-						</Button>
-					</div>
-				</section>
+					</button>
+					<button
+						className={cn(styles.action, styles.stool)}
+						data-testid="quick-stool-button"
+						onClick={() => setDraft({ id: child.id, type: 'stool' })}
+						type="button"
+					>
+						<span aria-hidden="true" className="text-2xl leading-none">
+							💩
+						</span>
+						<fbt desc="Label for a button that tracks a stool diaper">
+							Stool
+						</fbt>
+					</button>
+				</div>
 			) : (
 				<CareUnavailable
 					description={
-						browsedChild ? (
+						child ? (
 							<fbt desc="Notice on the diaper page when the browsed child does not track diapers">
 								Diaper tracking is off for{' '}
-								<fbt:param name="child">
-									{careChildName(browsedChild)}
-								</fbt:param>.
+								<fbt:param name="child">{careChildName(child)}</fbt:param>.
 							</fbt>
 						) : (
 							<fbt desc="Notice when there is no child profile to track diapers for">
@@ -82,34 +101,33 @@ export default function CareDiaperPage() {
 					profiles={profiles}
 				/>
 			)}
-			<section>
-				{enabled && (
+			{enabled && (
+				<section className="space-y-1">
 					<CareHistoryHeader
-						child={browsedChild}
 						from={from}
-						onAdd={() => setDraft({ id: browsedChild.id })}
+						onAdd={() => setDraft({ id: child.id })}
 						setRange={setRange}
+						title={
+							<fbt desc="Descedingly ordered history of events (i.e. diaper changes or feeding sessions)">
+								History
+							</fbt>
+						}
 						to={to}
 					/>
-				)}
-				<DiaperHistoryList flat visible={enabled} />
-			</section>
+					<CareDiaperHistory />
+				</section>
+			)}
 			{draft && (
-				<DiaperForm
+				<CareDiaperForm
 					draft={{
 						feature: 'trackDiapers',
 						id: draft.id,
 						onChange: (id) => setDraft({ ...draft, id }),
 					}}
 					onClose={() => setDraft(undefined)}
-					onSave={(change) => upsert(change, draft.id)}
+					onSave={save}
 					presetDiaperProductId={latestChange?.diaperProductId}
 					presetType={draft.type}
-					title={
-						<fbt desc="Title of the dialog to manually add a previous diaper change">
-							Add Diaper Entry
-						</fbt>
-					}
 				/>
 			)}
 		</div>

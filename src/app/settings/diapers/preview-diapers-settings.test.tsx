@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEYS } from '@/lib/storage';
 import { STORE_VALUE_CURRENCY, TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import {
@@ -15,8 +15,14 @@ vi.mock('@/contexts/i18n-context', () => ({
 vi.mock('@/utils/device-id', () => ({ getDeviceId: () => 'test-device' }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
+// The pages load these on demand, which can take a while on a busy machine.
+beforeAll(async () => {
+	await import('./preview-diapers-settings');
+});
+
 beforeEach(() => {
 	localStorage.removeItem(STORAGE_KEYS.SELECTED_PROFILE_ID);
+	localStorage.removeItem(STORAGE_KEYS.SEPARATE_PRODUCTS);
 	localStorage.setItem(STORAGE_KEYS.CARE_LAYOUT, 'true');
 });
 
@@ -78,13 +84,18 @@ describe('diaper settings care preview', () => {
 		).not.toBeInTheDocument();
 	});
 
-	it('logs a first purchase and creates the disposable product only on save for the chosen profile', async () => {
+	it('logs a first household purchase without asking for a profile and creates the product only on save', async () => {
 		const { store, user } = setup({ seeded: false });
+		act(() => {
+			localStorage.setItem(STORAGE_KEYS.SELECTED_PROFILE_ID, 'ben');
+			window.dispatchEvent(new Event('storage'));
+		});
 		await user.click(
 			await screen.findByRole('button', { name: 'Log purchase' }),
 		);
 		const dialog = within(screen.getByRole('dialog', { name: 'Log purchase' }));
-		await user.selectOptions(dialog.getByLabelText('Profile'), 'ben');
+		expect(dialog.queryByLabelText('Profile')).not.toBeInTheDocument();
+		expect(dialog.queryByText(/Ada|Ben/)).not.toBeInTheDocument();
 		const lookup = dialog.getByRole('combobox', { name: 'Product' });
 		await user.type(lookup, 'Little Cloud');
 		await user.keyboard('{ArrowDown}{Enter}');
@@ -113,12 +124,13 @@ describe('diaper settings care preview', () => {
 			totalPrice: 9,
 		});
 		expect(screen.getByRole('region', { name: 'Purchases' })).toHaveTextContent(
-			/Little Cloud\s*Ben/,
+			'Little Cloud',
 		);
+		expect(screen.queryByText(/Ada|Ben/)).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Log purchase' })).toHaveFocus();
 	});
 
-	it('shows near names without merging them and requires explicit reuse for a normalized duplicate', async () => {
+	it('searches the whole household by near name, keeps identical old names apart and files the receipt under the product', async () => {
 		const { store, user } = setup();
 		await user.click(
 			await screen.findByRole('button', { name: 'Log purchase' }),
@@ -126,23 +138,28 @@ describe('diaper settings care preview', () => {
 		const dialog = within(screen.getByRole('dialog'));
 		const lookup = dialog.getByRole('combobox', { name: 'Product' });
 		await user.type(lookup, 'Pamper');
-		expect(screen.getByRole('option', { name: /Pampers.*Ada/ })).toBeVisible();
+		expect(
+			screen.getByRole('option', { name: /Pampers.*Last bought Mar 16, 2026/ }),
+		).toBeVisible();
+		expect(
+			screen.getByRole('option', { name: /Pampers.*No purchases yet/ }),
+		).toBeVisible();
 		expect(screen.getByRole('option', { name: /Create Pamper/ })).toBeVisible();
 		await user.clear(lookup);
 		await user.type(lookup, ' PaMPERS  ');
 		expect(
 			screen.queryByRole('option', { name: /create/i }),
 		).not.toBeInTheDocument();
-		expect(
-			screen.queryByRole('option', { name: /Pampers.*Ben/ }),
-		).not.toBeInTheDocument();
+		expect(screen.queryByText(/Ada|Ben(?! Night)/)).not.toBeInTheDocument();
 		await user.keyboard('{Escape}');
 		expect(screen.getByRole('dialog')).toBeVisible();
 		await user.type(dialog.getByLabelText('Number of Diapers'), '10');
 		await user.type(dialog.getByLabelText('Total Price'), '2');
 		expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
 		await user.click(lookup);
-		await user.click(screen.getByRole('option', { name: /Pampers.*Ada/ }));
+		await user.click(
+			screen.getByRole('option', { name: /Pampers.*No purchases yet/ }),
+		);
 		await user.click(dialog.getByRole('button', { name: 'Save' }));
 		expect(store.getRowCount(TABLE_IDS.DIAPER_PRODUCTS)).toBe(5);
 		expect(
@@ -150,84 +167,122 @@ describe('diaper settings care preview', () => {
 		).toContainEqual(
 			expect.objectContaining({
 				diaperCount: 10,
-				diaperProductId: 'ada-pampers',
-				profileId: 'ada',
+				diaperProductId: 'ben-pampers',
+				profileId: 'ben',
 			}),
 		);
 	});
 
-	it('lists household purchases and retargets from the same form without moving the owner or touching diaper changes', async () => {
+	it('corrects a receipt to a product first recorded elsewhere, keeping its identity and estimate without touching diaper changes', async () => {
 		const { store, user } = setup();
-		act(() => {
-			localStorage.setItem(STORAGE_KEYS.SELECTED_PROFILE_ID, 'ben');
-			window.dispatchEvent(new Event('storage'));
-		});
 		const changes = store.getTable(TABLE_IDS.DIAPER_CHANGES);
+		const products = store.getTable(TABLE_IDS.DIAPER_PRODUCTS);
 		const purchases = within(
 			await screen.findByRole('region', { name: 'Purchases' }),
 		);
 		const estimatedPurchase = purchases.getByRole('button', {
-			name: /Pampers Ada/,
+			name: 'Pampers Mar 16, 2026',
 		});
 		expect(estimatedPurchase).toHaveAccessibleDescription(/Estimated/);
 		await user.click(estimatedPurchase);
 		const dialog = within(
 			screen.getByRole('dialog', { name: 'Edit purchase' }),
 		);
-		expect(dialog.getByText('Profile: Ada')).toBeVisible();
+		expect(dialog.queryByText(/Profile/)).not.toBeInTheDocument();
 		const lookup = dialog.getByRole('combobox', { name: 'Product' });
 		await user.clear(lookup);
-		await user.type(lookup, 'Ben Night');
-		expect(
-			screen.queryByRole('option', { name: /Ben Night/ }),
-		).not.toBeInTheDocument();
+		await user.type(lookup, 'Ben Nihgt');
+		expect(screen.queryByRole('option', { name: /Ben Night/ })).toBeNull();
 		await user.clear(lookup);
-		await user.type(lookup, 'Cloud');
-		await user.click(screen.getByRole('option', { name: /Cloud.*Ada/ }));
+		await user.type(lookup, 'Ben Nigt');
+		await user.keyboard('{ArrowDown}{Enter}');
+		expect(lookup).toHaveValue('Ben Night');
 		await user.click(dialog.getByRole('button', { name: 'Save' }));
 		expect(store.getTable(TABLE_IDS.DIAPER_CHANGES)).toEqual(changes);
+		expect(store.getTable(TABLE_IDS.DIAPER_PRODUCTS)).toEqual(products);
+		// Cross-owner correction files the receipt under its new product for Classic.
 		expect(store.getRow(TABLE_IDS.DIAPER_PURCHASES, 'ada-purchase')).toEqual({
 			deviceId: 'other-device',
 			diaperCount: 20,
-			diaperProductId: 'ada-other',
+			diaperProductId: 'ben-only',
 			isEstimated: true,
-			profileId: 'ada',
+			profileId: 'ben',
 			purchaseDate: '2026-03-16',
 			totalPrice: 6,
 		});
 	});
 
-	it('keeps archive and restore non-destructive and edits reusable costs outside the purchase flow', async () => {
+	it('takes a used product out of use without touching its history, and deletes an unused one', async () => {
 		const { store, user } = setup();
-		const purchase = store.getTable(TABLE_IDS.DIAPER_PURCHASES);
+		const purchases = store.getTable(TABLE_IDS.DIAPER_PURCHASES);
 		const changes = store.getTable(TABLE_IDS.DIAPER_CHANGES);
-		await user.click(
-			await screen.findByRole('button', { name: 'Archive Pampers for Ada' }),
-		);
+		const open = async (name: string, index = 0) => {
+			await user.click(
+				(await screen.findAllByRole('button', { name }))[index]!,
+			);
+			return within(screen.getByRole('dialog', { name: 'Edit product' }));
+		};
+		const [first] = await screen.findAllByRole('button', {
+			name: 'Pampers Disposable',
+		});
+		await user.click(first!);
+		await user.click(screen.getByRole('button', { name: 'No longer in use' }));
 		expect(
 			store.getCell(TABLE_IDS.DIAPER_PRODUCTS, 'ada-pampers', 'archived'),
 		).toBe(true);
-		expect(store.getTable(TABLE_IDS.DIAPER_PURCHASES)).toEqual(purchase);
+		expect(store.getTable(TABLE_IDS.DIAPER_PURCHASES)).toEqual(purchases);
 		expect(store.getTable(TABLE_IDS.DIAPER_CHANGES)).toEqual(changes);
-		await user.click(screen.getByText('Archived products'));
+		await user.click(screen.getByText('No longer in use (1)'));
+		const products = within(screen.getByRole('region', { name: 'Products' }));
 		await user.click(
-			screen.getByRole('button', { name: 'Restore Pampers for Ada' }),
+			products.getAllByRole('button', { name: 'Pampers Disposable' }).at(-1)!,
 		);
+		await user.click(screen.getByRole('button', { name: 'Use again' }));
 		expect(
 			store.getCell(TABLE_IDS.DIAPER_PRODUCTS, 'ada-pampers', 'archived'),
 		).toBe(false);
 
-		await user.click(
-			screen.getByRole('button', { name: /Washable.*Reusable for Ada/ }),
-		);
-		const dialog = within(screen.getByRole('dialog', { name: 'Edit product' }));
-		const cost = dialog.getByLabelText('Upfront Cost');
+		const cloth = await open('Washable Reusable');
+		const cost = cloth.getByLabelText('Upfront Cost');
 		await user.clear(cost);
 		await user.type(cost, '23');
-		await user.click(dialog.getByRole('button', { name: 'Save' }));
+		await user.click(cloth.getByRole('button', { name: 'Save' }));
 		expect(
 			store.getCell(TABLE_IDS.DIAPER_PRODUCTS, 'ada-cloth', 'upfrontCost'),
 		).toBe(23);
+
+		const unused = await open('Cloud Disposable');
+		await user.click(unused.getByRole('button', { name: 'Delete product' }));
+		expect(store.hasRow(TABLE_IDS.DIAPER_PRODUCTS, 'ada-other')).toBe(false);
+	});
+
+	it('offers to merge a product that was entered twice and remembers a no', async () => {
+		const { store, user } = setup();
+		const question = await screen.findByText(/exists twice/);
+		expect(question).toHaveTextContent('Pampers exists twice. Is it the same?');
+		await user.click(screen.getByRole('button', { name: 'No' }));
+		expect(screen.queryByText(/exists twice/)).not.toBeInTheDocument();
+		expect(store.getRowCount(TABLE_IDS.DIAPER_PRODUCTS)).toBe(5);
+		expect(localStorage.getItem(STORAGE_KEYS.SEPARATE_PRODUCTS)).toBe(
+			'["ada-pampers|ben-pampers"]',
+		);
+	});
+
+	it('merges when a typo is renamed to a product that exists', async () => {
+		const { store, user } = setup();
+		await user.click(
+			await screen.findByRole('button', { name: 'Ben Night Disposable' }),
+		);
+		const dialog = within(screen.getByRole('dialog', { name: 'Edit product' }));
+		const name = dialog.getByLabelText('Product Name');
+		await user.clear(name);
+		await user.type(name, 'cloud');
+		await user.click(dialog.getByRole('button', { name: 'Save' }));
+		expect(dialog.getByRole('alert')).toHaveTextContent('exists already');
+		await user.click(dialog.getByRole('button', { name: 'Merge' }));
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(store.hasRow(TABLE_IDS.DIAPER_PRODUCTS, 'ben-only')).toBe(false);
+		expect(store.hasRow(TABLE_IDS.DIAPER_PRODUCTS, 'ada-other')).toBe(true);
 	});
 
 	it('revalidates a draft against synced changes and never writes an orphaned product', async () => {
@@ -248,9 +303,7 @@ describe('diaper settings care preview', () => {
 			});
 		});
 		await user.click(dialog.getByRole('button', { name: 'Save' }));
-		expect(dialog.getByRole('alert')).toHaveTextContent(
-			/already has a product/,
-		);
+		expect(dialog.getByRole('alert')).toHaveTextContent(/already exists/);
 		expect(store.getRowIds(TABLE_IDS.DIAPER_PRODUCTS)).toEqual(['synced']);
 		expect(store.getRowIds(TABLE_IDS.DIAPER_PURCHASES)).toEqual([]);
 	});

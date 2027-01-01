@@ -1,8 +1,53 @@
-.tab[aria-current='page'] {
-	border-bottom-color: #67536d;
-	font-weight: 650;
+/* The selected child's color fills the top, so a wrong child is hard to miss. */
+.hero {
+	background-color: #54405f;
+	background-color: oklch(from var(--child) 0.48 min(c, 0.18) h);
+	color: #fff;
 }
 
-:global(.dark) .tab[aria-current='page'] {
-	border-bottom-color: #ddc5e0;
+:global(.dark) .hero {
+	background-color: oklch(from var(--child) 0.4 min(c, 0.15) h);
+}
+
+.hero :is(a, button):focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+/* Bounded by the screen: how long ago it was must fit, never be cut off. */
+.since {
+	font-size: min(1.5rem, 5.6vw);
+}
+
+.at {
+	font-size: min(0.875rem, 4.1vw);
+}
+
+.heroButton {
+	background-color: rgb(0 0 0 / 18%);
+}
+
+.heroButton:hover {
+	background-color: rgb(0 0 0 / 28%);
+}
+
+.nav {
+	background-color: var(--care-page);
+	border-bottom: 1px solid var(--care-line);
+}
+
+.tab {
+	border-bottom: 3px solid transparent;
+	color: var(--muted-foreground);
+}
+
+.tab[aria-current='page'] {
+	border-bottom-color: var(--section, var(--foreground));
+	color: var(--section, var(--foreground));
+	font-weight: 700;
+}
+
+.tab:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: -2px;
 }

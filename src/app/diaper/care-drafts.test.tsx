@@ -11,7 +11,15 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMergeableStore } from 'tinybase';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from 'vitest';
 import FeedingPage from '@/app/feeding/page';
 import { DataSynchronizationContext } from '@/contexts/data-synchronization-context';
 import { TinybaseIndexesProvider } from '@/contexts/tinybase-indexes-context';
@@ -30,6 +38,12 @@ vi.mock('next/navigation', () => ({
 	useRouter: () => ({ replace }),
 	useSearchParams: () => new URLSearchParams(),
 }));
+
+// The pages load these on demand, which can take a while on a busy machine.
+beforeAll(async () => {
+	await import('./care-diaper-page');
+	await import('@/app/feeding/care-feeding-page');
+});
 
 function createHousehold() {
 	const store = createMergeableStore();
@@ -156,32 +170,33 @@ describe('Preview care drafts with two children in a room', () => {
 		renderInRoom(store, <DiaperPage />);
 		fireEvent.click(await screen.findByTestId('quick-urine-button'));
 		const dialog = within(await screen.findByRole('dialog'));
-		expect(dialog.getByRole('combobox', { name: 'Product' })).toHaveTextContent(
-			'Ada Disposable',
-		);
+		const product = (name: string) =>
+			dialog.queryByRole('button', { name, pressed: true });
+		expect(product('Ada Disposable')).toBeVisible();
 		fireEvent.change(dialog.getByLabelText('Notes'), {
 			target: { value: 'Keep my note' },
 		});
-		fireEvent.change(dialog.getByLabelText('Child'), {
-			target: { value: 'mika' },
-		});
-		expect(dialog.getByRole('combobox', { name: 'Product' })).toHaveTextContent(
-			'Mika Disposable',
-		);
+		fireEvent.click(dialog.getByRole('radio', { name: 'Mika' }));
+		expect(product('Mika Disposable')).toBeVisible();
 		expect(dialog.getByLabelText('Notes')).toHaveValue('Keep my note');
 		expect(localStorage.getItem(STORAGE_KEYS.SELECTED_PROFILE_ID)).toBe('ada');
 		expect(screen.queryByRole('button', { name: 'Log purchase' })).toBeNull();
 		const user = userEvent.setup();
-		await user.click(dialog.getByRole('combobox', { name: 'Product' }));
-		const shared = await screen.findByRole('option', { name: 'Cotton (Ada)' });
-		expect(screen.queryByRole('option', { name: 'Ada Disposable' })).toBeNull();
+		// The other child's size is not offered, only reachable.
+		expect(dialog.queryByRole('button', { name: 'Ada Disposable' })).toBeNull();
+		await user.click(dialog.getByRole('button', { name: 'Other' }));
+		expect(
+			await screen.findByRole('option', { name: 'Ada Disposable' }),
+		).toBeVisible();
 		expect(screen.queryByRole('option', { name: 'Old Cloth' })).toBeNull();
-		await user.click(shared);
-		expect(dialog.getByRole('combobox', { name: 'Product' })).toHaveTextContent(
-			'Cotton',
-		);
+		const [shared, separate] = screen.getAllByRole('option', {
+			name: 'Cotton',
+		});
+		expect(separate).toBeVisible();
+		await user.click(shared!);
+		expect(product('Cotton')).toBeVisible();
 		act(() => store.setCell(TABLE_IDS.PROFILES, 'mika', 'color', 'green'));
-		expect(dialog.getByLabelText('Child')).toHaveValue('mika');
+		expect(dialog.getByRole('radio', { name: 'Mika' })).toBeChecked();
 		fireEvent.click(dialog.getByRole('button', { name: 'Save for Mika' }));
 		await waitFor(() =>
 			expect(store.getRowIds(TABLE_IDS.DIAPER_CHANGES)).toHaveLength(3),
@@ -199,6 +214,57 @@ describe('Preview care drafts with two children in a room', () => {
 		expect(localStorage.getItem(STORAGE_KEYS.SELECTED_PROFILE_ID)).toBe('ada');
 	});
 
+	it('keeps a stored archived product on edit, finds household leftovers by near name and shortlists them next time', async () => {
+		const store = createHousehold();
+		seedDiaperProducts(store);
+		store.setCell(
+			TABLE_IDS.DIAPER_CHANGES,
+			'change-ada',
+			'diaperProductId',
+			'archived-cloth',
+		);
+		store.setCell(
+			TABLE_IDS.DIAPER_CHANGES,
+			'change-ada',
+			'timestamp',
+			new Date(Date.now() - 3_600_000).toISOString(),
+		);
+		renderInRoom(store, <DiaperPage />);
+		const user = userEvent.setup();
+		let dialog = within(
+			await openEdit(await screen.findByTestId('diaper-history-entry')),
+		);
+		expect(
+			dialog.getByRole('button', { name: 'Old Cloth', pressed: true }),
+		).toBeVisible();
+		fireEvent.click(dialog.getByRole('button', { name: 'Save for Ada' }));
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+		expect(
+			store.getCell(TABLE_IDS.DIAPER_CHANGES, 'change-ada', 'diaperProductId'),
+		).toBe('archived-cloth');
+
+		fireEvent.click(screen.getByTestId('quick-urine-button'));
+		dialog = within(await screen.findByRole('dialog'));
+		await user.click(dialog.getByRole('button', { name: 'Other' }));
+		await user.type(
+			dialog.getByRole('combobox', { name: 'Search diaper products' }),
+			'mika disposabke',
+		);
+		await user.keyboard('{ArrowDown}{Enter}');
+		expect(
+			dialog.getByRole('button', { name: 'Mika Disposable', pressed: true }),
+		).toBeVisible();
+		fireEvent.click(dialog.getByRole('button', { name: 'Save for Ada' }));
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+		fireEvent.click(screen.getByTestId('quick-urine-button'));
+		dialog = within(await screen.findByRole('dialog'));
+		expect(
+			dialog.getByRole('button', { name: 'Mika Disposable' }),
+		).toBeVisible();
+		expect(dialog.queryByRole('button', { name: 'Old Cloth' })).toBeNull();
+	});
+
 	it('names the eligible child on a disabled diaper route and refuses to retarget if eligibility changes', async () => {
 		const store = createHousehold();
 		store.setCell(TABLE_IDS.PROFILES, 'ada', 'trackDiapers', false);
@@ -207,7 +273,7 @@ describe('Preview care drafts with two children in a room', () => {
 			await screen.findByRole('button', { name: 'Add entry for Mika' }),
 		);
 		const dialog = within(await screen.findByRole('dialog'));
-		expect(dialog.getByText('Child: Mika')).toBeInTheDocument();
+		expect(dialog.getByText('Mika')).toBeInTheDocument();
 		act(() => store.setCell(TABLE_IDS.PROFILES, 'mika', 'trackDiapers', false));
 		fireEvent.click(dialog.getByRole('button', { name: 'Save for Mika' }));
 		expect(await dialog.findByRole('alert')).toHaveTextContent(
@@ -224,12 +290,10 @@ describe('Preview care drafts with two children in a room', () => {
 		const dialog = within(
 			await openEdit(await screen.findByTestId('diaper-history-entry')),
 		);
-		expect(dialog.getByLabelText('Child')).toHaveValue('ada');
+		expect(dialog.getByRole('radio', { name: 'Ada' })).toBeChecked();
 		browse('mika');
-		expect(dialog.getByLabelText('Child')).toHaveValue('ada');
-		fireEvent.change(dialog.getByLabelText('Child'), {
-			target: { value: 'mika' },
-		});
+		expect(dialog.getByRole('radio', { name: 'Ada' })).toBeChecked();
+		fireEvent.click(dialog.getByRole('radio', { name: 'Mika' }));
 		fireEvent.click(dialog.getByRole('button', { name: 'Save for Mika' }));
 		await waitFor(() =>
 			expect(
@@ -255,9 +319,7 @@ describe('Preview care drafts with two children in a room', () => {
 		fireEvent.change(dialog.getByLabelText('Notes'), {
 			target: { value: 'Still editing' },
 		});
-		fireEvent.change(dialog.getByLabelText('Child'), {
-			target: { value: 'mika' },
-		});
+		fireEvent.click(dialog.getByRole('radio', { name: 'Mika' }));
 		expect(dialog.getByTestId('formula-radio')).toBeChecked();
 		expect(dialog.getByLabelText('Amount drunk (ml)')).toHaveValue(null);
 		expect(dialog.getByLabelText('Notes')).toHaveValue('Still editing');
@@ -266,7 +328,7 @@ describe('Preview care drafts with two children in a room', () => {
 			store.setCell(TABLE_IDS.PROFILES, 'ada', 'trackFeeding', false),
 		);
 		browse('ada');
-		expect(dialog.getByText('Child: Mika')).toBeInTheDocument();
+		expect(dialog.getByText('Mika')).toBeInTheDocument();
 		fireEvent.click(dialog.getByRole('button', { name: 'Save for Mika' }));
 		await waitFor(() =>
 			expect(store.getRowIds(TABLE_IDS.FEEDING_SESSIONS)).toHaveLength(3),
@@ -311,7 +373,7 @@ describe('Preview care drafts with two children in a room', () => {
 		);
 		const dialog = within(await screen.findByRole('dialog'));
 		browse('mika');
-		expect(dialog.getByText('Child: Ada')).toBeInTheDocument();
+		expect(dialog.getByText('Ada')).toBeInTheDocument();
 		fireEvent.click(dialog.getByRole('button', { name: 'Save for Ada' }));
 		await waitFor(() =>
 			expect(

@@ -10,14 +10,12 @@ import { useBottleAmount } from '../hooks/use-bottle-amount';
 import PumpingSideLabel from './pumping-side-label';
 
 interface PumpingHistoryEntryProps {
-	flat?: boolean;
 	onDelete: (sessionId: string) => void;
 	onEdit: (sessionId: string) => void;
 	sessionId: string;
 }
 
 export default function PumpingHistoryEntry({
-	flat = false,
 	onDelete,
 	onEdit,
 	sessionId,
@@ -36,12 +34,7 @@ export default function PumpingHistoryEntry({
 
 	return (
 		<HistoryEntryCard
-			accentColor={flat ? undefined : BREAST_COLORS[session.side]}
-			className={
-				flat
-					? 'rounded-none border-0 border-b px-0 py-2 shadow-none [&_[data-testid=history-entry-actions]]:size-11'
-					: undefined
-			}
+			accentColor={BREAST_COLORS[session.side]}
 			data-testid="pumping-history-entry"
 			formattedTime={
 				<span>

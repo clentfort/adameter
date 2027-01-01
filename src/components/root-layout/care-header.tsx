@@ -2,13 +2,16 @@
 
 import type { ReactNode } from 'react';
 import type { Profile } from '@/types/profile';
-import { formatDistanceToNow } from 'date-fns';
+import { cn } from 'cn';
+import { formatDistanceToNowStrict, isSameDay } from 'date-fns';
 import { fbs } from 'fbtee';
 import { ChevronDown, Settings } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import care from '@/components/care/care.module.css';
+import { childColor } from '@/components/care/child-color';
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -22,17 +25,16 @@ import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
 import { useProfilesSnapshot } from '@/hooks/use-profile';
 import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import { useTimeFormat } from '@/hooks/use-time-format';
+import { useTodayDiaperStats } from '@/hooks/use-today-diaper-stats';
+import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import styles from './care-header.module.css';
 import { pages } from './navigation-pages';
 
-function ChildDot({ color }: { color?: string }) {
-	return (
-		<span
-			aria-hidden="true"
-			className={`size-3 shrink-0 rounded-full border border-foreground/30 ${color || 'bg-muted-foreground'}`}
-		/>
-	);
-}
+const TAB_TONES: Record<string, string> = {
+	'/diaper': care.diapers,
+	'/feeding': care.feeding,
+	'/growth': care.growth,
+};
 
 function ChildPicker({
 	onChange,
@@ -43,39 +45,42 @@ function ChildPicker({
 	profile: Profile;
 	profiles: Profile[];
 }) {
-	const name = (
-		<>
-			<ChildDot color={profile.color} />
-			<span className="min-w-0 wrap-anywhere text-start text-base font-semibold leading-tight sm:text-lg">
-				{profile.name ||
-					fbs('Child', 'Fallback name in the navigation child picker')}
-			</span>
-		</>
-	);
+	const nameOf = (child: Profile) =>
+		child.name || fbs('Child', 'Fallback name in the navigation child picker');
 
 	if (profiles.length < 2) {
-		return <div className="flex min-w-0 items-center gap-2">{name}</div>;
+		return (
+			<p className="min-w-0 truncate text-xl font-bold">{nameOf(profile)}</p>
+		);
 	}
 
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-md py-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2">
-				{name}
-				<ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+			<DropdownMenuTrigger
+				className={cn(
+					styles.heroButton,
+					'flex min-h-11 min-w-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-4',
+				)}
+			>
+				<span className="min-w-0 truncate text-xl font-bold">
+					{nameOf(profile)}
+				</span>
+				<ChevronDown aria-hidden="true" className="size-5 shrink-0" />
 			</DropdownMenuTrigger>
-			<DropdownMenuContent className="w-max max-w-[min(18rem,90vw)]">
+			<DropdownMenuContent className="w-max max-w-[min(18rem,90vw)] min-w-44 rounded-xl">
 				<DropdownMenuRadioGroup onValueChange={onChange} value={profile.id}>
 					{profiles.map((child) => (
 						<DropdownMenuRadioItem
-							className="min-h-11 gap-2 pl-3 text-base"
+							className="min-h-12 gap-3 pl-3 text-base font-medium"
 							key={child.id}
+							style={childColor(child.color)}
 							value={child.id}
 						>
-							<ChildDot color={child.color} />
-							<span className="flex-1 wrap-anywhere">
-								{child.name ||
-									fbs('Child', 'Fallback name in the navigation child picker')}
-							</span>
+							<span
+								aria-hidden="true"
+								className={cn(care.childDot, 'size-4 shrink-0 rounded-full')}
+							/>
+							<span className="flex-1 wrap-anywhere">{nameOf(child)}</span>
 						</DropdownMenuRadioItem>
 					))}
 				</DropdownMenuRadioGroup>
@@ -84,71 +89,112 @@ function ChildPicker({
 	);
 }
 
-function LastEntry({
+function Signal({
 	children,
-	timestamp,
+	icon,
+	value,
 }: {
 	children: ReactNode;
-	timestamp?: string;
+	icon: string;
+	value: ReactNode;
 }) {
-	const { locale } = useLanguage();
-	const [timeFormat] = useTimeFormat();
-	const [, setMinute] = useState(0);
-	useEffect(() => {
-		if (!timestamp) return;
-		const timer = window.setInterval(
-			() => setMinute((minute) => minute + 1),
-			30_000,
-		);
-		return () => window.clearInterval(timer);
-	}, [timestamp]);
-
-	const time = timestamp ? Date.parse(timestamp) : Number.NaN;
-
 	return (
 		<div className="min-w-0">
-			<dt className="text-sm text-muted-foreground">{children}</dt>
-			<dd className="mt-0.5 text-base font-semibold leading-tight">
-				{Number.isFinite(time) ? (
-					<time
-						dateTime={timestamp}
-						title={new Intl.DateTimeFormat(locale, {
-							dateStyle: 'medium',
-							hour12: timeFormat === '12h',
-							timeStyle: 'short',
-						}).format(time)}
-					>
-						{formatDistanceToNow(time, { addSuffix: true })}
-					</time>
-				) : (
-					<fbt desc="Placeholder value indicating that no data has been recorded">
-						No data yet
-					</fbt>
+			<p
+				className={cn(
+					styles.since,
+					'flex items-baseline gap-1.5 leading-tight font-bold tracking-tight',
 				)}
-			</dd>
+			>
+				<span aria-hidden="true" className="text-[0.75em]">
+					{icon}
+				</span>
+				<span className="min-w-0 tabular-nums">{value}</span>
+			</p>
+			<p className={cn(styles.at, 'leading-snug')}>{children}</p>
 		</div>
 	);
 }
 
+function useSince(timestamp?: string) {
+	const { locale } = useLanguage();
+	const [timeFormat] = useTimeFormat();
+	const [, setTick] = useState(0);
+	useEffect(() => {
+		if (!timestamp) return;
+		const timer = window.setInterval(() => setTick((tick) => tick + 1), 20_000);
+		return () => window.clearInterval(timer);
+	}, [timestamp]);
+
+	const time = timestamp ? Date.parse(timestamp) : Number.NaN;
+	if (Number.isNaN(time)) return undefined;
+
+	const seconds = Math.max(0, (Date.now() - time) / 1000);
+	return {
+		at: new Intl.DateTimeFormat(
+			locale,
+			isSameDay(time, Date.now()) || seconds < 43_200
+				? { hour: 'numeric', hour12: timeFormat === '12h', minute: '2-digit' }
+				: { day: 'numeric', month: 'short' },
+		).format(time),
+		elapsed:
+			seconds < 60
+				? fbs('Just now', 'Time since an entry that is less than a minute old')
+				: seconds < 86_400
+					? formatDurationAbbreviated(seconds)
+					: formatDistanceToNowStrict(time, { unit: 'day' }),
+		isRecent: isSameDay(time, Date.now()) || seconds < 43_200,
+	};
+}
+
 function LastFeeding() {
-	const latest = useLatestFeedingSessionRecord();
+	const since = useSince(useLatestFeedingSessionRecord()?.endTime);
 	return (
-		<LastEntry timestamp={latest?.endTime}>
-			<fbt desc="Short label indicating when a feeding was last recorded">
-				Last Feeding
-			</fbt>
-		</LastEntry>
+		<Signal icon="🍼" value={since?.elapsed ?? '–'}>
+			{!since ? (
+				<fbt desc="Shown in the header when no feeding was logged for this child yet">
+					No feeding yet
+				</fbt>
+			) : since.isRecent ? (
+				<fbt desc="Clock time of the last feeding, below how long ago it was">
+					Fed at <fbt:param name="time">{since.at}</fbt:param>
+				</fbt>
+			) : (
+				<fbt desc="Date of the last feeding, below how long ago it was">
+					Fed on <fbt:param name="date">{since.at}</fbt:param>
+				</fbt>
+			)}
+		</Signal>
 	);
 }
 
 function LastDiaper() {
-	const latest = useLatestDiaperChangeRecord();
+	const since = useSince(useLatestDiaperChangeRecord()?.timestamp);
 	return (
-		<LastEntry timestamp={latest?.timestamp}>
-			<fbt desc="Short label indicating when a diaper was last changed">
-				Last Diaper Change
-			</fbt>
-		</LastEntry>
+		<Signal icon="👶" value={since?.elapsed ?? '–'}>
+			{!since ? (
+				<fbt desc="Shown in the header when no diaper change was logged for this child yet">
+					No diaper yet
+				</fbt>
+			) : since.isRecent ? (
+				<fbt desc="Clock time of the last diaper change, below how long ago it was">
+					Changed at <fbt:param name="time">{since.at}</fbt:param>
+				</fbt>
+			) : (
+				<fbt desc="Date of the last diaper change, below how long ago it was">
+					Changed on <fbt:param name="date">{since.at}</fbt:param>
+				</fbt>
+			)}
+		</Signal>
+	);
+}
+
+function DiapersToday() {
+	const { stoolCount, urineCount } = useTodayDiaperStats();
+	return (
+		<Signal icon="💧" value={`${urineCount}  💩 ${stoolCount}`}>
+			<fbt desc="Label for today's diaper stats">Diapers Today</fbt>
+		</Signal>
 	);
 }
 
@@ -158,65 +204,88 @@ export default function CareHeader() {
 	const profiles = useProfilesSnapshot();
 	const [profileId, setProfileId] = useSelectedProfileId();
 	const profile = profiles.find(({ id }) => id === profileId);
-	const isCarePage = pathname === '/feeding' || pathname === '/diaper';
 
 	return (
 		<>
-			<header className="flex min-h-16 w-full items-center gap-2 px-4 py-2">
-				<Link
-					aria-label={fbs(
-						'AdaMeter home',
-						'Accessible label for the app logo home link in care layout',
+			<header
+				className={cn(styles.hero, 'w-full px-4 pt-2 pb-3 sm:rounded-b-2xl')}
+				style={childColor(profile?.color)}
+			>
+				<div className="flex items-center gap-3">
+					<Link
+						aria-label={fbs(
+							'AdaMeter home',
+							'Accessible label for the app logo home link in care layout',
+						)}
+						className="shrink-0 rounded-full"
+						href="/"
+					>
+						<Image
+							alt=""
+							className="size-11 rounded-full"
+							height={96}
+							src="/icon-96x96.png"
+							width={96}
+						/>
+					</Link>
+					{profile && (!profile.optedOut || profiles.length > 1) ? (
+						<ChildPicker
+							onChange={setProfileId}
+							profile={profile}
+							profiles={profiles}
+						/>
+					) : (
+						<p className="text-xl font-bold">AdaMeter</p>
 					)}
-					className="flex size-[44px] shrink-0 items-center justify-center rounded-full focus-visible:outline-2"
-					href="/"
+					<Link
+						aria-label={fbs('Settings', 'Label for the settings button')}
+						className={cn(
+							styles.heroButton,
+							'ml-auto flex size-11 shrink-0 items-center justify-center rounded-full',
+						)}
+						data-testid="settings-button"
+						href="/settings"
+					>
+						<Settings aria-hidden="true" className="size-5" />
+					</Link>
+				</div>
+				{/* Same height for every child, so the tabs never move. */}
+				<div
+					className="mt-3 grid min-h-13 grid-cols-2 gap-x-2"
+					data-testid="care-last-entries"
 				>
-					<Image
-						alt=""
-						className="size-9 rounded-full"
-						height={96}
-						src="/icon-96x96.png"
-						width={96}
-					/>
-				</Link>
-				{profile && (!profile.optedOut || profiles.length > 1) ? (
-					<ChildPicker
-						onChange={setProfileId}
-						profile={profile}
-						profiles={profiles}
-					/>
-				) : (
-					<span className="font-semibold">AdaMeter</span>
-				)}
-				<Link
-					aria-label={fbs('Settings', 'Label for the settings button')}
-					className="ml-auto flex size-[44px] shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:outline-2"
-					data-testid="settings-button"
-					href="/settings"
-				>
-					<Settings aria-hidden="true" className="size-5" />
-				</Link>
+					{profile?.trackFeeding && <LastFeeding />}
+					{profile?.trackDiapers && <LastDiaper />}
+					{profile?.trackDiapers && !profile.trackFeeding && <DiapersToday />}
+				</div>
 			</header>
 			<nav
 				aria-label={fbs(
 					'Main navigation',
 					'Accessible label for the primary care navigation',
 				)}
-				className="sticky top-0 z-30 grid w-full grid-cols-5 border-b bg-background px-2"
+				className={cn(
+					styles.nav,
+					'sticky top-0 z-30 grid w-full grid-cols-5 px-1',
+				)}
 				data-testid="care-navigation"
 				lang={locale}
 			>
 				{pages.map(({ icon, label, path }) => (
 					<Link
 						aria-current={pathname === path ? 'page' : undefined}
-						className={`${styles.tab} flex min-h-12 flex-col items-center justify-center gap-0.5 border-b-2 border-transparent py-1.5 text-center text-xs leading-tight hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2`}
+						className={cn(
+							styles.tab,
+							TAB_TONES[path],
+							'flex min-h-15 min-w-0 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-center text-xs leading-tight font-medium',
+						)}
 						href={path}
 						key={path}
 					>
-						<span aria-hidden="true" className="text-base leading-none">
+						<span aria-hidden="true" className="text-xl leading-none">
 							{icon}
 						</span>
-						<span className="min-w-0 hyphens-auto wrap-anywhere">
+						<span className="max-w-full hyphens-auto wrap-anywhere">
 							{path === '/feeding' ? (
 								<fbt desc="Preview navigation label for tracking breast and bottle feeds">
 									Feeding
@@ -232,15 +301,6 @@ export default function CareHeader() {
 					</Link>
 				))}
 			</nav>
-			{isCarePage && (profile?.trackFeeding || profile?.trackDiapers) && (
-				<dl
-					className={`mx-4 grid w-[calc(100%-2rem)] gap-3 border-b py-3 ${profile.trackFeeding && profile.trackDiapers ? 'grid-cols-2' : 'grid-cols-1'}`}
-					data-testid="care-last-entries"
-				>
-					{profile.trackFeeding && <LastFeeding />}
-					{profile.trackDiapers && <LastDiaper />}
-				</dl>
-			)}
 		</>
 	);
 }

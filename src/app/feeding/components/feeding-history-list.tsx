@@ -1,7 +1,7 @@
 import type { BottleContents, FeedingSession } from '@/types/feeding';
 import { isSameDay } from 'date-fns';
-import { useMemo, useState } from 'react';
-import { useCell, useStore } from 'tinybase/ui-react';
+import { useMemo } from 'react';
+import { useStore } from 'tinybase/ui-react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
 import HistoryFilterIndicator from '@/components/history-filter-indicator';
@@ -11,7 +11,6 @@ import {
 	useFeedingSession,
 	useRemoveFeedingSession,
 	useUpsertFeedingSession,
-	useUpsertFeedingSessionForProfile,
 } from '@/hooks/use-feeding-sessions';
 import { useHistoryDialog } from '@/hooks/use-history-dialog';
 import { useHistoryRange } from '@/hooks/use-history-range';
@@ -28,7 +27,6 @@ import {
 	usePumpingSessionsByDate,
 } from '@/hooks/use-tinybase-indexes';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
-import { getFeedingTimerRowId } from '@/types/active-session';
 import { getFeedingDurationInSeconds } from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import { formatEntryTime } from '@/utils/format-history-date';
@@ -38,15 +36,7 @@ import PumpingForm from './pumping-form';
 import PumpingHistoryEntry from './pumping-history-entry';
 
 // Pumping sessions share the list with feeds; their row ids get this prefix.
-const PUMPING_ROW_PREFIX = 'pumping:';
-
-function usePumpingOnlyRowIds(_indexId: string, dateKey: string): string[] {
-	const pumpingIds = usePumpingSessionRowIds(dateKey);
-	return useMemo(
-		() => pumpingIds.map((id) => `${PUMPING_ROW_PREFIX}${id}`),
-		[pumpingIds],
-	);
-}
+export const PUMPING_ROW_PREFIX = 'pumping:';
 
 function getStartTimestamp(
 	store: ReturnType<typeof useStore>,
@@ -62,7 +52,10 @@ function getStartTimestamp(
  * The feeds of the selected child and the household's pumping sessions of one
  * day, newest first.
  */
-function useFeedingHistoryRowIds(indexId: string, dateKey: string): string[] {
+export function useFeedingHistoryRowIds(
+	indexId: string,
+	dateKey: string,
+): string[] {
 	const store = useStore();
 	const feedingIds = useDateSliceRowIds(indexId, dateKey);
 	const pumpingIds = usePumpingSessionRowIds(dateKey);
@@ -86,14 +79,12 @@ function useFeedingHistoryRowIds(indexId: string, dateKey: string): string[] {
 }
 
 function FeedingHistoryEntry({
-	flat,
 	onDelete,
 	onEdit,
 	sessionId,
 }: {
-	flat: boolean;
 	onDelete: (sessionId: string) => void;
-	onEdit: (session: FeedingSession) => void;
+	onEdit: (sessionId: string) => void;
 	sessionId: string;
 }) {
 	const session = useFeedingSession(sessionId);
@@ -113,12 +104,7 @@ function FeedingHistoryEntry({
 
 	return (
 		<HistoryEntryCard
-			accentColor={flat ? undefined : accentColor}
-			className={
-				flat
-					? 'rounded-none border-0 border-b px-0 py-2 shadow-none [&_[data-testid=history-entry-actions]]:size-11'
-					: undefined
-			}
+			accentColor={accentColor}
 			data-testid="feeding-history-entry"
 			formattedTime={
 				<span>
@@ -134,7 +120,7 @@ function FeedingHistoryEntry({
 				longitude: session.locationLongitude,
 			}}
 			onDelete={() => onDelete(session.id)}
-			onEdit={() => onEdit(session)}
+			onEdit={() => onEdit(session.id)}
 		>
 			<div className="text-sm space-y-1">
 				{session.type === 'bottle' &&
@@ -230,11 +216,7 @@ function BottleContentsLabel({
 
 type SessionTarget = { id: string; kind: 'pump' | 'feed' };
 
-export default function FeedingHistoryList({
-	flat = false,
-	showFeeds = true,
-}: { flat?: boolean; showFeeds?: boolean } = {}) {
-	const [draftEdit, setDraftEdit] = useState<FeedingSession>();
+export default function FeedingHistoryList() {
 	const { close, confirmDelete, dialog, edit } = useHistoryDialog<
 		SessionTarget,
 		SessionTarget
@@ -257,10 +239,10 @@ export default function FeedingHistoryList({
 	const { dateKeys: pumpingDateKeys } = usePumpingSessionsByDate();
 	const dateKeys = useMemo(
 		() =>
-			[
-				...new Set([...(showFeeds ? feedingDateKeys : []), ...pumpingDateKeys]),
-			].sort((a, b) => b.localeCompare(a)),
-		[feedingDateKeys, pumpingDateKeys, showFeeds],
+			[...new Set([...feedingDateKeys, ...pumpingDateKeys])].sort((a, b) =>
+				b.localeCompare(a),
+			),
+		[feedingDateKeys, pumpingDateKeys],
 	);
 
 	const { historyFilterIndicatorProps, indexedHistoryListProps } =
@@ -276,38 +258,24 @@ export default function FeedingHistoryList({
 			<IndexedHistoryList
 				{...indexedHistoryListProps}
 				indexId={indexId}
-				key={showFeeds ? 'feeding' : 'pumping'}
-				useRowIds={showFeeds ? useFeedingHistoryRowIds : usePumpingOnlyRowIds}
+				useRowIds={useFeedingHistoryRowIds}
 			>
 				{(rowId) =>
 					rowId.startsWith(PUMPING_ROW_PREFIX) ? (
 						<PumpingHistoryEntry
-							flat={flat}
 							onDelete={(id) => confirmDelete({ id, kind: 'pump' })}
 							onEdit={(id) => edit({ id, kind: 'pump' })}
 							sessionId={rowId.slice(PUMPING_ROW_PREFIX.length)}
 						/>
 					) : (
 						<FeedingHistoryEntry
-							flat={flat}
 							onDelete={(id) => confirmDelete({ id, kind: 'feed' })}
-							onEdit={(entry) =>
-								flat
-									? setDraftEdit(entry)
-									: edit({ id: entry.id, kind: 'feed' })
-							}
+							onEdit={(id) => edit({ id, kind: 'feed' })}
 							sessionId={rowId}
 						/>
 					)
 				}
 			</IndexedHistoryList>
-			{draftEdit && (
-				<CareFeedingEdit
-					feeding={draftEdit}
-					key={draftEdit.id}
-					onClose={() => setDraftEdit(undefined)}
-				/>
-			)}
 			{dialog.type === 'delete' && (
 				<DeleteEntryDialog
 					entry={dialog.entry.id}
@@ -323,7 +291,6 @@ export default function FeedingHistoryList({
 				<PumpingForm
 					onClose={close}
 					onSave={upsertPumpingSession}
-					preview={flat}
 					session={pumpingToEdit}
 					title={
 						<fbt desc="Title of a dialog that allows the user to edit a pumping session">
@@ -345,46 +312,5 @@ export default function FeedingHistoryList({
 				/>
 			)}
 		</>
-	);
-}
-
-function CareFeedingEdit({
-	feeding,
-	onClose,
-}: {
-	feeding: FeedingSession;
-	onClose: () => void;
-}) {
-	const [profileId, setProfileId] = useState(feeding.profileId ?? '');
-	const upsert = useUpsertFeedingSessionForProfile();
-	const activeId = useCell(
-		TABLE_IDS.ACTIVE_SESSIONS,
-		getFeedingTimerRowId(feeding.profileId ?? ''),
-		'sessionId',
-	);
-	return (
-		<FeedingForm
-			draft={{
-				feature: 'trackFeeding',
-				id: profileId,
-				onChange:
-					feeding.profileId && activeId !== feeding.id
-						? setProfileId
-						: undefined,
-				originalId: feeding.profileId,
-			}}
-			feeding={feeding}
-			onClose={onClose}
-			onSave={(updated) =>
-				feeding.profileId
-					? upsert(updated, profileId, feeding.profileId)
-					: false
-			}
-			title={
-				<fbt desc="Title of a dialog that allows the user to edit a feeding session">
-					Edit Feeding Session
-				</fbt>
-			}
-		/>
 	);
 }

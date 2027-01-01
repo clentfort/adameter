@@ -1,14 +1,7 @@
 'use client';
 
 import { fbt } from 'fbtee';
-import {
-	ChartNoAxesColumn,
-	Database,
-	Globe,
-	Package,
-	Share2,
-	User,
-} from 'lucide-react';
+import { Database, Globe, Package, Share2, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useContext } from 'react';
 import { DataSynchronizationContext } from '@/contexts/data-synchronization-context';
@@ -111,25 +104,6 @@ export default function SettingsPage() {
 						)
 					}
 				/>
-
-				{careLayout && (
-					<SettingsNavItem
-						href="/statistics?view=details"
-						icon={<ChartNoAxesColumn className="h-5 w-5" />}
-						iconClassName="bg-muted text-foreground"
-						subtitle={
-							<fbt desc="Subtitle of the detailed statistics link in settings">
-								Activity charts, growth and records
-							</fbt>
-						}
-						testId="settings-statistics-details"
-						title={
-							<fbt desc="Link to the detailed statistics dashboard in settings">
-								Detailed statistics
-							</fbt>
-						}
-					/>
-				)}
 
 				<SettingsNavItem
 					href="/settings/data"
