@@ -1,5 +1,6 @@
 export const STORAGE_KEYS = {
 	BACKUP_REMINDER: 'backup-reminder',
+	CARE_LAYOUT: 'adameter-care-layout',
 	DEVICE_ID: 'deviceId',
 	PREFERRED_LANGUAGE: 'preferredLanguage',
 	ROOM: 'room',

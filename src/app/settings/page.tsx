@@ -1,16 +1,25 @@
 'use client';
 
 import { fbt } from 'fbtee';
-import { Database, Globe, Package, Share2, User } from 'lucide-react';
+import {
+	ChartNoAxesColumn,
+	Database,
+	Globe,
+	Package,
+	Share2,
+	User,
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useContext } from 'react';
 import { DataSynchronizationContext } from '@/contexts/data-synchronization-context';
+import { useCareLayout } from '@/hooks/use-care-layout';
 import { useProfile } from '@/hooks/use-profile';
 import { SettingsHeader } from './components/settings-header';
 import { SettingsNavItem } from './components/settings-nav-item';
 
 export default function SettingsPage() {
 	const [profile] = useProfile();
+	const [careLayout] = useCareLayout();
 	const { room } = useContext(DataSynchronizationContext);
 	const router = useRouter();
 
@@ -79,15 +88,48 @@ export default function SettingsPage() {
 					icon={<Package className="h-5 w-5" />}
 					iconClassName="bg-amber-100 dark:bg-amber-900 text-amber-600 dark:text-amber-300"
 					subtitle={
-						<fbt desc="Subtext for diaper products settings">
-							Manage brands, sizes and costs
-						</fbt>
+						careLayout ? (
+							<fbt desc="Subtitle of the diaper supplies area in the care layout">
+								Log purchases and manage products
+							</fbt>
+						) : (
+							<fbt desc="Subtext for diaper products settings">
+								Manage brands, sizes and costs
+							</fbt>
+						)
 					}
 					testId="settings-diapers"
 					title={
-						<fbt desc="Label for diaper products settings">Diaper Products</fbt>
+						careLayout ? (
+							<fbt desc="Settings link to the diaper purchase and product management page">
+								Diaper supplies
+							</fbt>
+						) : (
+							<fbt desc="Label for diaper products settings">
+								Diaper Products
+							</fbt>
+						)
 					}
 				/>
+
+				{careLayout && (
+					<SettingsNavItem
+						href="/statistics?view=details"
+						icon={<ChartNoAxesColumn className="h-5 w-5" />}
+						iconClassName="bg-muted text-foreground"
+						subtitle={
+							<fbt desc="Subtitle of the detailed statistics link in settings">
+								Activity charts, growth and records
+							</fbt>
+						}
+						testId="settings-statistics-details"
+						title={
+							<fbt desc="Link to the detailed statistics dashboard in settings">
+								Detailed statistics
+							</fbt>
+						}
+					/>
+				)}
 
 				<SettingsNavItem
 					href="/settings/data"

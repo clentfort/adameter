@@ -1,0 +1,8 @@
+.tab[aria-current='page'] {
+	border-bottom-color: #67536d;
+	font-weight: 650;
+}
+
+:global(.dark) .tab[aria-current='page'] {
+	border-bottom-color: #ddc5e0;
+}
