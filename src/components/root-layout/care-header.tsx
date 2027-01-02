@@ -208,7 +208,11 @@ export default function CareHeader() {
 	return (
 		<>
 			<header
-				className={cn(styles.hero, 'w-full px-4 pt-2 pb-3 sm:rounded-b-2xl')}
+				className={cn(
+					care.child,
+					styles.hero,
+					'w-full px-4 pt-2 pb-3 sm:rounded-b-2xl',
+				)}
 				style={childColor(profile?.color)}
 			>
 				<div className="flex items-center gap-3">

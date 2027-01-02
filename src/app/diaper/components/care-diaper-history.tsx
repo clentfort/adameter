@@ -23,6 +23,7 @@ import { formatEntryTime } from '@/utils/format-history-date';
 import { celsiusToFahrenheit } from '@/utils/unit-conversions';
 import { isAbnormalTemperature } from '../utils/is-abnormal-temperature';
 import CareDiaperForm from './care-diaper-form';
+import diaperStyles from './care-diaper-history.module.css';
 
 function Contents({ stool, urine }: { stool?: boolean; urine?: boolean }) {
 	return stool && urine ? (
@@ -34,14 +35,37 @@ function Contents({ stool, urine }: { stool?: boolean; urine?: boolean }) {
 	);
 }
 
-function getTile(change: DiaperChange): { tile: string; tone: Tone } {
+function getTile(change: DiaperChange): { tile: ReactNode; tone: Tone } {
 	const stool = change.containsStool || change.pottyStool;
 	const urine = change.containsUrine || change.pottyUrine;
-	const tile = `${urine ? '💧' : ''}${stool ? '💩' : ''}` || '👶';
+	const tile =
+		stool && urine ? (
+			<span className={diaperStyles.splitTile}>
+				<span>💧</span>
+				<span>💩</span>
+			</span>
+		) : urine ? (
+			'💧'
+		) : stool ? (
+			'💩'
+		) : (
+			'👶'
+		);
 	if (!change.containsStool && !change.containsUrine) {
 		return { tile, tone: stool || urine ? 'potty' : 'dry' };
 	}
 	return { tile, tone: stool && urine ? 'both' : stool ? 'stool' : 'urine' };
+}
+
+function PottyContents({ change }: { change: DiaperChange }) {
+	return (
+		<fbt desc="Detail of a diaper entry where something also went into the potty">
+			Potty:{' '}
+			<fbt:param name="contents">
+				<Contents stool={change.pottyStool} urine={change.pottyUrine} />
+			</fbt:param>
+		</fbt>
+	);
 }
 
 function Entry({
@@ -65,27 +89,12 @@ function Entry({
 
 	const inDiaper = change.containsUrine || change.containsStool;
 	const inPotty = change.pottyUrine || change.pottyStool;
+	const mixed = inDiaper && inPotty;
+	const diaperContents = (
+		<Contents stool={change.containsStool} urine={change.containsUrine} />
+	);
 	const details: ReactNode[] = [];
-	if (inPotty) {
-		details.push(
-			inDiaper ? (
-				<fbt
-					desc="Detail of a diaper entry where something also went into the potty"
-					key="potty"
-				>
-					Potty:{' '}
-					<fbt:param name="contents">
-						<Contents stool={change.pottyStool} urine={change.pottyUrine} />
-					</fbt:param>
-				</fbt>
-			) : (
-				<fbt desc="Detail of an entry that went into the potty" key="potty">
-					In the potty
-				</fbt>
-			),
-		);
-	}
-	if (change.diaperProductId) {
+	if (change.diaperProductId && (inDiaper || !inPotty)) {
 		details.push(
 			typeof productName === 'string' && productName ? (
 				<span key="product">{productName}</span>
@@ -124,13 +133,21 @@ function Entry({
 		<HistoryRow
 			{...getTile(change)}
 			details={
-				details.length > 0 &&
-				details.map((detail, index) => (
-					<span key={index}>
-						{index > 0 && ', '}
-						{detail}
-					</span>
-				))
+				(mixed || details.length > 0) && (
+					<>
+						{mixed && (
+							<span className="block font-medium text-foreground">
+								<PottyContents change={change} />
+							</span>
+						)}
+						{details.map((detail, index) => (
+							<span key={index}>
+								{index > 0 && ', '}
+								{detail}
+							</span>
+						))}
+					</>
+				)
 			}
 			location={{
 				latitude: change.locationLatitude,
@@ -145,10 +162,14 @@ function Entry({
 				timeFormat === '24h' ? 'HH:mm' : 'p',
 			)}
 			title={
-				inDiaper ? (
-					<Contents stool={change.containsStool} urine={change.containsUrine} />
+				mixed ? (
+					<fbt desc="Diaper contents when an entry also has potty contents">
+						Diaper: <fbt:param name="contents">{diaperContents}</fbt:param>
+					</fbt>
+				) : inDiaper ? (
+					diaperContents
 				) : inPotty ? (
-					<Contents stool={change.pottyStool} urine={change.pottyUrine} />
+					<PottyContents change={change} />
 				) : (
 					<fbt desc="Dry diaper">Dry</fbt>
 				)

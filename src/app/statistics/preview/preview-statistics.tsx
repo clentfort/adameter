@@ -42,7 +42,7 @@ import HouseholdCosts from './household-costs';
 import PeriodPicker, { usePreviewPeriod } from './period-picker';
 import styles from './statistics.module.css';
 
-const SECTIONS = ['feeding', 'diapers', 'money', 'growth'] as const;
+const SECTIONS = ['feeding', 'diapers', 'growth', 'money'] as const;
 type SectionId = (typeof SECTIONS)[number];
 
 // Stands in while the dates of a custom period are incomplete.
@@ -252,14 +252,6 @@ export default function PreviewStatisticsPage() {
 				</Section>
 			)}
 
-			<Section id="money">
-				<HouseholdCosts
-					dayStart={dayStart}
-					model={finances}
-					range={range?.primary}
-				/>
-			</Section>
-
 			<Section id="growth">
 				{measurements.length > 0 ? (
 					<DeferredSection fallback={<Skeleton className="h-96" />}>
@@ -274,6 +266,14 @@ export default function PreviewStatisticsPage() {
 						</fbt>
 					</Empty>
 				)}
+			</Section>
+
+			<Section id="money">
+				<HouseholdCosts
+					dayStart={dayStart}
+					model={finances}
+					range={range?.primary}
+				/>
 			</Section>
 		</div>
 	);

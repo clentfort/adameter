@@ -121,18 +121,19 @@ describe('statistics layout preview', () => {
 		const index = await screen.findByRole('navigation', {
 			name: 'Statistics sections',
 		});
-		for (const [name, id] of [
-			['Feeding', 'feeding'],
-			['Diapers', 'diapers'],
-			['Costs', 'money'],
-			['Growth', 'growth'],
-		]) {
-			expect(within(index).getByRole('link', { name })).toHaveAttribute(
-				'href',
-				`#${id}`,
-			);
-			expect(screen.getByRole('region', { name })).toHaveAttribute('id', id);
-		}
+		expect(
+			within(index)
+				.getAllByRole('link')
+				.map((link) => link.getAttribute('href')),
+		).toEqual(['#feeding', '#diapers', '#growth', '#money']);
+		const page = within(screen.getByTestId('care-statistics'));
+		const sections = page.getAllByRole('region').filter((region) => region.id);
+		expect(sections.map((section) => section.id)).toEqual([
+			'feeding',
+			'diapers',
+			'growth',
+			'money',
+		]);
 		const diapers = screen.getByRole('region', { name: 'Diapers' });
 		const total = within(diapers)
 			.getByText('Total Changes')

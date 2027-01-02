@@ -21,6 +21,20 @@ The first version removed too much: most color, and the single statistics page,
 which had been split into an overview and a details page. It also still asked
 which child a purchase was for. All three are reversed above.
 
+### After testing on an Android phone
+
+- Feeding and Pumping sit within the same main tab. Pumping is shared, with
+  starts still available from Feeding. Left and right timers sit side by side
+  where they fit, with the bottle below. A child who doesn't track feeding can
+  switch to one who does without opening an entry form.
+- A mixed diaper/potty entry spells out what went where on separate lines.
+  Potty-only history doesn't show a diaper product, but doesn't change past
+  records.
+- The profile header preserves yellow in both themes. Costs come after growth,
+  because they're household-wide.
+- An event can be logged for one child or several from the same draft. Each
+  child gets their own event, which can later be edited or deleted separately.
+
 ### What we took from Monzo
 
 From Monzo's posts on its
@@ -101,4 +115,6 @@ and opens it offline can still use the cached classic screen.
 The primary phones are the Google Pixel 7a and Pixel 8a.
 `tests/care-layout-pixel.spec.ts` checks both: the diaper dialog has to fit
 below Chrome's address bar without scrolling, and the child and Save have to
-stay in view while the keyboard is open. Also check 320 px with text at 130%.
+stay in view while the keyboard is open. It also checks the yellow header in
+dark mode, the split diaper icon, and the side-by-side pump timers. Also check
+320 px with text at 130%.

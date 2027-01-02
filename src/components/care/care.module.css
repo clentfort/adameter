@@ -1,8 +1,10 @@
-/* A child's own color at a fixed lightness, so white text is always readable. */
-.child {
-	background-color: #54405f;
-	background-color: oklch(from var(--child) 0.48 min(c, 0.18) h);
-	color: #fff;
+/* Keep the child's hue and brightness in both themes. Lift only colors that
+   need it for contrast with the dark ink, rather than turning yellow brown. */
+.child,
+.choice.child:has(:checked) {
+	background-color: #a4b2c5;
+	background-color: oklch(from var(--child) max(l, 0.7) c h);
+	color: #131820;
 }
 
 .childDot {
@@ -88,12 +90,6 @@
 .choice.child:not(:has(:checked)) {
 	background-color: transparent;
 	color: inherit;
-}
-
-.choice.child:has(:checked) {
-	--choice: #54405f;
-
-	background-color: oklch(from var(--child) 0.48 min(c, 0.18) h);
 }
 
 .choice:is(:focus-visible, :has(:focus-visible)) {

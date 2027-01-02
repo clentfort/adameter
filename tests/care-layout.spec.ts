@@ -97,6 +97,10 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 		.toBe(true);
 	await page.goto(`${PRODUCTION_BASE_URL}/settings/diapers`);
 	await expect(page.getByTestId('back-button')).toBeVisible();
+	await page.goto(`${PRODUCTION_BASE_URL}/events`);
+	await page.getByRole('button', { name: 'Add Entry' }).click();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await expect(page.getByTestId('care-dialog-fields')).toHaveCount(0);
 
 	const previewCode =
 		/care-navigation|care-statistics|care-dialog-fields|diaper-lookalike/;
@@ -129,8 +133,12 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 		.poll(async () => (await downloadedScripts()).includes('care-navigation'))
 		.toBe(true);
 
-	// Opted-in header has been visited, but preview statistics has not.
+	// Opted-in header has been visited, but these two preview screens have not.
 	await context.setOffline(true);
+	await page.goto(`${PRODUCTION_BASE_URL}/events`);
+	await page.getByRole('button', { name: 'Add Entry' }).click();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await expect(page.getByTestId('care-dialog-fields')).toHaveCount(0);
 	await page.goto(`${PRODUCTION_BASE_URL}/statistics?view=costs`);
 	await expect(page.getByTestId('no-data-message')).toBeVisible();
 	await expect(page.getByTestId('care-navigation')).toBeVisible();
@@ -138,6 +146,9 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 
 	await page.reload();
 	await expect(page.getByTestId('care-statistics')).toBeVisible();
+	await page.goto(`${PRODUCTION_BASE_URL}/events`);
+	await page.getByRole('button', { name: 'Add Entry' }).click();
+	await expect(page.getByTestId('care-dialog-fields')).toBeVisible();
 	await page.goto(`${PRODUCTION_BASE_URL}/settings/diapers`);
 	await expect(
 		page.getByRole('heading', { name: 'Diaper supplies' }),

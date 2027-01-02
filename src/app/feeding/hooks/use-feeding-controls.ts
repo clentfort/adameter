@@ -99,8 +99,12 @@ export function useFeedingControls(resumableSession?: FeedingSession) {
 	const endFeeding = () => {
 		if (!feedingInProgress) return;
 
-		dispatch({ endTime: new Date().toISOString(), type: 'stop' });
-		if (feedingInProgress.type === 'bottle') {
+		const stopped = dispatch({
+			endTime: new Date().toISOString(),
+			sessionId: feedingInProgress.sessionId,
+			type: 'stop',
+		});
+		if (stopped && feedingInProgress.type === 'bottle') {
 			setDialog({
 				id: feedingInProgress.sessionId,
 				owner,
@@ -120,7 +124,9 @@ export function useFeedingControls(resumableSession?: FeedingSession) {
 		setDialog({
 			owner,
 			// Bound to this child's timer, whoever is selected when it is saved.
-			save: (updated) => dispatch({ session: updated, type: 'finish' }),
+			save: (updated) => {
+				dispatch({ session: updated, type: 'finish' });
+			},
 			session: { ...savedSession, ...session },
 			type: 'manualFeed',
 		});
@@ -140,11 +146,12 @@ export function useFeedingControls(resumableSession?: FeedingSession) {
 	};
 
 	const endPump = (pump: RunningPump) => {
-		pumps[pump.side].dispatch({
+		const stopped = pumps[pump.side].dispatch({
 			endTime: new Date().toISOString(),
+			sessionId: pump.sessionId,
 			type: 'stop',
 		});
-		setDialog({ id: pump.sessionId, type: 'finishPump' });
+		if (stopped) setDialog({ id: pump.sessionId, type: 'finishPump' });
 	};
 
 	const enterPumpTimeManually = (pump: RunningPump) => {

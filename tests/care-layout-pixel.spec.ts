@@ -14,7 +14,7 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 				localStorage.setItem('preferredLanguage', 'de-DE');
 			});
 			await setTinyBaseRow(page, 'profiles', 'mika', {
-				color: 'bg-green-500',
+				color: 'bg-yellow-500',
 				dob: '2021-09-04',
 				name: 'Mika',
 				sex: 'boy',
@@ -29,6 +29,9 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			// What is left below the address bar of Chrome, with room to spare.
 			await page.setViewportSize({ height: 680, width: viewport.width });
 			await page.goto('/diaper');
+			await expect(
+				page.getByRole('button', { name: 'E2E Baby' }),
+			).toBeVisible();
 			await page.getByTestId('quick-urine-button').tap();
 			const dialog = page.getByRole('dialog');
 			const fields = dialog.getByTestId('care-dialog-fields');
@@ -60,6 +63,9 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 				'content',
 				/interactive-widget=resizes-content/,
 			);
+			await expect(
+				page.getByRole('button', { name: 'E2E Baby' }),
+			).toBeVisible();
 			await page.getByTestId('quick-stool-button').tap();
 			const dialog = page.getByRole('dialog');
 			await page.setViewportSize({ height: 420, width: viewport.width });
@@ -71,6 +77,95 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			await dialog.getByTestId('save-button').tap();
 			await expect(dialog).toHaveCount(0);
 			await expect(page.getByText('Rötung')).toBeVisible();
+		});
+
+		test('keeps yellow profiles yellow and positions both emojis inside the tile', async ({
+			page,
+		}) => {
+			await page.emulateMedia({ colorScheme: 'dark' });
+			await setTinyBaseRow(page, 'diaperChanges', 'mixed', {
+				containsStool: false,
+				containsUrine: true,
+				pottyStool: true,
+				timestamp: new Date().toISOString(),
+			});
+			await page.goto('/diaper');
+			const entry = page.getByTestId('diaper-history-entry');
+			await expect(entry.getByText('Windel: Urin')).toBeVisible();
+			await expect(entry.getByText('Töpfchen: Stuhl')).toBeVisible();
+			const tile = entry.getByText('💧', { exact: true });
+			expect(
+				await tile.evaluate((urine) => {
+					const stool = urine.nextElementSibling!.getBoundingClientRect();
+					const drop = urine.getBoundingClientRect();
+					const bounds = urine.parentElement!.getBoundingClientRect();
+					return (
+						drop.left > bounds.left &&
+						drop.top > bounds.top &&
+						drop.right < stool.left &&
+						drop.bottom < stool.top &&
+						stool.right < bounds.right &&
+						stool.bottom < bounds.bottom
+					);
+				}),
+			).toBe(true);
+
+			await page.getByRole('button', { name: 'E2E Baby' }).tap();
+			await page.getByRole('menuitemradio', { name: 'Mika' }).tap();
+			await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+			const header = page.locator('header').filter({
+				has: page.getByTestId('care-last-entries'),
+			});
+			const colorDifference = await header.evaluate((element) => {
+				const probe = document.createElement('span');
+				probe.style.backgroundColor = 'var(--color-yellow-500)';
+				element.append(probe);
+				const paletteYellow = getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				// Chromium can serialize equivalent CSS colors into different spaces.
+				const context = document.createElement('canvas').getContext('2d')!;
+				const rgb = (color: string) => {
+					context.fillStyle = color;
+					context.fillRect(0, 0, 1, 1);
+					return context.getImageData(0, 0, 1, 1).data;
+				};
+				const expected = rgb(paletteYellow);
+				return Math.max(
+					...Array.from(
+						rgb(getComputedStyle(element).backgroundColor),
+						(value, index) => Math.abs(value - expected[index]!),
+					),
+				);
+			});
+			expect(colorDifference).toBeLessThanOrEqual(2);
+		});
+
+		test('puts the bottle timer below the two pumping timers', async ({
+			page,
+		}) => {
+			await page.goto('/feeding');
+			await page.getByRole('button', { exact: true, name: 'Fläschchen' }).tap();
+			await page.getByTestId('start-pump-left').tap();
+			await page.getByTestId('start-pump-right').tap();
+			const left = (await page.getByTestId('pump-timer-left').boundingBox())!;
+			const right = (await page.getByTestId('pump-timer-right').boundingBox())!;
+			const bottle = (await page.getByTestId('feeding-timer').boundingBox())!;
+			expect(left.x).toBeLessThan(right.x);
+			expect(left.y).toBeCloseTo(right.y);
+			expect(bottle.y).toBeGreaterThan(left.y + left.height);
+
+			await page.setViewportSize({ height: 680, width: 320 });
+			await page.evaluate(
+				() => (document.documentElement.style.fontSize = '130%'),
+			);
+			const largeLeft = (await page
+				.getByTestId('pump-timer-left')
+				.boundingBox())!;
+			const largeRight = (await page
+				.getByTestId('pump-timer-right')
+				.boundingBox())!;
+			expect(largeRight.y).toBeGreaterThan(largeLeft.y + largeLeft.height);
+			expect(largeLeft.x).toBeCloseTo(largeRight.x);
 		});
 
 		test('nothing is wider than the screen', async ({ page }) => {

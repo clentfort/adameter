@@ -1,0 +1,36 @@
+.tracker {
+	container-type: inline-size;
+}
+
+.breasts {
+	display: grid;
+	gap: 0.75rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.side {
+	display: grid;
+	gap: 0.75rem;
+	align-content: start;
+	min-width: 0;
+}
+
+.running {
+	overflow-wrap: anywhere;
+	padding-inline: 0.75rem;
+}
+
+.elapsed {
+	font-size: clamp(1.5rem, calc(0.75rem + 7cqi), 3rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	line-height: 1;
+}
+
+/* Keep left and right in place on phones; give larger text room to reflow. */
+@container (width < 17rem) {
+	.breasts {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

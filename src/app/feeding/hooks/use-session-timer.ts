@@ -31,7 +31,7 @@ export function useSessionTimer<State, Event, Session>({
 		// Another device may have updated the timer since the last render.
 		const current = parse(store.getRow(TABLE_IDS.ACTIVE_SESSIONS, rowId));
 		const { save, state: next } = transition(current, event);
-		if (next === current && !save) return;
+		if (next === current && !save) return false;
 
 		store.transaction(() => {
 			const active = toRow(next);
@@ -39,6 +39,7 @@ export function useSessionTimer<State, Event, Session>({
 			else store.delRow(TABLE_IDS.ACTIVE_SESSIONS, rowId);
 			if (save) upsert(withSavedDetails(store, save));
 		});
+		return true;
 	}
 
 	return [state, dispatch] as const;

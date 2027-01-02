@@ -4,11 +4,13 @@ import type { Breast, FeedingKind } from '../hooks/use-feeding-controls';
 import { cn } from 'cn';
 import { format } from 'date-fns';
 import { Droplet } from 'lucide-react';
+import { useId } from 'react';
 import { careChildName } from '@/components/care/care-dialog';
 import styles from '@/components/care/care.module.css';
 import { useElapsedTime } from '@/hooks/use-elapsed-time';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { formatDurationShort } from '@/utils/format-duration-short';
+import layout from '../care-feeding.module.css';
 import {
 	BREASTS,
 	getBreastBadge,
@@ -38,13 +40,25 @@ const KIND_LABELS: Record<FeedingKind, () => ReactNode> = {
 	),
 };
 
+function PumpSideLabel({ side }: { side: Breast }) {
+	return side === 'left' ? (
+		<fbt desc="Label on a button that starts pumping the left breast">
+			Pump left
+		</fbt>
+	) : (
+		<fbt desc="Label on a button that starts pumping the right breast">
+			Pump right
+		</fbt>
+	);
+}
+
 /** Starts, shows and ends feeds of the selected child and household pumping. */
 export default function CareFeedingTracker({
-	feedingEnabled,
+	canStartFeeding,
 	nextBreast,
 	resumableSession,
 }: {
-	feedingEnabled: boolean;
+	canStartFeeding: boolean;
 	nextBreast: Breast;
 	resumableSession?: FeedingSession;
 }) {
@@ -63,10 +77,6 @@ export default function CareFeedingTracker({
 		startOrResumePump,
 	} = useFeedingControls(resumableSession);
 	const siblings = useNursingSiblings();
-
-	// A breast does one thing at a time: feed this child, feed another or pump.
-	const feedableSides = BREASTS.filter((side) => !pumps[side].pump);
-	const pumpableSides = feedableSides.filter((side) => side !== runningKind);
 
 	const siblingHint = (side: Breast) => {
 		const sibling = siblings[side];
@@ -98,7 +108,7 @@ export default function CareFeedingTracker({
 				onClick={() => startOrResume(kind)}
 				type="button"
 			>
-				{KIND_LABELS[kind]()}
+				<span>{KIND_LABELS[kind]()}</span>
 				{busy}
 				{hint && !busy && (
 					<small>
@@ -117,96 +127,85 @@ export default function CareFeedingTracker({
 		);
 	};
 
-	return (
-		<section className="w-full space-y-3">
-			{feedingInProgress && runningKind && (
-				<Running
-					endLabel={
+	const renderRunningFeed = () =>
+		feedingInProgress &&
+		runningKind && (
+			<Running
+				endLabel={
+					runningKind === 'bottle' ? (
+						<fbt desc="Button to stop the running bottle feeding timer">
+							End bottle
+						</fbt>
+					) : (
 						<fbt desc="Label on a button to mark the current feeding session as done">
 							End Feeding
 						</fbt>
-					}
-					kind={runningKind}
-					label={KIND_LABELS[runningKind]()}
-					onEnd={endFeeding}
-					onEnterTime={enterTimeManually}
-					startTime={feedingInProgress.startTime}
-					testId="feeding-timer"
-				/>
-			)}
-			{feedingEnabled && !feedingInProgress && (
-				<>
-					{feedableSides.length > 0 && (
-						<div className="grid auto-cols-fr grid-flow-col gap-3">
-							{feedableSides.map(startButton)}
-						</div>
-					)}
-					{startButton('bottle')}
-				</>
-			)}
-			{BREASTS.map((side) => {
-				const { pump } = pumps[side];
-				return (
-					pump && (
-						<Running
-							endLabel={
-								<fbt desc="Label on a button to end pumping one breast">
-									End Pumping
-								</fbt>
-							}
-							key={side}
-							kind={side}
-							label={
-								<>
-									<fbt desc="Label that shows that a breast is being pumped">
-										Pumping
-									</fbt>
-									, {KIND_LABELS[side]()}
-								</>
-							}
-							onEnd={() => endPump(pump)}
-							onEnterTime={() => enterPumpTimeManually(pump)}
-							startTime={pump.startTime}
-							testId={`pump-timer-${side}`}
-						/>
 					)
-				);
-			})}
-			{pumpableSides.length > 0 && (
-				<div className="grid auto-cols-fr grid-flow-col gap-3">
-					{pumpableSides.map((side) => (
-						<button
-							className={cn(styles.action, styles.quiet, styles[side])}
-							data-testid={`start-pump-${side}`}
-							disabled={!!siblings[side]}
-							key={side}
-							onClick={() => startOrResumePump(side)}
-							type="button"
-						>
-							<span className="flex items-center gap-1.5">
-								<Droplet aria-hidden="true" className="size-4 shrink-0" />
-								{side === 'left' ? (
-									<fbt desc="Label on a button that starts pumping the left breast">
-										Pump left
-									</fbt>
-								) : (
-									<fbt desc="Label on a button that starts pumping the right breast">
-										Pump right
-									</fbt>
-								)}
-							</span>
-							{siblingHint(side)}
-							{pumps[side].resumable && !siblings[side] && (
-								<small>
-									<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
-										Resume
-									</fbt>
-								</small>
+				}
+				kind={runningKind}
+				label={KIND_LABELS[runningKind]()}
+				onEnd={endFeeding}
+				onEnterTime={enterTimeManually}
+				startTime={feedingInProgress.startTime}
+				testId="feeding-timer"
+			/>
+		);
+
+	const canStart = canStartFeeding && !feedingInProgress;
+	return (
+		<section className={cn(layout.tracker, 'w-full space-y-3')}>
+			<div className={layout.breasts}>
+				{BREASTS.map((side) => {
+					// Keep the column for the side fixed and don't offer a new action
+					// that conflicts with a running feed or pump on it.
+					const { pump, resumable } = pumps[side];
+					return (
+						<div className={layout.side} key={side}>
+							{runningKind === side && renderRunningFeed()}
+							{pump && (
+								<Running
+									endLabel={
+										<fbt desc="Label on a button to end pumping one breast">
+											End Pumping
+										</fbt>
+									}
+									kind={side}
+									label={<PumpSideLabel side={side} />}
+									onEnd={() => endPump(pump)}
+									onEnterTime={() => enterPumpTimeManually(pump)}
+									startTime={pump.startTime}
+									testId={`pump-timer-${side}`}
+								/>
 							)}
-						</button>
-					))}
-				</div>
-			)}
+							{canStart && !pump && startButton(side)}
+							{!pump && runningKind !== side && (
+								<button
+									className={cn(styles.action, styles.quiet, styles[side])}
+									data-testid={`start-pump-${side}`}
+									disabled={!!siblings[side]}
+									onClick={() => startOrResumePump(side)}
+									type="button"
+								>
+									<span className="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+										<Droplet aria-hidden="true" className="size-4 shrink-0" />
+										<PumpSideLabel side={side} />
+									</span>
+									{siblingHint(side)}
+									{resumable && !siblings[side] && (
+										<small>
+											<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
+												Resume
+											</fbt>
+										</small>
+									)}
+								</button>
+							)}
+						</div>
+					);
+				})}
+			</div>
+			{runningKind === 'bottle' && renderRunningFeed()}
+			{canStart && startButton('bottle')}
 
 			{dialog?.type === 'manualFeed' && (
 				<CareFeedingForm
@@ -256,15 +255,19 @@ function Running({
 	startTime: string;
 	testId: string;
 }) {
+	const labelId = useId();
 	const elapsedTime = useElapsedTime(startTime);
 	const [timeFormat] = useTimeFormat();
 	return (
-		<div className={cn(styles.running, styles[kind])}>
-			<p className="font-semibold">{label}</p>
-			<p
-				className="text-5xl leading-none font-bold tracking-tight tabular-nums"
-				data-testid={testId}
-			>
+		<div
+			aria-labelledby={labelId}
+			className={cn(styles.running, styles[kind], layout.running)}
+			role="group"
+		>
+			<p className="font-semibold" id={labelId}>
+				{label}
+			</p>
+			<p className={layout.elapsed} data-testid={testId}>
 				{formatDurationShort(elapsedTime)}
 			</p>
 			<p className="text-sm text-muted-foreground">

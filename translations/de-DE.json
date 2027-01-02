@@ -8401,6 +8401,294 @@
         }
       ],
       "types": []
+    },
+    "lZhbPMa3qHkYjLx6FT9pOQ==": {
+      "description": "Error message when geolocation is not supported",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Dein Gerät oder Browser unterstützt keine Standortbestimmung.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5KpkDaVR9v7CZChGhTf7Ng==": {
+      "description": "Generic error message for failed geolocation request",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Dein Standort konnte nicht ermittelt werden.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "JufZv+rrQ36ijeq5Ax8lRw==": {
+      "description": "Error message when geolocation permission is denied",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Der Zugriff auf deinen Standort wurde verweigert.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UnZHkC5GUS5zHkUBQHfPFg==": {
+      "description": "Error message when location position is unavailable",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Dein Standort ist nicht verfügbar.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "N9boTI65DXiaHdfq02wjMg==": {
+      "description": "Error message when location request times out",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Die Standortabfrage hat zu lange gedauert.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "GogbcC5D/zhQNn47EJiYzA==": {
+      "description": "Label for location section in forms",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Standort",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "K4WclVzpa/brEVd0JQlxXA==": {
+      "description": "Button label to clear location",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Entfernen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "3frfUL8YkI2csi3DiBloug==": {
+      "description": "Loading state while acquiring location",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Standort wird ermittelt …",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uONzs4vFYhxbfjltX/Lu1A==": {
+      "description": "Button label to update current location",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Aktuellen Standort aktualisieren",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "b5p9cxIZTuC65MNxoGBjNA==": {
+      "description": "Button label to get device location",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Aktuellen Standort verwenden",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "cui+3xxODETjZmEPlYE0kQ==": {
+      "description": "Button to switch the browsed child to a profile that tracks feeding",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Zu {child} wechseln",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "J8ipBjdxg1v+ZU+yCiwrZg==": {
+      "description": "Label for the children receiving copies of the event",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kinder",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "DkpOIQRxj+CDUG/cqfonqg==": {
+      "description": "Toggle multiple-child selection when adding an event",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Mehrere Kinder auswählen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XesTFip39vu+ePhlhrNHGg==": {
+      "description": "Shown when there are no child profiles to add an event for",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Es sind keine Kinder verfügbar.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "W3z2Xp2iKaysTlohtI7V2w==": {
+      "description": "Shown when a child selected for a new event was removed",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ein ausgewähltes Kind ist nicht mehr verfügbar. Passe deine Auswahl an.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "7yThYla2V/ySgqq/ruHjsQ==": {
+      "description": "Error shown when a new event could not be saved",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Das Ereignis konnte nicht gespeichert werden. Versuche es erneut.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qLWPnd4F64XPu3ldEFHteA==": {
+      "description": "Save button for a new event copied to more than one child",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Für {count} Kinder speichern",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "1xmj6odIz2bPljX83f4ACg==": {
+      "description": "Diaper contents when an entry also has potty contents",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Windel: {contents}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ITbYChcKM2Ji8fKKBPB9iQ==": {
+      "description": "Accessible label for the tabs within the feeding and pumping page",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Füttern und Abpumpen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uhdjXLmCxQWtLSb1moXSug==": {
+      "description": "Tab for feeding timers and the selected child's feeding history",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Füttern",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "lYoxn5xrF1ZOnARTHnHSkw==": {
+      "description": "Tab for the household's pumping timers and history",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Abpumpen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qE5HwGl/p329uVSCuPt9uQ==": {
+      "description": "Heading above the pumping sessions shared by the household, independent of the selected child",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Abpumpverlauf des Haushalts",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "koyI6Y1NSmP2tXnTdWMEzQ==": {
+      "description": "Explanation in the pumping entry form that it is not saved for any one child",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Abpumpeinträge gehören zum Haushalt und sind keinem Kind zugeordnet.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Xpu5JlBubTaqcn7XdfqyJQ==": {
+      "description": "Button to stop the running bottle feeding timer",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fläschchen beenden",
+          "variations": {}
+        }
+      ],
+      "types": []
     }
   }
 }

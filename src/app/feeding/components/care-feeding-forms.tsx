@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { CareDraftChild } from '@/components/care/care-dialog';
 import type { BottleFeedingSession, FeedingSession } from '@/types/feeding';
 import type { PumpingSession, PumpingSide } from '@/types/pumping';
@@ -36,14 +35,12 @@ export function CareFeedingForm({
 	defaultType,
 	draft,
 	feeding,
-	header,
 	onClose,
 	onSave,
 }: {
 	defaultType?: FeedingSession['type'];
 	draft: CareDraftChild;
 	feeding?: FeedingSession;
-	header?: ReactNode;
 	onClose: () => void;
 	onSave: (session: FeedingSession) => void | boolean;
 }) {
@@ -101,7 +98,6 @@ export function CareFeedingForm({
 				)
 			}
 		>
-			{header}
 			{(!feeding || feeding.type === 'breast') && (
 				<ChoiceGroup<'bottle' | 'left' | 'right'>
 					legend={
@@ -178,13 +174,11 @@ export function CareFeedingForm({
 /** Pumping belongs to the household, so it has no child. */
 export function CarePumpingForm({
 	defaultSide,
-	header,
 	onClose,
 	onSave,
 	session,
 }: {
 	defaultSide?: PumpingSide;
-	header?: ReactNode;
 	onClose: () => void;
 	onSave: (session: PumpingSession) => void;
 	session?: PumpingSession;
@@ -215,7 +209,11 @@ export function CarePumpingForm({
 				)
 			}
 		>
-			{header}
+			<p className="text-sm text-muted-foreground">
+				<fbt desc="Explanation in the pumping entry form that it is not saved for any one child">
+					Pumping entries are shared by the household, not linked to any child.
+				</fbt>
+			</p>
 			<ChoiceGroup<PumpingSide>
 				legend={
 					<fbt desc="Label for a radio group to choose which breast was pumped">
@@ -243,75 +241,6 @@ export function CarePumpingForm({
 				<PumpAmountField amount={register('amount')} />
 			</SessionFields>
 		</CareDialog>
-	);
-}
-
-/** Adds a past feed or pumping session. */
-export function CareAddEntry({
-	defaultFeedingType,
-	draft,
-	nextBreast,
-	onClose,
-	onSaveFeeding,
-	onSavePumping,
-}: {
-	defaultFeedingType: FeedingSession['type'];
-	draft: CareDraftChild;
-	nextBreast: 'left' | 'right';
-	onClose: () => void;
-	onSaveFeeding: (session: FeedingSession) => boolean;
-	onSavePumping: (session: PumpingSession) => void;
-}) {
-	const [kind, setKind] = useState<'feeding' | 'pumping'>('feeding');
-	const header = (
-		<ChoiceGroup
-			legend={
-				<span className="sr-only">
-					<fbt desc="Accessible label of the choice between adding a feeding or a pumping session">
-						Kind of entry
-					</fbt>
-				</span>
-			}
-			onChange={setKind}
-			options={[
-				{
-					label: (
-						<fbt desc="Tab to add either a breast or bottle feeding in the preview">
-							Feeding
-						</fbt>
-					),
-					testId: 'add-feeding-tab',
-					value: 'feeding',
-				},
-				{
-					label: (
-						<fbt desc="Tab in the dialog to add an entry, to add a pumping session">
-							Pumping
-						</fbt>
-					),
-					testId: 'add-pumping-tab',
-					value: 'pumping',
-				},
-			]}
-			value={kind}
-		/>
-	);
-
-	return kind === 'pumping' ? (
-		<CarePumpingForm
-			defaultSide={nextBreast}
-			header={header}
-			onClose={onClose}
-			onSave={onSavePumping}
-		/>
-	) : (
-		<CareFeedingForm
-			defaultType={defaultFeedingType}
-			draft={draft}
-			header={header}
-			onClose={onClose}
-			onSave={onSaveFeeding}
-		/>
 	);
 }
 

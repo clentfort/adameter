@@ -1,16 +1,5 @@
-/* The selected child's color fills the top, so a wrong child is hard to miss. */
-.hero {
-	background-color: #54405f;
-	background-color: oklch(from var(--child) 0.48 min(c, 0.18) h);
-	color: #fff;
-}
-
-:global(.dark) .hero {
-	background-color: oklch(from var(--child) 0.4 min(c, 0.15) h);
-}
-
 .hero :is(a, button):focus-visible {
-	outline: 2px solid #fff;
+	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
 
@@ -24,11 +13,11 @@
 }
 
 .heroButton {
-	background-color: rgb(0 0 0 / 18%);
+	background-color: rgb(255 255 255 / 18%);
 }
 
 .heroButton:hover {
-	background-color: rgb(0 0 0 / 28%);
+	background-color: rgb(255 255 255 / 32%);
 }
 
 .nav {

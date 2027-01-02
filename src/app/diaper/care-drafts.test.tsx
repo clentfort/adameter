@@ -265,6 +265,44 @@ describe('Preview care drafts with two children in a room', () => {
 		expect(dialog.queryByRole('button', { name: 'Old Cloth' })).toBeNull();
 	});
 
+	it('labels diaper and potty contents separately and hides the product on potty-only history', async () => {
+		const store = createHousehold();
+		seedDiaperProducts(store);
+		store.delRow(TABLE_IDS.DIAPER_CHANGES, 'change-ada');
+		const common = {
+			containsStool: false,
+			containsUrine: false,
+			diaperProductId: 'ada-disposable',
+			profileId: 'ada',
+			timestamp: new Date().toISOString(),
+		};
+		store.setRow(TABLE_IDS.DIAPER_CHANGES, 'mixed', {
+			...common,
+			containsUrine: true,
+			pottyStool: true,
+		});
+		store.setRow(TABLE_IDS.DIAPER_CHANGES, 'potty', {
+			...common,
+			pottyStool: true,
+			pottyUrine: true,
+		});
+		store.setRow(TABLE_IDS.DIAPER_CHANGES, 'dry', common);
+		renderInRoom(store, <DiaperPage />);
+		const rows = await screen.findAllByTestId('diaper-history-entry');
+		const rowWith = (text: string) =>
+			within(rows.find((row) => within(row).queryByText(text))!);
+		const mixed = rowWith('Diaper: Urine');
+		expect(mixed.getByText('Potty: Stool')).toBeVisible();
+		expect(mixed.getByText('Ada Disposable')).toBeVisible();
+		const potty = rowWith('Potty: Urine & Stool');
+		expect(potty.queryByText('Ada Disposable')).toBeNull();
+		expect(rowWith('Dry').getByText('Ada Disposable')).toBeVisible();
+		// These are display changes only; old room data is left untouched.
+		expect(
+			store.getCell(TABLE_IDS.DIAPER_CHANGES, 'potty', 'diaperProductId'),
+		).toBe('ada-disposable');
+	});
+
 	it('names the eligible child on a disabled diaper route and refuses to retarget if eligibility changes', async () => {
 		const store = createHousehold();
 		store.setCell(TABLE_IDS.PROFILES, 'ada', 'trackDiapers', false);
@@ -345,7 +383,7 @@ describe('Preview care drafts with two children in a room', () => {
 			store.getCell(TABLE_IDS.FEEDING_SESSIONS, id, 'amount'),
 		).toBeUndefined();
 		expect(
-			await screen.findByRole('button', { name: 'Add entry for Mika' }),
+			await screen.findByRole('button', { name: 'Switch to Mika' }),
 		).toBeVisible();
 		expect(replace).not.toHaveBeenCalled();
 	});

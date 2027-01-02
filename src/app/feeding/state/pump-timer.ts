@@ -5,7 +5,7 @@ export type PumpTimerState =
 	{ pump: RunningPump; status: 'running' } | { status: 'idle' };
 
 export type PumpTimerEvent =
-	| { endTime: string; type: 'stop' }
+	| { endTime: string; sessionId: string; type: 'stop' }
 	| { pump: RunningPump; type: 'start' }
 	| { session: PumpingSession; type: 'resume' }
 	| { session: PumpingSession; type: 'finish' };
@@ -47,8 +47,14 @@ export function transitionPumpTimer(
 			event.type === 'start' ? event.pump : toRunningPump(event.session);
 		return { save: null, state: { pump, status: 'running' } };
 	}
-	if (event.type === 'finish') return { save: event.session, state: PUMP_IDLE };
-	if (event.type === 'stop') {
+	if (event.type === 'finish') {
+		// A manual entry may still be open when another device starts a new timer.
+		return {
+			save: event.session,
+			state: event.session.id === state.pump.sessionId ? PUMP_IDLE : state,
+		};
+	}
+	if (event.type === 'stop' && event.sessionId === state.pump.sessionId) {
 		return {
 			save: toPumpingSession(state.pump, event.endTime),
 			state: PUMP_IDLE,

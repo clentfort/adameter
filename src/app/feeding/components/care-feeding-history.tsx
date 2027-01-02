@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import type { FeedingSession } from '@/types/feeding';
 import type { PumpingSession } from '@/types/pumping';
 import { isSameDay } from 'date-fns';
 import { fbs } from 'fbtee';
 import { Droplet, Milk } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useCell } from 'tinybase/ui-react';
 import styles from '@/components/care/care.module.css';
 import { HistoryRow } from '@/components/care/history-row';
@@ -34,14 +35,9 @@ import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import { formatEntryTime } from '@/utils/format-history-date';
 import { useBottleAmount } from '../hooks/use-bottle-amount';
 import { CareFeedingForm, CarePumpingForm } from './care-feeding-forms';
-import {
-	PUMPING_ROW_PREFIX,
-	useFeedingHistoryRowIds,
-} from './feeding-history-list';
 
-function usePumpingOnlyRowIds(_indexId: string, dateKey: string) {
-	const ids = usePumpingSessionRowIds(dateKey);
-	return useMemo(() => ids.map((id) => `${PUMPING_ROW_PREFIX}${id}`), [ids]);
+function useHouseholdPumpingRowIds(_indexId: string, dateKey: string) {
+	return usePumpingSessionRowIds(dateKey);
 }
 
 function sideLetter(side: 'left' | 'right') {
@@ -199,81 +195,100 @@ function PumpingEntry({
 	);
 }
 
-type Editing =
-	| { kind: 'feed'; session: FeedingSession }
-	| { kind: 'pump'; session: PumpingSession };
-
-/** Feeds of the selected child together with the household's pumping. */
-export default function CareFeedingHistory({
-	showFeeds,
+/** Only the feeds of the selected child. This list always uses the same row hook. */
+export function CareFeedingHistory({
+	children,
+	enabled,
 }: {
-	showFeeds: boolean;
+	children: ReactNode;
+	enabled: boolean;
 }) {
-	const [editing, setEditing] = useState<Editing>();
-	const [deleting, setDeleting] = useState<{ id: string; pump: boolean }>();
-	const closeEditor = () => setEditing(undefined);
-	const removeFeeding = useRemoveFeedingSession();
-	const removePumping = useRemovePumpingSession();
-	const upsertPumping = useUpsertPumpingSession();
-	const { dateKeys: feedingDateKeys, indexId } = useFeedingSessionsByDate();
-	const { dateKeys: pumpingDateKeys } = usePumpingSessionsByDate();
-	const dateKeys = useMemo(
-		() =>
-			[
-				...new Set([...(showFeeds ? feedingDateKeys : []), ...pumpingDateKeys]),
-			].sort((a, b) => b.localeCompare(a)),
-		[feedingDateKeys, pumpingDateKeys, showFeeds],
+	const [editing, setEditing] = useState<FeedingSession>();
+	const [deleting, setDeleting] = useState<string>();
+	const remove = useRemoveFeedingSession();
+	const { dateKeys, indexId } = useFeedingSessionsByDate();
+	const { historyFilterIndicatorProps, indexedHistoryListProps } =
+		useHistoryRange({ baseUrl: '/feeding', dateKeys });
+
+	return (
+		<>
+			{enabled && (
+				<section className="space-y-1">
+					{children}
+					<div className={styles.history}>
+						<HistoryFilterIndicator {...historyFilterIndicatorProps} />
+						<IndexedHistoryList {...indexedHistoryListProps} indexId={indexId}>
+							{(id) => (
+								<FeedingEntry
+									onDelete={() => setDeleting(id)}
+									onEdit={setEditing}
+									sessionId={id}
+								/>
+							)}
+						</IndexedHistoryList>
+					</div>
+				</section>
+			)}
+			{editing && (
+				<EditFeeding
+					feeding={editing}
+					key={editing.id}
+					onClose={() => setEditing(undefined)}
+				/>
+			)}
+			{deleting && (
+				<DeleteEntryDialog
+					entry={deleting}
+					onClose={() => setDeleting(undefined)}
+					onDelete={remove}
+				/>
+			)}
+		</>
 	);
+}
+
+/** Pumping history is independent of the child being browsed. */
+export function CarePumpingHistory() {
+	const [editing, setEditing] = useState<PumpingSession>();
+	const [deleting, setDeleting] = useState<string>();
+	const remove = useRemovePumpingSession();
+	const upsert = useUpsertPumpingSession();
+	const { dateKeys, indexId } = usePumpingSessionsByDate();
 	const { historyFilterIndicatorProps, indexedHistoryListProps } =
 		useHistoryRange({ baseUrl: '/feeding', dateKeys });
 
 	return (
 		<div className={styles.history}>
-			<HistoryFilterIndicator {...historyFilterIndicatorProps} />
+			<HistoryFilterIndicator
+				{...historyFilterIndicatorProps}
+				color={null}
+				eventTitle={null}
+			/>
 			<IndexedHistoryList
 				{...indexedHistoryListProps}
 				indexId={indexId}
-				useRowIds={showFeeds ? useFeedingHistoryRowIds : usePumpingOnlyRowIds}
+				useRowIds={useHouseholdPumpingRowIds}
 			>
-				{(rowId) => {
-					if (rowId.startsWith(PUMPING_ROW_PREFIX)) {
-						const id = rowId.slice(PUMPING_ROW_PREFIX.length);
-						return (
-							<PumpingEntry
-								onDelete={() => setDeleting({ id, pump: true })}
-								onEdit={(session) => setEditing({ kind: 'pump', session })}
-								sessionId={id}
-							/>
-						);
-					}
-					return (
-						<FeedingEntry
-							onDelete={() => setDeleting({ id: rowId, pump: false })}
-							onEdit={(session) => setEditing({ kind: 'feed', session })}
-							sessionId={rowId}
-						/>
-					);
-				}}
+				{(id) => (
+					<PumpingEntry
+						onDelete={() => setDeleting(id)}
+						onEdit={setEditing}
+						sessionId={id}
+					/>
+				)}
 			</IndexedHistoryList>
-			{editing?.kind === 'feed' && (
-				<EditFeeding
-					feeding={editing.session}
-					key={editing.session.id}
-					onClose={closeEditor}
-				/>
-			)}
-			{editing?.kind === 'pump' && (
+			{editing && (
 				<CarePumpingForm
-					onClose={closeEditor}
-					onSave={upsertPumping}
-					session={editing.session}
+					onClose={() => setEditing(undefined)}
+					onSave={upsert}
+					session={editing}
 				/>
 			)}
 			{deleting && (
 				<DeleteEntryDialog
-					entry={deleting.id}
+					entry={deleting}
 					onClose={() => setDeleting(undefined)}
-					onDelete={deleting.pump ? removePumping : removeFeeding}
+					onDelete={remove}
 				/>
 			)}
 		</div>
