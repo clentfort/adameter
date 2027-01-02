@@ -139,8 +139,11 @@ describe('CareHeader', () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-01-01T10:02:09Z'));
 		const store = renderHeader('mika');
+		const shelf = screen.getByRole('region', { name: 'Care overview' });
+		const diaperCard = within(shelf).getByText('Diapers Today');
 		act(() => startBottle(store, 'ada'));
-		expect(screen.queryByTestId('care-last-entries')).not.toBeInTheDocument();
+		expect(shelf).toBe(screen.getByTestId('care-activity'));
+		expect(active().getByText('Diapers Today')).toBe(diaperCard);
 		const link = active().getByRole('link', { name: 'Ada Bottle 02:09' });
 		expect(active().getByText('No diaper yet')).toBeInTheDocument();
 		expect(active().getByText('Diapers Today')).toBeInTheDocument();

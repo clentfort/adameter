@@ -166,6 +166,14 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			await expect(page.getByRole('menu')).toBeHidden();
 			const lastEntries = page.getByTestId('care-last-entries');
 			await expect(lastEntries.getByText('Windeln heute')).toBeInViewport();
+			const idleCard = await lastEntries
+				.locator(':scope > *')
+				.last()
+				.evaluate((element) => {
+					const { backgroundColor, borderRadius, width } =
+						getComputedStyle(element);
+					return { backgroundColor, borderRadius, width };
+				});
 
 			await page.evaluate(() => {
 				const { tinybaseStore: store } = window as unknown as {
@@ -199,6 +207,13 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			await expect(lastEntries).toHaveCount(0);
 			const timers = activity.getByRole('link');
 			await expect(timers).toHaveCount(5);
+			expect(
+				await timers.first().evaluate((element) => {
+					const { backgroundColor, borderRadius, width } =
+						getComputedStyle(element);
+					return { backgroundColor, borderRadius, width };
+				}),
+			).toEqual(idleCard);
 			const dots = activity.locator('a span[style*="--child"]');
 			const [blue, yellow] = await dots.evaluateAll((elements) =>
 				elements.slice(0, 2).map((element) => {
@@ -243,12 +258,17 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			const menu = page.getByTestId('care-navigation');
 			await expect(menu).toBeVisible();
 			await expect(page.getByTestId('start-pump-left')).toHaveCount(0);
-			await page.getByRole('button', { exact: true, name: 'Fläschchen' }).tap();
 			await menu.getByRole('link', { name: 'Abpumpen' }).tap();
 			await page.getByTestId('start-pump-left').tap();
 			await page.getByTestId('start-pump-right').tap();
 			await menu.getByRole('link', { name: 'Füttern' }).tap();
 			await expect(page).toHaveURL(/\/feeding$/);
+			const activity = page.getByTestId('care-activity');
+			const lead = activity.getByRole('link').first();
+			await expect(lead).toHaveAccessibleName(/Abpumpen/);
+			await page.getByRole('button', { exact: true, name: 'Fläschchen' }).tap();
+			await expect(lead).toHaveAccessibleName(/E2E Baby.*Fläschchen/);
+			await expect(lead).toBeInViewport({ ratio: 0.95 });
 			const left = (await page.getByTestId('pump-timer-left').boundingBox())!;
 			const right = (await page.getByTestId('pump-timer-right').boundingBox())!;
 			const bottle = (await page.getByTestId('feeding-timer').boundingBox())!;

@@ -151,18 +151,13 @@ function Signal({
 }) {
 	return (
 		<div className="min-w-0">
-			<p
-				className={cn(
-					styles.since,
-					'flex items-baseline gap-1.5 leading-tight font-bold tracking-tight',
-				)}
-			>
+			<p className={cn(styles.cardValue, 'flex items-baseline gap-1.5')}>
 				<span aria-hidden="true" className="text-[0.75em]">
 					{icon}
 				</span>
 				<span className="min-w-0 tabular-nums">{value}</span>
 			</p>
-			<p className={cn(styles.at, 'leading-snug')}>{children}</p>
+			<p className={styles.cardDetail}>{children}</p>
 		</div>
 	);
 }
@@ -247,8 +242,8 @@ function DiapersToday() {
 			<p
 				aria-hidden="true"
 				className={cn(
-					styles.since,
-					'flex flex-wrap items-baseline gap-x-2.5 leading-tight font-bold tabular-nums',
+					styles.cardValue,
+					'flex flex-wrap items-baseline gap-x-2.5 tabular-nums',
 				)}
 			>
 				<span>💧 {urineCount}</span>
@@ -260,7 +255,7 @@ function DiapersToday() {
 					<fbt:param name="stool">{stoolCount}</fbt:param> with stool
 				</fbt>
 			</p>
-			<p className={cn(styles.at, 'leading-snug')}>
+			<p className={styles.cardDetail}>
 				<fbt desc="Label for today's diaper stats">Diapers Today</fbt>
 			</p>
 		</div>
@@ -351,7 +346,6 @@ export default function CareHeader() {
 	const [profileId, setProfileId] = useSelectedProfileId();
 	const profile = profiles.find(({ id }) => id === profileId);
 	const activity = useCareActivity();
-	const hasActivity = activity.feedings.length > 0 || activity.pumps.length > 0;
 	const recap = [
 		profile?.trackFeeding && <LastFeeding key="last-feed" />,
 		profile?.trackDiapers && <LastDiaper key="last-diaper" />,
@@ -408,22 +402,13 @@ export default function CareHeader() {
 						<Settings aria-hidden="true" className="size-5" />
 					</Link>
 				</div>
-				{hasActivity ? (
-					<CareHeaderActivity
-						{...activity}
-						onSelectProfile={setProfileId}
-						selectedProfileId={profileId}
-					>
-						{recap}
-					</CareHeaderActivity>
-				) : (
-					<div
-						className="mt-3 flex min-h-13 flex-wrap justify-between gap-x-4 gap-y-2"
-						data-testid="care-last-entries"
-					>
-						{recap}
-					</div>
-				)}
+				<CareHeaderActivity
+					{...activity}
+					onSelectProfile={setProfileId}
+					selectedProfileId={profileId}
+				>
+					{recap}
+				</CareHeaderActivity>
 			</header>
 			<CareNavigation />
 		</>

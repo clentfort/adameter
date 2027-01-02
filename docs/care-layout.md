@@ -34,10 +34,10 @@ which child a purchase was for. All three are reversed above.
 - The profile header preserves yellow in both themes. Running household timers
   come first in a horizontal strip, followed by the selected child's usual
   recap. Tap a feed to go straight to that child, or a pump to open Pumping. The
-  child's profile color identifies the timer. When nothing is running, the recap
-  is shown directly, including today's urine and stool counts for children who
-  track diapers but not feeding. Costs come after growth because they're
-  household-wide.
+  child's profile color identifies the timer. When nothing is running, the same
+  strip shows just the recap, including today's urine and stool counts for
+  children who track diapers but not feeding. Costs come after growth because
+  they're household-wide.
 - New events let you select several children directly, with the browsed child
   already selected. Each child gets an ordinary independent event. Editing an
   event, growth measurement or tooth entry uses the same quick child switch as

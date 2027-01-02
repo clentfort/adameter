@@ -3,13 +3,16 @@
 	outline-offset: 2px;
 }
 
-/* Bounded by the screen: how long ago it was must fit, never be cut off. */
-.since {
-	font-size: var(--recap-value-size, min(1.5rem, 5.6vw));
+.cardValue {
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.2;
 }
 
-.at {
-	font-size: var(--recap-note-size, min(0.875rem, 4.1vw));
+.cardDetail {
+	font-size: 0.875rem;
+	line-height: 1.25;
+	margin-block-start: 0.125rem;
 }
 
 .heroButton {
@@ -21,37 +24,32 @@
 }
 
 .activityShelf {
-	--recap-value-size: 1.0625rem;
-	--recap-note-size: 0.875rem;
-
 	display: flex;
 	gap: 0.5rem;
 	margin-block-start: 0.5rem;
 	margin-inline: -0.25rem;
+	min-block-size: 3.75rem;
 	overflow-x: auto;
 	overscroll-behavior-inline: contain;
 	padding: 0.25rem;
+	position: relative; /* Keep visually hidden recap labels inside the scroller. */
 	scroll-padding-inline: 0.25rem;
 	scroll-snap-type: inline proximity;
 	scrollbar-width: thin;
 }
 
 .activityShelf > * {
-	background-color: rgb(255 255 255 / 15%);
+	background-color: rgb(255 255 255 / 27%);
 	border-radius: 0.625rem;
 	display: flex;
-	flex: 0 0 clamp(9rem, 42%, 11rem);
+	flex: 0 0 min(82%, clamp(10.5rem, 44%, 12rem));
 	flex-direction: column;
 	justify-content: center;
-	min-block-size: 3rem;
+	min-block-size: 3.25rem;
 	min-inline-size: 0;
 	overflow-wrap: anywhere;
 	padding: 0.375rem 0.625rem;
 	scroll-snap-align: start;
-}
-
-.activityShelf > .activityLink {
-	background-color: rgb(255 255 255 / 33%);
 }
 
 .activityShelf > .activityLink:hover {

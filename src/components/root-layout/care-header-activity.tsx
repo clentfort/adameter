@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import type { useCareActivity } from '@/hooks/use-care-activity';
 import type { RunningFeeding } from '@/types/active-session';
+import { cn } from 'cn';
 import { fbs } from 'fbtee';
-import { Droplet } from 'lucide-react';
+import { ChevronRight, Droplet } from 'lucide-react';
 import Link from 'next/link';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from 'tinybase/ui-react';
 import { careFeedingHref } from '@/app/feeding/care-feeding-view';
 import PumpingSideLabel from '@/app/feeding/components/pumping-side-label';
@@ -60,25 +61,40 @@ export default function CareHeaderActivity({
 	pumps,
 	selectedProfileId,
 }: ReturnType<typeof useCareActivity> & {
-	children: ReactNode;
+	children: ReactNode[];
 	onSelectProfile: (id: string) => void;
 	selectedProfileId?: string;
 }) {
 	const store = useStore();
 	const shelf = useRef<HTMLDivElement>(null);
 	const [now, setNow] = useState<number>();
-	useEffect(() => {
-		const tick = () => setNow(Date.now());
-		tick();
-		const timer = window.setInterval(tick, 1000);
-		return () => window.clearInterval(timer);
-	}, []);
-
 	const ordered = [...feedings].sort(
 		(a, b) =>
 			Number(b.profile.id === selectedProfileId) -
 			Number(a.profile.id === selectedProfileId),
 	);
+	const firstFeed = ordered[0]?.profile.id;
+	const leadingTimer = firstFeed
+		? `feeding:${firstFeed}`
+		: pumps.length
+			? 'pumping'
+			: undefined;
+	const hasActivity = leadingTimer !== undefined;
+	const hasCards = hasActivity || children.length > 0;
+	useLayoutEffect(() => {
+		// Reset after the leading card changes, not when another card is added
+		// further along the strip. Otherwise scroll-snap can hide a new lead card.
+		if (shelf.current) shelf.current.scrollLeft = 0;
+	}, [leadingTimer, selectedProfileId]);
+
+	useEffect(() => {
+		if (!hasActivity) return;
+		const tick = () => setNow(Date.now());
+		tick();
+		const timer = window.setInterval(tick, 1000);
+		return () => window.clearInterval(timer);
+	}, [hasActivity]);
+
 	const items: ActivityLink[] = ordered.map(({ profile, session }) => ({
 		color: profile.color,
 		detail: (
@@ -128,15 +144,14 @@ export default function CareHeaderActivity({
 						event.preventDefault();
 						return;
 					}
-					if (profileId !== selectedProfileId) {
-						onSelectProfile(profileId);
-						if (shelf.current) shelf.current.scrollLeft = 0;
-					}
+					if (profileId !== selectedProfileId) onSelectProfile(profileId);
 				}
 			}}
 			prefetch={false}
 		>
-			<span className="flex min-w-0 items-baseline gap-1.5 text-sm leading-tight font-bold">
+			<span
+				className={cn(styles.cardValue, 'flex min-w-0 items-baseline gap-1.5')}
+			>
 				{profileId ? (
 					<span
 						aria-hidden="true"
@@ -150,8 +165,12 @@ export default function CareHeaderActivity({
 					/>
 				)}
 				<span className="min-w-0">{name}</span>
+				<ChevronRight
+					aria-hidden="true"
+					className="ms-auto size-4 shrink-0 self-center rtl:rotate-180"
+				/>
 			</span>{' '}
-			<span className="flex flex-wrap gap-x-2 pt-0.5 text-sm leading-tight">
+			<span className={cn(styles.cardDetail, 'flex flex-wrap gap-x-2')}>
 				{detail}
 			</span>
 		</Link>
@@ -159,15 +178,16 @@ export default function CareHeaderActivity({
 
 	return (
 		<div
+			aria-hidden={!hasCards || undefined}
 			aria-label={fbs(
 				'Care overview',
 				'Accessible label for the swipeable row of live timers and recent care',
 			)}
 			className={styles.activityShelf}
-			data-testid="care-activity"
+			data-testid={hasActivity ? 'care-activity' : 'care-last-entries'}
 			ref={shelf}
 			role="region"
-			tabIndex={0}
+			tabIndex={hasCards ? 0 : undefined}
 		>
 			{items.map(renderLink)}
 			{children}
