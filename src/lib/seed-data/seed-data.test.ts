@@ -8,6 +8,10 @@ import { createAppMigrator } from '@/lib/migrations/app-migrator';
 // eslint-disable-next-line import-x/no-namespace
 import * as constants from '@/lib/tinybase-sync/constants';
 import { sanitizeImportedRow } from '@/lib/tinybase-sync/entity-row-schemas';
+import {
+	getFeedingTimerRowId,
+	runningFeedingSchema,
+} from '@/types/active-session';
 import { diaperChangeSchema, diaperProductSchema } from '@/types/diaper';
 import { diaperPurchaseSchema } from '@/types/diaper-purchase';
 import { eventSchema } from '@/types/event';
@@ -33,7 +37,7 @@ function getOptions(field: object): unknown[] {
 
 // A new table does not compile here until it has seed data or a reason not to.
 const SCHEMAS: Record<TableId, Shape[] | null> = {
-	// A running timer would block the start buttons and count up forever.
+	// Validated below by timer row ID and kind, not as imported history.
 	activeSessions: null,
 	diaperChanges: [diaperChangeSchema],
 	diaperProducts: [diaperProductSchema],
@@ -133,8 +137,21 @@ describe('seed data', () => {
 		);
 
 		for (const { id, row, tableId } of schemaRows) {
+			if (tableId === TABLE_IDS.ACTIVE_SESSIONS) continue;
 			expect(sanitizeImportedRow(tableId, row), id).toEqual(row);
 		}
+	});
+
+	it('shows a live bottle when browsing a child who no longer tracks feeding', () => {
+		const running = tables[TABLE_IDS.ACTIVE_SESSIONS];
+		const rowId = getFeedingTimerRowId(BABY.id);
+		expect(Object.keys(running)).toEqual([rowId]);
+		expect(running[rowId]?.profileId).toBe(BABY.id);
+		expect(runningFeedingSchema.parse(running[rowId])).toMatchObject({
+			startTime: '2027-03-15T14:26:00.000Z',
+			type: 'bottle',
+		});
+		expect(rowsOfChild(TABLE_IDS.ACTIVE_SESSIONS, TODDLER.id)).toHaveLength(0);
 	});
 
 	it('needs no migration', async () => {

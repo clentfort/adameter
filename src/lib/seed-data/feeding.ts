@@ -1,5 +1,6 @@
 import type { Row, Table } from 'tinybase';
 import type { Random } from './random';
+import { getFeedingTimerRowId } from '@/types/active-session';
 import { BABY, OLDER_CHILD, TODDLER } from './children';
 import { createRandom } from './random';
 import {
@@ -124,4 +125,17 @@ export function buildPumpingSessions(now: Date): Table {
 	}
 
 	return sessions;
+}
+
+/** A bottle in progress lets reviewers try switching to a live activity. */
+export function buildActiveSessions(now: Date): Table {
+	return {
+		[getFeedingTimerRowId(BABY.id)]: {
+			contents: 'breastMilk',
+			profileId: BABY.id,
+			sessionId: 'seed-running-bottle',
+			startTime: minutesAfter(now, -4).toISOString(),
+			type: 'bottle',
+		},
+	};
 }

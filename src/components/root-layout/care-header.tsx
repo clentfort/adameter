@@ -24,13 +24,14 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/contexts/i18n-context';
+import { useCareActivity } from '@/hooks/use-care-activity';
 import { useLatestDiaperChangeRecord } from '@/hooks/use-diaper-changes';
 import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
 import { useProfilesSnapshot } from '@/hooks/use-profile';
 import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import { useTimeFormat } from '@/hooks/use-time-format';
-import { useTodayDiaperStats } from '@/hooks/use-today-diaper-stats';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
+import CareHeaderActivity from './care-header-activity';
 import styles from './care-header.module.css';
 import { pages } from './navigation-pages';
 
@@ -120,6 +121,7 @@ function ChildPicker({
 					{profiles.map((child) => (
 						<DropdownMenuRadioItem
 							className="min-h-12 gap-3 pl-3 text-base font-medium"
+							closeOnClick
 							key={child.id}
 							style={childColor(child.color)}
 							value={child.id}
@@ -237,15 +239,6 @@ function LastDiaper() {
 	);
 }
 
-function DiapersToday() {
-	const { stoolCount, urineCount } = useTodayDiaperStats();
-	return (
-		<Signal icon="💧" value={`${urineCount}  💩 ${stoolCount}`}>
-			<fbt desc="Label for today's diaper stats">Diapers Today</fbt>
-		</Signal>
-	);
-}
-
 function CareNavigation() {
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -329,6 +322,8 @@ export default function CareHeader() {
 	const profiles = useProfilesSnapshot();
 	const [profileId, setProfileId] = useSelectedProfileId();
 	const profile = profiles.find(({ id }) => id === profileId);
+	const activity = useCareActivity();
+	const hasActivity = activity.feedings.length > 0 || activity.pumps.length > 0;
 
 	return (
 		<>
@@ -378,15 +373,21 @@ export default function CareHeader() {
 						<Settings aria-hidden="true" className="size-5" />
 					</Link>
 				</div>
-				{/* Same height for every child, so the tabs never move. */}
-				<div
-					className="mt-3 grid min-h-13 grid-cols-2 gap-x-2"
-					data-testid="care-last-entries"
-				>
-					{profile?.trackFeeding && <LastFeeding />}
-					{profile?.trackDiapers && <LastDiaper />}
-					{profile?.trackDiapers && !profile.trackFeeding && <DiapersToday />}
-				</div>
+				{hasActivity ? (
+					<CareHeaderActivity
+						{...activity}
+						onSelectProfile={setProfileId}
+						selectedProfileId={profileId}
+					/>
+				) : (
+					<div
+						className="mt-3 grid min-h-13 auto-cols-fr grid-flow-col gap-x-2"
+						data-testid="care-last-entries"
+					>
+						{profile?.trackFeeding && <LastFeeding />}
+						{profile?.trackDiapers && <LastDiaper />}
+					</div>
+				)}
 			</header>
 			<CareNavigation />
 		</>

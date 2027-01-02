@@ -26,12 +26,16 @@ which child a purchase was for. All three are reversed above.
 - Feeding and Pumping are separate main tabs. Pumping is shared; when nothing is
   running, its starts stay off Feeding. Left and right timers sit side by side
   where they fit, with the bottle below. A child who doesn't track feeding can
-  switch to one who does without opening an entry form.
+  switch to one who does without opening an entry form. The switch is a short
+  list of other children's current or last feedings, with running feeds first.
 - A mixed diaper/potty entry spells out what went where on separate lines.
   Potty-only entries use a blue tile without a redundant visible “Potty” label
   or the diaper product; the accessible label still names the potty.
-- The profile header preserves yellow in both themes. Costs come after growth,
-  because they're household-wide.
+- The profile header preserves yellow in both themes. Running household timers
+  take the place of the last-entry recap. Tap a feed to go straight to that
+  child, or a pump to open Pumping. More than four activities use a compact
+  disclosure. When nothing is running, only the last entries that apply to the
+  child appear. Costs come after growth because they're household-wide.
 - New events let you select several children directly, with the browsed child
   already selected. Each child gets an ordinary independent event. Editing an
   event, growth measurement or tooth entry uses the same quick child switch as
@@ -120,3 +124,8 @@ below Chrome's address bar without scrolling, and the child and Save have to
 stay in view while the keyboard is open. It also checks the yellow header in
 dark mode, the split diaper icon, and the side-by-side pump timers. Also check
 320 px with text at 130%.
+
+In a fresh seeded preview, switch from Lotta to Emil to try the household
+activity jump while Lotta's demo bottle is running. Stop it to see the last-feed
+recap instead. The crowded case uses five simultaneous bottles in the Pixel
+test.

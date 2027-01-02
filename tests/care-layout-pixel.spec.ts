@@ -1,3 +1,4 @@
+import type { MergeableStore } from 'tinybase';
 import { devices } from '@playwright/test';
 import { expect, setTinyBaseRow, test } from './fixtures/test';
 
@@ -154,6 +155,63 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 				);
 			});
 			expect(colorDifference).toBeLessThanOrEqual(2);
+		});
+
+		test('prioritizes live feeds and links to the right child even with five running bottles', async ({
+			page,
+		}) => {
+			await page.goto('/diaper');
+			await page.getByRole('button', { name: 'E2E Baby' }).tap();
+			await page.getByRole('menuitemradio', { name: 'Mika' }).tap();
+			await expect(page.getByRole('menu')).toBeHidden();
+			const lastEntries = page.getByTestId('care-last-entries');
+			await expect(lastEntries.locator(':scope > *')).toHaveCount(1);
+			await expect(lastEntries).not.toContainText('Windeln heute');
+
+			await page.evaluate(() => {
+				const { tinybaseStore: store } = window as unknown as {
+					tinybaseStore: MergeableStore;
+				};
+				store.transaction(() => {
+					for (const [index, name] of [
+						'Ari',
+						'Bo',
+						'Cleo',
+						'Dani',
+						'Elli',
+					].entries()) {
+						const id = `activity-${index}`;
+						store.setRow('profiles', id, { name, trackFeeding: true });
+						store.setRow('activeSessions', `feeding:${id}`, {
+							contents: 'formula',
+							profileId: id,
+							sessionId: `live-${index}`,
+							startTime: new Date(Date.now() - 180_000).toISOString(),
+							type: 'bottle',
+						});
+					}
+				});
+			});
+			const activity = page.getByTestId('care-activity');
+			await expect(lastEntries).toHaveCount(0);
+			await expect(activity.getByRole('link')).toHaveCount(3);
+			await page.setViewportSize({ height: 680, width: 320 });
+			await page.evaluate(
+				() => (document.documentElement.style.fontSize = '130%'),
+			);
+			const more = activity.getByRole('button', { name: '+2 aktiv' });
+			await more.tap();
+			await expect(activity.getByRole('link')).toHaveCount(5);
+			expect(
+				await page.evaluate(
+					() => document.documentElement.scrollWidth - window.innerWidth,
+				),
+			).toBe(0);
+			await activity.getByRole('link', { name: /Elli/ }).tap();
+			await expect(page).toHaveURL(/\/feeding$/);
+			await expect(page.getByRole('button', { name: 'Elli' })).toBeVisible();
+			await expect(page.getByTestId('feeding-timer')).toBeVisible();
+			await expect(more).toHaveAttribute('aria-expanded', 'false');
 		});
 
 		test('puts the bottle timer below the two pumping timers', async ({

@@ -8689,6 +8689,90 @@
         }
       ],
       "types": []
+    },
+    "tWELA2+uqTxDOIwYp1VHYw==": {
+      "description": "Disclosure button showing how many more active care items are not in the compact header",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "+{count} aktiv",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "OQh0ZwoVJvj2FLZJ/Sw3SQ==": {
+      "description": "Link to child settings from the feeding overview with no children to show",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fütterungen einrichten",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "TvdlzuusczMSiYUrK8mt3Q==": {
+      "description": "Heading of the overview of other children's current or last feedings",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fütterungen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ZMSO4U0v0sluaJ95ikJqVg==": {
+      "description": "Status of a running bottle feed in the feeding overview",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Trinkt aus der Flasche",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "okbrLCfvBKcJRzAtXyDeTQ==": {
+      "description": "Status of a running breastfeed in the feeding overview",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Wird gerade gestillt",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "aEoC92vJsy8gwoZuNqCFuQ==": {
+      "description": "Last feeding of another child, recorded today",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Zuletzt gefüttert um {time}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kjLosiaPpevr8yoxtLA7sQ==": {
+      "description": "Last feeding of another child, recorded before today",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Zuletzt gefüttert am {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
     }
   }
 }

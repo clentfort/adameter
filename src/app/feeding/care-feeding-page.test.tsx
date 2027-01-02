@@ -132,7 +132,9 @@ describe('Feeding preview', () => {
 
 		// The previous mixed history switched hooks on an already mounted date row.
 		browse('mika');
-		expect(screen.getByText('Feeding tracking is off for Mika.')).toBeVisible();
+		expect(
+			screen.getByRole('heading', { name: 'Feeding overview' }),
+		).toBeVisible();
 		expect(
 			screen.queryByTestId('feeding-history-entry'),
 		).not.toBeInTheDocument();
@@ -146,6 +148,45 @@ describe('Feeding preview', () => {
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 		expect(screen.getByTestId('feeding-history-entry')).toBeVisible();
 		expect(navigation.replace).not.toHaveBeenCalled();
+	});
+
+	it('shows other children with their live or most recent feed and keeps the live rows first', () => {
+		const store = household();
+		seedHistory(store);
+		store.setRow(TABLE_IDS.PROFILES, 'jo', { name: 'Jo', trackFeeding: false });
+		store.setRow(TABLE_IDS.PROFILES, 'ben', { name: 'Ben' });
+		store.setRow(TABLE_IDS.ACTIVE_SESSIONS, getFeedingTimerRowId('jo'), {
+			contents: 'formula',
+			profileId: 'jo',
+			sessionId: 'running-jo',
+			startTime: new Date().toISOString(),
+			type: 'bottle',
+		});
+		browse('mika');
+		renderPage(store);
+
+		const overview = within(
+			screen.getByRole('region', { name: 'Feeding overview' }),
+		);
+		expect(overview.getAllByRole('button')[0]).toHaveAccessibleName(
+			'Switch to Jo',
+		);
+		expect(
+			overview.getByRole('button', { name: 'Switch to Jo' }),
+		).toHaveAccessibleDescription(/Bottle in progress/);
+		expect(
+			overview.getByRole('button', { name: 'Switch to Ada' }),
+		).toHaveAccessibleDescription(/Last fed on/);
+		expect(
+			overview.getByRole('button', { name: 'Switch to Ben' }),
+		).toHaveAccessibleDescription('No feeding yet');
+
+		fireEvent.click(overview.getByRole('button', { name: 'Switch to Jo' }));
+		expect(localStorage.getItem(STORAGE_KEYS.SELECTED_PROFILE_ID)).toBe('jo');
+		expect(screen.getByTestId('feeding-timer')).toBeVisible();
+		expect(
+			overview.queryByRole('button', { name: 'Switch to Jo' }),
+		).not.toBeInTheDocument();
 	});
 
 	it('keeps timing starts, history and the current destination in sync with the URL', () => {
@@ -183,7 +224,9 @@ describe('Feeding preview', () => {
 		visit('/feeding');
 		expect(primaryLink('Feeding')).toHaveAttribute('aria-current', 'page');
 		expect(primaryLink('Pumping')).not.toHaveAttribute('aria-current');
-		expect(screen.getByText('Feeding tracking is off for Mika.')).toBeVisible();
+		expect(
+			screen.getByRole('heading', { name: 'Feeding overview' }),
+		).toBeVisible();
 	});
 
 	it('preserves the date range between destinations but never shows a child event on Pumping', () => {
