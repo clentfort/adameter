@@ -154,6 +154,7 @@ describe('seed data', () => {
 		expect(rowsOfChild(TABLE_IDS.ACTIVE_SESSIONS, TODDLER.id)).toHaveLength(0);
 	});
 
+	// This runs the migration engine over the full fixture, also under CI coverage.
 	it('needs no migration', async () => {
 		const store = createMergeableStore();
 		seedStore(store, NOW);
@@ -166,7 +167,7 @@ describe('seed data', () => {
 		expect(
 			Object.keys(store.getTables()).filter((id) => !(id in tables)),
 		).toEqual(['migrationVersions']);
-	});
+	}, 15_000);
 
 	it('seeds the same tooth for two children with distinct dates and canonical keys', () => {
 		const toothId = 71;
