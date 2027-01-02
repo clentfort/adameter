@@ -16,8 +16,15 @@ import type { Cell, Content, Id, Store, Value } from 'tinybase';
 export interface Migration {
 	/** Date the migration was added (`yyyy-MM-dd`). Used for deletion rules. */
 	readonly createdAt: string;
-	/** Runs on a scratch store that holds the declared tables and values. */
-	readonly migrate: (store: Store) => void;
+	/**
+	 * Runs on a scratch store that holds the declared tables and values.
+	 * When moving a row to a new id in the same table, report the source so
+	 * only that row's cell stamps (including deletions) follow the move.
+	 */
+	readonly migrate: (
+		store: Store,
+		trackRowSource?: (tableId: Id, rowId: Id, sourceRowId: Id) => void,
+	) => void;
 	readonly name: string;
 	/** Every table the migration reads or writes. */
 	readonly tables: readonly Id[];

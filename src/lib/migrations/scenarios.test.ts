@@ -62,7 +62,7 @@ describe('migration scenarios', () => {
 	it('1. fresh install: reloading never changes or loses data', async () => {
 		let device = createDevice('fresh');
 		await device.migrator.run('local-load');
-		expect(getDataVersion(device.store)).toBe(4);
+		expect(getDataVersion(device.store)).toBe(5);
 
 		device.store.setRow(TABLE_IDS.PROFILES, 'kid', {
 			name: 'Kid',
@@ -141,6 +141,72 @@ describe('migration scenarios', () => {
 		// Neither device has anything left to migrate after the sync.
 		expect((await deviceA.migrator.run('merge')).state).toBe('ready');
 		expect(deviceA.backups.backups.size).toBe(1);
+	});
+
+	it('keeps new tooth edits when a late upgrade moves other, newer legacy rows', async () => {
+		let time = Date.parse('2027-01-02T10:00:00.000Z');
+		const early = createDevice('early', MIGRATION_REGISTRY, () => time);
+		const late = createDevice('late', MIGRATION_REGISTRY, () => time);
+		early.store.setRow(TABLE_IDS.TEETHING, '71', {
+			date: '2024-01-01',
+			notes: 'First tooth',
+			profileId: 'child',
+			toothId: 71,
+		});
+		late.store.merge(early.store);
+
+		time += 1000;
+		await early.migrator.run('local-load');
+		early.store.setCell(
+			TABLE_IDS.TEETHING,
+			'tooth:child:71',
+			'notes',
+			'Updated',
+		);
+
+		time += 1000;
+		late.store.setRow(TABLE_IDS.TEETHING, '51', {
+			profileId: 'child',
+			toothId: 51,
+		});
+		await late.migrator.run('local-load');
+		late.store.merge(early.store);
+
+		expect(late.store.getTable(TABLE_IDS.TEETHING)).toEqual({
+			'tooth:child:51': { profileId: 'child', toothId: 51 },
+			'tooth:child:71': {
+				date: '2024-01-01',
+				notes: 'Updated',
+				profileId: 'child',
+				toothId: 71,
+			},
+		});
+	});
+
+	it('keeps a legacy clear when two copies of the old tooth are moved offline', async () => {
+		let time = Date.parse('2027-01-02T10:00:00.000Z');
+		const early = createDevice('early', MIGRATION_REGISTRY, () => time);
+		const late = createDevice('late', MIGRATION_REGISTRY, () => time);
+		early.store.setRow(TABLE_IDS.TEETHING, '71', {
+			date: '2024-01-01',
+			notes: 'First tooth',
+			profileId: 'child',
+			toothId: 71,
+		});
+		late.store.merge(early.store);
+		await early.migrator.run('local-load');
+
+		time += 1000;
+		late.store.setRow(TABLE_IDS.TEETHING, '71', {
+			profileId: 'child',
+			toothId: 71,
+		});
+		await late.migrator.run('local-load');
+		late.store.merge(early.store);
+
+		expect(late.store.getTable(TABLE_IDS.TEETHING)).toEqual({
+			'tooth:child:71': { profileId: 'child', toothId: 71 },
+		});
 	});
 
 	it('4b. a device migrating its old copy later keeps edits made elsewhere', async () => {
@@ -229,9 +295,32 @@ describe('migration scenarios', () => {
 				expect(store.getRow(TABLE_IDS.PROFILES, 'kid').trackFeeding).toBe(
 					false,
 				);
-				expect(getDataVersion(store)).toBe(4);
+				expect(getDataVersion(store)).toBe(5);
 			}
 			stopWatching();
+		});
+
+		it('keeps a migrated tooth when an outdated device logs the sibling at its old key', async () => {
+			let time = Date.parse('2027-01-02T10:00:00.000Z');
+			const upgraded = createDevice('upgraded', MIGRATION_REGISTRY, () => time);
+			const outdated = createMergeableStore('outdated', () => time);
+			const first = { date: '2024-01-01', profileId: 'child-a', toothId: 71 };
+			const second = { date: '2024-02-01', profileId: 'child-b', toothId: 71 };
+			upgraded.store.setRow(TABLE_IDS.TEETHING, '71', first);
+			outdated.merge(upgraded.store);
+			await upgraded.migrator.run('local-load');
+
+			// The outdated device has not seen the version bump yet. TinyBase
+			// doesn't rewrite toothId because that cell hasn't changed.
+			time += 1000;
+			outdated.setRow(TABLE_IDS.TEETHING, '71', second);
+			upgraded.store.merge(outdated);
+			await upgraded.migrator.run('merge');
+
+			expect(upgraded.store.getTable(TABLE_IDS.TEETHING)).toEqual({
+				'tooth:child-a:71': first,
+				'tooth:child-b:71': second,
+			});
 		});
 
 		it('locks an app that does not know the latest migration instead of corrupting data', async () => {
@@ -240,14 +329,14 @@ describe('migration scenarios', () => {
 			await upgraded.migrator.run('local-load');
 
 			const older = createDevice('older', {
-				migrations: MIGRATION_REGISTRY.migrations.slice(0, 3),
+				migrations: MIGRATION_REGISTRY.migrations.slice(0, 4),
 			});
 			older.store.merge(upgraded.store);
 			const synced = older.store.getContent();
 
 			expect(await older.migrator.run('merge')).toEqual({
-				appVersion: 3,
-				dataVersion: 4,
+				appVersion: 4,
+				dataVersion: 5,
 				state: 'newer-data',
 			});
 			expect(older.store.getContent()).toEqual(synced);

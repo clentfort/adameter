@@ -69,6 +69,7 @@ function runMigrations(
 		const touched: MigrationTouches = {
 			keys: new Set(),
 			rows: [],
+			rowSources: new Map(),
 			valueIds: [],
 			version: migration.version,
 		};
@@ -88,7 +89,15 @@ function runMigrations(
 			}
 		});
 		try {
-			store.transaction(() => migration.migrate(store));
+			store.transaction(() =>
+				migration.migrate(store, (tableId, rowId, sourceRowId) => {
+					touched.rowSources.set(JSON.stringify([tableId, rowId]), [
+						tableId,
+						rowId,
+						sourceRowId,
+					]);
+				}),
+			);
 		} catch (error) {
 			throw new MigrationFailedError(migration, { cause: error });
 		} finally {

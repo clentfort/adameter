@@ -37,3 +37,11 @@ export function parseTeethingFormValues(
 }
 
 export type Tooth = z.infer<typeof toothSchema>;
+
+/** A tooth form works with the FDI number, not a storage key. */
+export type ToothDraft = Omit<Tooth, 'id'>;
+
+/** Every device writes the same row for a child's tooth. */
+export function getToothRowId(profileId: string, toothId: number): string {
+	return `tooth:${profileId}:${toothId}`;
+}

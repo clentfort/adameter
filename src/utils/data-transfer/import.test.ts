@@ -64,6 +64,24 @@ async function zipFile(files: { content: string; name: string }[]) {
 }
 
 describe('importZipIntoStore with backups of other app versions', () => {
+	it('imports a legacy tooth without replacing a sibling’s record', async () => {
+		const sibling = { date: '2024-02-01', profileId: 'sibling', toothId: 71 };
+		const store = createStore().setRow('teething', 'tooth:sibling:71', sibling);
+		const file = await zipFile([
+			{
+				content: 'id,date,profileId,toothId\n71,2024-01-01,007,71',
+				name: 'teething.csv',
+			},
+		]);
+
+		await importZipIntoStore(store, file);
+
+		expect(store.getTable('teething')).toEqual({
+			'tooth:007:71': { date: '2024-01-01', profileId: '007', toothId: 71 },
+			'tooth:sibling:71': sibling,
+		});
+	});
+
 	it('migrates a backup of an older app version to the new shape', async () => {
 		const store = createStore();
 		const file = await zipFile([
@@ -145,7 +163,8 @@ describe('importZipIntoStore with backups of other app versions', () => {
 				trackDiapers: true,
 				trackFeeding: true,
 			})
-			.setRow(VERSION_TABLE_ID, '4', { version: 4 })
+			.setRow('teething', 'tooth:kid:71', { profileId: 'kid', toothId: 71 })
+			.setRow(VERSION_TABLE_ID, '5', { version: 5 })
 			.setValue('currency', 'EUR');
 		const [tables, values] = source.getContent();
 		const file = await zipFile([
@@ -172,6 +191,7 @@ describe('importZipIntoStore with backups of other app versions', () => {
 		expect(store.getRow('profiles', 'kid')).toEqual(
 			source.getRow('profiles', 'kid'),
 		);
+		expect(store.getTable('teething')).toEqual(source.getTable('teething'));
 		expect(store.getValues()).toEqual({ currency: 'EUR' });
 	});
 

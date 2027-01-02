@@ -73,7 +73,11 @@ function getCsvFields(rows: Array<Record<string, unknown>>) {
 }
 
 function parseCsvValue(value: string, fieldName: string) {
-	if (fieldName === 'id' || fieldName === 'valueJson') {
+	if (
+		fieldName === 'id' ||
+		fieldName === 'profileId' ||
+		fieldName === 'valueJson'
+	) {
 		return value;
 	}
 

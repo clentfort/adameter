@@ -1,7 +1,7 @@
 import type {
 	TeethingFormData,
 	TeethingFormValues,
-	Tooth,
+	ToothDraft,
 } from '@/types/teething';
 import { fbs, fbt } from 'fbtee';
 import { useMemo } from 'react';
@@ -17,11 +17,11 @@ import { clearToothEruption, getToothName } from '../utils/teething';
 
 interface TeethingFormProps {
 	onClose: () => void;
-	onSave: (tooth: Tooth) => void;
-	tooth: Tooth;
+	onSave: (tooth: ToothDraft) => void;
+	tooth: ToothDraft;
 }
 
-function getDefaultValues(tooth: Tooth): TeethingFormValues {
+function getDefaultValues(tooth: ToothDraft): TeethingFormValues {
 	return {
 		date: dateToDateInputValue(tooth.date ? new Date(tooth.date) : new Date()),
 		notes: tooth.notes ?? '',

@@ -67,7 +67,7 @@ vi.mock('tinybase-synchronizer-partykit-client-encrypted', () => ({
 	saveServerSnapshot: mocks.saveServerSnapshot,
 }));
 
-/** Local data in every old shape the four migrations convert. */
+/** Local data in every old shape the app migrates. */
 const LEGACY_CONTENT: Content = [
 	{
 		[TABLE_IDS.DIAPER_CHANGES]: {
@@ -89,6 +89,9 @@ const LEGACY_CONTENT: Content = [
 			},
 		},
 		[TABLE_IDS.PROFILES]: { kid: { name: 'Kid' } },
+		[TABLE_IDS.TEETHING]: {
+			'71': { date: '2026-03-01', profileId: 'kid', toothId: 71 },
+		},
 	},
 	{
 		feedingInProgress: JSON.stringify({
@@ -130,7 +133,10 @@ function expectNewShape(store: MergeableStore) {
 		startTime: '2026-03-01T12:00:00.000Z',
 		type: 'breast',
 	});
-	expect(getDataVersion(store)).toBe(4);
+	expect(store.getTable(TABLE_IDS.TEETHING)).toEqual({
+		'tooth:kid:71': { date: '2026-03-01', profileId: 'kid', toothId: 71 },
+	});
+	expect(getDataVersion(store)).toBe(5);
 	// Keeps app versions from before this system from re-running their
 	// migrations on the data.
 	expect(store.getRowIds('_migrations')).toHaveLength(13);
@@ -214,7 +220,7 @@ describe('TinybaseProvider migrations', () => {
 
 		const [backup] = backups.backups.values();
 		expect(backup.content).toEqual(LEGACY_CONTENT);
-		expect(backup.versions).toEqual([1, 2, 3, 4]);
+		expect(backup.versions).toEqual([1, 2, 3, 4, 5]);
 	});
 
 	it('migrates the old snapshot of a room joined with an empty device', async () => {

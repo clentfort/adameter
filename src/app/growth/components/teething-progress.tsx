@@ -1,6 +1,7 @@
-import type { Tooth } from '@/types/teething';
+import type { ToothDraft } from '@/types/teething';
 import { cn } from 'cn';
 import { useState } from 'react';
+import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import { useTeethSnapshot, useUpsertTooth } from '@/hooks/use-teething';
 import TeethingForm from './teething-form';
 
@@ -11,20 +12,17 @@ const LOWER_LEFT = [71, 72, 73, 74, 75];
 
 export default function TeethingProgress() {
 	const upsertTooth = useUpsertTooth();
+	const [profileId] = useSelectedProfileId();
 	const teeth = useTeethSnapshot();
-	const [selectedToothId, setSelectedToothId] = useState<number | null>(null);
+	const [selectedTooth, setSelectedTooth] = useState<ToothDraft | null>(null);
 
-	const getTooth = (toothId: number): Tooth => {
+	const getTooth = (toothId: number): ToothDraft => {
 		return (
 			teeth.find((t) => t.toothId === toothId) || {
-				id: toothId.toString(),
+				profileId,
 				toothId,
 			}
 		);
-	};
-
-	const handleSave = (tooth: Tooth) => {
-		upsertTooth(tooth);
 	};
 
 	return (
@@ -46,14 +44,14 @@ export default function TeethingProgress() {
 					{UPPER_RIGHT.map((id) => (
 						<ToothIcon
 							key={id}
-							onClick={() => setSelectedToothId(id)}
+							onClick={() => setSelectedTooth(getTooth(id))}
 							tooth={getTooth(id)}
 						/>
 					))}
 					{UPPER_LEFT.map((id) => (
 						<ToothIcon
 							key={id}
-							onClick={() => setSelectedToothId(id)}
+							onClick={() => setSelectedTooth(getTooth(id))}
 							tooth={getTooth(id)}
 						/>
 					))}
@@ -65,14 +63,14 @@ export default function TeethingProgress() {
 					{LOWER_RIGHT.map((id) => (
 						<ToothIcon
 							key={id}
-							onClick={() => setSelectedToothId(id)}
+							onClick={() => setSelectedTooth(getTooth(id))}
 							tooth={getTooth(id)}
 						/>
 					))}
 					{LOWER_LEFT.map((id) => (
 						<ToothIcon
 							key={id}
-							onClick={() => setSelectedToothId(id)}
+							onClick={() => setSelectedTooth(getTooth(id))}
 							tooth={getTooth(id)}
 						/>
 					))}
@@ -82,11 +80,11 @@ export default function TeethingProgress() {
 				</h3>
 			</div>
 
-			{selectedToothId && (
+			{selectedTooth && (
 				<TeethingForm
-					onClose={() => setSelectedToothId(null)}
-					onSave={handleSave}
-					tooth={getTooth(selectedToothId)}
+					onClose={() => setSelectedTooth(null)}
+					onSave={upsertTooth}
+					tooth={selectedTooth}
 				/>
 			)}
 
@@ -113,7 +111,13 @@ export default function TeethingProgress() {
 	);
 }
 
-function ToothIcon({ onClick, tooth }: { onClick: () => void; tooth: Tooth }) {
+function ToothIcon({
+	onClick,
+	tooth,
+}: {
+	onClick: () => void;
+	tooth: ToothDraft;
+}) {
 	const isErupted = !!tooth.date;
 	const isUpper = tooth.toothId >= 50 && tooth.toothId <= 69;
 

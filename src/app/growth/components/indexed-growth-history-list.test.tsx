@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createStore } from 'tinybase';
+import { migrateContent } from 'tinybase-schema-migrations';
 import { Provider } from 'tinybase/ui-react';
 import { describe, expect, it, vi } from 'vitest';
 import { I18nContext } from '@/contexts/i18n-context';
 import { TinybaseIndexesProvider } from '@/contexts/tinybase-indexes-context';
+import { MIGRATION_REGISTRY } from '@/lib/migrations/registry';
 import {
 	STORE_VALUE_SELECTED_PROFILE_ID,
 	STORE_VALUE_UNIT_SYSTEM,
@@ -102,16 +104,22 @@ describe('IndexedGrowthHistoryList', () => {
 		expect(screen.getByText(/no history recorded yet/i)).toBeDefined();
 	});
 
-	it('should handle deletion and editing interactions for growth and teeth entries', () => {
-		const store = createStore();
+	it('edits and deletes a migrated tooth through the growth history', async () => {
+		const store = createStore().setRow(TABLE_IDS.PROFILES, 'child', {
+			name: 'Robin',
+		});
 		store.setRow(TABLE_IDS.GROWTH_MEASUREMENTS, 'growth-1', {
 			date: '2024-01-15T11:00:00Z',
+			profileId: 'child',
 			weight: 4500,
 		});
-		store.setRow(TABLE_IDS.TEETHING, 'tooth-51', {
+		store.setRow(TABLE_IDS.TEETHING, '51', {
 			date: '2024-01-15T10:00:00Z',
+			profileId: 'child',
 			toothId: 51,
 		});
+
+		store.setContent(migrateContent(store.getContent(), MIGRATION_REGISTRY));
 
 		render(
 			<Provider store={store}>
@@ -123,24 +131,38 @@ describe('IndexedGrowthHistoryList', () => {
 
 		// Growth Edit Save (exercises Line 247)
 		fireEvent.click(screen.getAllByTestId('history-entry-actions')[0]);
-		fireEvent.click(screen.getAllByText(/edit/i)[0]);
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
 		fireEvent.click(screen.getByRole('button', { name: /save/i }));
+		await waitFor(() =>
+			expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+		);
 
 		// Tooth Edit Save (exercises Line 258)
 		fireEvent.click(screen.getAllByTestId('history-entry-actions')[1]);
-		fireEvent.click(screen.getAllByText(/edit/i)[1]);
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+		fireEvent.change(screen.getByLabelText('Notes'), {
+			target: { value: 'Updated after migration' },
+		});
 		fireEvent.click(screen.getByRole('button', { name: /save/i }));
+		await screen.findByText('Updated after migration');
 
 		// Growth Delete Confirm (exercises Lines 202-204, 240)
 		fireEvent.click(screen.getAllByTestId('history-entry-actions')[0]);
-		fireEvent.click(screen.getAllByText(/delete/i)[0]);
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 		fireEvent.click(screen.getByRole('button', { name: /delete/i }));
 
 		// Tooth Delete (exercises Line 229)
 		fireEvent.click(screen.getByTestId('history-entry-actions'));
-		fireEvent.click(screen.getByText(/delete/i));
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
-		expect(screen.getByText(/no history recorded yet/i)).toBeDefined();
+		expect(screen.getByText(/no history recorded yet/i)).toBeInTheDocument();
+		expect(store.getRow(TABLE_IDS.TEETHING, 'tooth:child:51')).toMatchObject({
+			profileId: 'child',
+			toothId: 51,
+		});
+		expect(
+			store.getCell(TABLE_IDS.TEETHING, 'tooth:child:51', 'date'),
+		).toBeUndefined();
 	});
 
 	it('should render growth measurements and teeth correctly with metric system and a selected profile ID', () => {

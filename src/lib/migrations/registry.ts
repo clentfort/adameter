@@ -3,6 +3,7 @@ import { diaperCostsToPurchases } from './steps/001-diaper-costs-to-purchases';
 import { feedingTogglePerProfile } from './steps/002-feeding-toggle-per-profile';
 import { feedingSessionType } from './steps/003-feeding-session-type';
 import { runningFeedingToActiveSession } from './steps/004-running-feeding-to-active-session';
+import { profileScopedTeeth } from './steps/005-profile-scoped-teeth';
 
 /**
  * All data migrations of the app, oldest first. See the README of the
@@ -15,6 +16,7 @@ export const MIGRATION_REGISTRY: MigrationRegistry = {
 		feedingTogglePerProfile,
 		feedingSessionType,
 		runningFeedingToActiveSession,
+		profileScopedTeeth,
 	],
 	revokedVersions: [],
 };
