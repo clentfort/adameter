@@ -14,6 +14,7 @@ export interface MigrationTouches {
 	/** Cells and values, as `getCellKey` and `getValueKey` in `plan.ts`. */
 	keys: Set<string>;
 	rows: [tableId: Id, rowId: Id][];
+	rowSources: Map<string, [tableId: Id, rowId: Id, sourceRowId: Id]>;
 	valueIds: Id[];
 	version: number;
 }
@@ -51,21 +52,23 @@ function latest(hlcs: Iterable<Hlc | undefined>): Hlc | undefined {
 }
 
 function readStamps([[tables], [values]]: MergeableContent) {
+	const getRowCells = (tableId: Id, rowId: Id) =>
+		tables[tableId]?.[0][rowId]?.[0] ?? {};
 	const getCellHlc = (tableId: Id, rowId: Id, cellId: Id) =>
-		tables[tableId]?.[0][rowId]?.[0][cellId]?.[1];
+		getRowCells(tableId, rowId)[cellId]?.[1];
 	const getValueHlc = (valueId: Id) => values[valueId]?.[1];
 
 	// Only cells that still exist. A deleted cell says nothing about the row.
 	const getRowHlc = (tableId: Id, rowId: Id) =>
 		latest(
-			Object.values(tables[tableId]?.[0][rowId]?.[0] ?? {})
+			Object.values(getRowCells(tableId, rowId))
 				.filter(([cell]) => cell !== undefined)
 				.map(([, hlc]) => hlc),
 		);
 	const getLiveValueHlc = (valueId: Id) =>
 		values[valueId]?.[0] === undefined ? undefined : getValueHlc(valueId);
 
-	return { getCellHlc, getLiveValueHlc, getRowHlc, getValueHlc };
+	return { getCellHlc, getLiveValueHlc, getRowCells, getRowHlc, getValueHlc };
 }
 
 /** A stamp just after `base`, unless the existing cell is newer. */
@@ -86,7 +89,8 @@ function getStamp(
  *
  * - A change to an existing row gets a stamp just after the row's newest
  *   cell, and after any value the same migration read and changed.
- * - A new row gets a stamp just after everything its migration changed.
+ * - A moved row carries its source cell stamps, including deleted cells.
+ * - Any other new row gets a stamp just after everything its migration changed.
  * - A change with nothing to derive a stamp from keeps no stamp and is
  *   written with the current time.
  *
@@ -99,31 +103,65 @@ export function stampChanges(
 	changes: MigrationChanges,
 	touches: readonly MigrationTouches[],
 ): MigrationChanges {
-	const { getCellHlc, getLiveValueHlc, getRowHlc, getValueHlc } =
+	const { getCellHlc, getLiveValueHlc, getRowCells, getRowHlc, getValueHlc } =
 		readStamps(content);
 
 	const sources = new Map(
-		touches.map(({ rows, valueIds, version }) => {
+		touches.map(({ rows, rowSources, valueIds, version }) => {
 			const valueHlc = latest(valueIds.map(getLiveValueHlc));
 			const rowsHlc = latest(
 				rows.map(([tableId, rowId]) => getRowHlc(tableId, rowId)),
 			);
-			return [version, { all: latest([valueHlc, rowsHlc]), valueHlc }];
+			return [
+				version,
+				{ all: latest([valueHlc, rowsHlc]), rowSources, valueHlc },
+			];
 		}),
 	);
 
 	const cells = changes.cells.flatMap((change) => {
-		const source = sources.get(change.version ?? Number.NaN);
-		const rowHlc = getRowHlc(change.tableId, change.rowId);
-		const base =
-			rowHlc === undefined ? source?.all : latest([rowHlc, source?.valueHlc]);
-		const { hlc, keep } = getStamp(
-			base,
-			getCellHlc(change.tableId, change.rowId, change.cellId),
-		);
+		const { cellId, rowId, tableId, version = Number.NaN } = change;
+		const source = sources.get(version);
+		const move = source?.rowSources.get(JSON.stringify([tableId, rowId]));
+		const rowHlc = getRowHlc(tableId, rowId);
+		const base = move
+			? getRowCells(tableId, move[2])[cellId]?.[0] === undefined
+				? getRowHlc(tableId, move[2])
+				: getCellHlc(tableId, move[2], cellId)
+			: rowHlc === undefined
+				? source?.all
+				: latest([rowHlc, source?.valueHlc]);
+		const { hlc, keep } = getStamp(base, getCellHlc(tableId, rowId, cellId));
 		if (!keep) return [];
 		return [hlc === undefined ? change : { ...change, hlc }];
 	});
+
+	// Plain content omits deleted cells. Copy their stamps as well so that a
+	// device migrating a cleared row offline does not revive its old values.
+	const changedCells = new Set(
+		changes.cells.map(({ cellId, rowId, tableId }) =>
+			JSON.stringify([tableId, rowId, cellId]),
+		),
+	);
+	for (const { rowSources, version } of touches) {
+		for (const [tableId, rowId, sourceRowId] of rowSources.values()) {
+			for (const [cellId, [value, base]] of Object.entries(
+				getRowCells(tableId, sourceRowId),
+			)) {
+				if (
+					value !== undefined ||
+					changedCells.has(JSON.stringify([tableId, rowId, cellId]))
+				)
+					continue;
+				const { hlc, keep } = getStamp(
+					base,
+					getCellHlc(tableId, rowId, cellId),
+				);
+				if (keep && hlc !== undefined)
+					cells.push({ cellId, hlc, rowId, tableId, version });
+			}
+		}
+	}
 
 	const values = changes.values.flatMap((change) => {
 		const source = sources.get(change.version ?? Number.NaN);

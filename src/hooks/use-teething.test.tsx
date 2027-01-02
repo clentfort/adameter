@@ -1,11 +1,12 @@
-import type { Tooth } from '@/types/teething';
 import { act, renderHook } from '@testing-library/react';
+import { createMergeableStore } from 'tinybase';
 import { describe, expect, it, vi } from 'vitest';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import {
 	createTestStore,
 	TinyBaseTestWrapper,
 } from '@/test-utils/tinybase-test-wrapper';
+import { useSelectedProfileId } from './use-selected-profile-id';
 import { useTeethSnapshot, useTooth, useUpsertTooth } from './use-teething';
 
 vi.mock('@/utils/device-id', () => ({
@@ -14,27 +15,64 @@ vi.mock('@/utils/device-id', () => ({
 
 describe('useTeething', () => {
 	describe('useUpsertTooth', () => {
-		it('should create or update a tooth record', () => {
-			const store = createTestStore();
-			const { result } = renderHook(() => useUpsertTooth(), {
-				wrapper: ({ children }) => (
-					<TinyBaseTestWrapper store={store}>{children}</TinyBaseTestWrapper>
-				),
-			});
+		it('preserves both children’s records for the same tooth number', () => {
+			const store = createTestStore()
+				.setRow(TABLE_IDS.PROFILES, 'child-a', { name: 'Robin' })
+				.setRow(TABLE_IDS.PROFILES, 'child-b', { name: 'Sasha' });
+			const { result } = renderHook(
+				() => ({
+					select: useSelectedProfileId()[1],
+					teeth: useTeethSnapshot(),
+					upsert: useUpsertTooth(),
+				}),
+				{
+					wrapper: ({ children }) => (
+						<TinyBaseTestWrapper store={store}>{children}</TinyBaseTestWrapper>
+					),
+				},
+			);
+			const first = { date: '2024-01-01', id: '71', toothId: 71 };
+			const second = { date: '2024-02-01', id: '71', toothId: 71 };
 
+			act(() => result.current.select('child-a'));
+			act(() => result.current.upsert(first));
+			act(() => result.current.select('child-b'));
+			act(() => result.current.upsert(second));
+			expect(result.current.teeth).toMatchObject([
+				{ date: second.date, profileId: 'child-b', toothId: 71 },
+			]);
+
+			act(() => result.current.select('child-a'));
+			expect(result.current.teeth).toMatchObject([
+				{ date: first.date, profileId: 'child-a', toothId: 71 },
+			]);
+		});
+
+		it('converges on one row when both devices log the same tooth offline', () => {
+			const before = createMergeableStore('before').setRow(
+				TABLE_IDS.PROFILES,
+				'child',
+				{ name: 'Robin' },
+			);
+			const after = createMergeableStore('after').merge(before);
+			const device = (store: typeof before) =>
+				renderHook(useUpsertTooth, {
+					wrapper: ({ children }) => (
+						<TinyBaseTestWrapper store={store}>{children}</TinyBaseTestWrapper>
+					),
+				});
+			const first = device(before);
+			const second = device(after);
+			act(() => first.result.current({ date: '2024-01-01', toothId: 51 }));
+			act(() => second.result.current({ date: '2024-02-01', toothId: 51 }));
 			act(() => {
-				result.current({
-					date: '2024-01-01',
-					id: 't51',
-					toothId: 51,
-				} as Tooth);
+				after.merge(before);
 			});
 
-			expect(store.getRow(TABLE_IDS.TEETHING, 't51')).toEqual({
-				date: '2024-01-01',
-				deviceId: 'test-device-id',
-				toothId: 51,
-			});
+			expect(before.getTable(TABLE_IDS.TEETHING)).toEqual(
+				after.getTable(TABLE_IDS.TEETHING),
+			);
+			expect(before.getRowIds(TABLE_IDS.TEETHING)).toEqual(['tooth:child:51']);
 		});
 	});
 

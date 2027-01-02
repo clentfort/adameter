@@ -1,7 +1,7 @@
-import type { Tooth } from '@/types/teething';
+import type { ToothDraft } from '@/types/teething';
 import { fbs } from 'fbtee';
 
-export function clearToothEruption(tooth: Tooth): Tooth {
+export function clearToothEruption(tooth: ToothDraft): ToothDraft {
 	return { ...tooth, date: undefined, notes: undefined };
 }
 

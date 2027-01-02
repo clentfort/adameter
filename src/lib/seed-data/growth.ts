@@ -1,5 +1,6 @@
 import type { Row, Table } from 'tinybase';
 import type { SeedChild } from './children';
+import { getToothRowId } from '@/types/teething';
 import { SEED_CHILDREN } from './children';
 import { createRandom } from './random';
 import { noon } from './time';
@@ -94,9 +95,7 @@ export function buildTeething(now: Date): Table {
 		SEED_CHILDREN.flatMap((child) =>
 			TEETH.filter(([, age]) => age <= child.ageInDays).map(
 				([toothId, age]) => [
-					// The app itself uses only the tooth number, which lets siblings
-					// overwrite each other. The prefix keeps all children's teeth.
-					`seed-tooth-${child.id}-${toothId}`,
+					getToothRowId(child.id, toothId),
 					{
 						date: noon(now, child.ageInDays - age),
 						profileId: child.id,

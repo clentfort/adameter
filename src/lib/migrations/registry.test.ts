@@ -44,7 +44,7 @@ describe('MIGRATION_REGISTRY', () => {
 		);
 
 		expect(values).toEqual({});
-		expect(tables[VERSION_TABLE_ID]).toEqual({ '4': { version: 4 } });
+		expect(tables[VERSION_TABLE_ID]).toEqual({ '5': { version: 5 } });
 		expect(tables[TABLE_IDS.DIAPER_PURCHASES]['estimated-p1']).toBeDefined();
 		expect(tables[TABLE_IDS.PROFILES].kid.trackFeeding).toBe(false);
 		expect(tables[TABLE_IDS.FEEDING_SESSIONS].f1.type).toBe('breast');

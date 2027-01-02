@@ -15,7 +15,7 @@ import { feedingSessionSchema } from '@/types/feeding';
 import { growthMeasurementSchema } from '@/types/growth';
 import { profileSchema } from '@/types/profile';
 import { pumpingSessionSchema } from '@/types/pumping';
-import { toothSchema } from '@/types/teething';
+import { getToothRowId, toothSchema } from '@/types/teething';
 import { buildSeedContent, seedStore } from '.';
 import { BABY, OLDER_CHILD, TODDLER } from './children';
 
@@ -149,6 +149,16 @@ describe('seed data', () => {
 		expect(
 			Object.keys(store.getTables()).filter((id) => !(id in tables)),
 		).toEqual(['migrationVersions']);
+	});
+
+	it('seeds the same tooth for two children with distinct dates and canonical keys', () => {
+		const toothId = 71;
+		const older = tables.teething[getToothRowId(OLDER_CHILD.id, toothId)];
+		const toddler = tables.teething[getToothRowId(TODDLER.id, toothId)];
+		expect(older).toMatchObject({ profileId: OLDER_CHILD.id, toothId });
+		expect(toddler).toMatchObject({ profileId: TODDLER.id, toothId });
+		expect(older.date).not.toBe(toddler.date);
+		expect(rowsOfChild('teething', BABY.id)).toHaveLength(0);
 	});
 
 	it('is the same every time', () => {

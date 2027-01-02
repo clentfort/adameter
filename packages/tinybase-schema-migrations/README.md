@@ -24,13 +24,15 @@ The app's migrations live in `src/lib/migrations/steps/`, registered in
 - **Migrated cells are as old as their source.** In a MergeableStore every
   migrated cell gets a timestamp just after the data it was derived from: the
   newest cell of its row (and any value the same migration changed), or, for a
-  new row, everything its migration changed. So an edit made elsewhere after
-  that data was written wins the merge, even when a device that was offline
-  migrates its old copy later. Changes that lose against newer data on the
-  device, like re-adding a row deleted since, are left out. The stamps keep the
-  client part of the source timestamp, so devices migrating the same data write
-  identical cells. Data with nothing to derive a timestamp from is written with
-  the current time.
+  new row, everything its migration changed. A migration moving a row can call
+  `trackRowSource(tableId, newId, oldId)` so that the new row instead inherits
+  the source row's individual cell stamps, including deletions. So an edit made
+  elsewhere after that data was written wins the merge, even when a device that
+  was offline migrates its old copy later. Changes that lose against newer data
+  on the device, like re-adding a row deleted since, are left out. The stamps
+  keep the client part of the source timestamp, so devices migrating the same
+  data write identical cells. Data with nothing to derive a timestamp from is
+  written with the current time.
 - **Old data written later is migrated again.** If an old app writes the old
   shape after the migration, its timestamp is newer, `watch` sees the old shape
   and migrates it again with timestamps after that write.
