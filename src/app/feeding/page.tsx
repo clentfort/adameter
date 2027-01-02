@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import HistoryHeader from '@/components/history-header';
+import { useCareLayout } from '@/hooks/use-care-layout';
 import {
 	useLatestFeedingSessionRecord,
 	useUpsertFeedingSession,
@@ -15,8 +16,32 @@ import FeedingTracker from './components/feeding-tracker';
 import { useNextBreast } from './hooks/use-next-breast';
 import { useResumableSession } from './hooks/use-resumable-session';
 
+const CarePage = lazy(() =>
+	import('./care-feeding-page').catch(() => ({
+		default: LegacyOfflineFallback,
+	})),
+);
+
 export default function Feedings() {
-	useRequireProfileFeature('feeding');
+	const [preview] = useCareLayout();
+	if (!preview) return <LegacyPage />;
+	return (
+		<Suspense fallback={null}>
+			<CarePage />
+		</Suspense>
+	);
+}
+
+function LegacyOfflineFallback() {
+	return <LegacyPage allowRedirectInPreview />;
+}
+
+function LegacyPage({
+	allowRedirectInPreview = false,
+}: {
+	allowRedirectInPreview?: boolean;
+}) {
+	useRequireProfileFeature('feeding', allowRedirectInPreview);
 	const [isAddEntryDialogOpen, setIsAddEntryDialogOpen] = useState(false);
 	const upsertFeedingSession = useUpsertFeedingSession();
 	const upsertPumpingSession = useUpsertPumpingSession();

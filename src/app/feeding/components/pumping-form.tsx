@@ -1,26 +1,15 @@
 import type { ReactNode } from 'react';
-import type {
-	PumpingFormData,
-	PumpingFormValues,
-	PumpingSession,
-	PumpingSide,
-} from '@/types/pumping';
-import { nanoid } from 'nanoid';
-import { useId, useMemo } from 'react';
+import type { PumpingSession, PumpingSide } from '@/types/pumping';
+import { useId } from 'react';
 import { EntityFormDialog } from '@/components/form/entity-form-dialog';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useEntityForm } from '@/hooks/use-entity-form';
-import { pumpingFormToDataSchema, pumpingSideSchema } from '@/types/pumping';
-import { useBottleAmount } from '../hooks/use-bottle-amount';
+import { pumpingSideSchema } from '@/types/pumping';
+import { usePumpingForm } from '../hooks/use-pumping-form';
 import PumpAmountField from './pump-amount-field';
 import { PUMP_SAVE_BUTTON_CLASS_NAMES } from './pump-finish-dialog';
 import PumpingSideLabel from './pumping-side-label';
-import {
-	sessionDefaults,
-	SessionFields,
-	SessionFooter,
-} from './session-fields';
+import { SessionFields, SessionFooter } from './session-fields';
 
 interface PumpingFormProps {
 	defaultSide?: PumpingSide; // For new entries.
@@ -32,7 +21,7 @@ interface PumpingFormProps {
 }
 
 export default function PumpingForm({
-	defaultSide = 'left',
+	defaultSide,
 	header,
 	onClose,
 	onSave,
@@ -40,35 +29,14 @@ export default function PumpingForm({
 	title,
 }: PumpingFormProps) {
 	const id = useId();
-	const amount = useBottleAmount();
-	const defaultValues = useMemo<PumpingFormValues>(
-		() => ({
-			amount: amount.toInput(session?.amount),
-			...sessionDefaults(session),
-			side: session?.side ?? defaultSide,
-		}),
-		[amount, defaultSide, session],
-	);
-
-	const form = useEntityForm<PumpingFormValues, undefined, PumpingFormData>(
-		pumpingFormToDataSchema,
-		defaultValues,
-	);
+	const { form, handleSave } = usePumpingForm({
+		defaultSide,
+		onClose,
+		onSave,
+		session,
+	});
 	const { formState, register, setValue, watch } = form;
 	const side = watch('side');
-
-	const handleSave = (values: PumpingFormData) => {
-		onSave({
-			...session,
-			amount: amount.fromInput(values.amount),
-			endTime: values.endTime,
-			id: session?.id ?? nanoid(),
-			notes: values.notes,
-			side: values.side,
-			startTime: values.startTime,
-		});
-		onClose();
-	};
 
 	return (
 		<EntityFormDialog

@@ -12,12 +12,14 @@ import { Label } from './ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
 interface HistoryRangeSelectorProps {
+	compact?: boolean; // Only the icon is visible.
 	from?: string | null;
 	onRangeChange: (from: string, to: string) => void;
 	to?: string | null;
 }
 
 export default function HistoryRangeSelector({
+	compact = false,
 	from,
 	onRangeChange,
 	to,
@@ -48,8 +50,10 @@ export default function HistoryRangeSelector({
 					'cursor-pointer',
 				)}
 			>
-				<CalendarIcon className="h-4 w-4 mr-2" />
-				<fbt desc="Button to open timeframe selector">Select Timeframe</fbt>
+				<CalendarIcon className={cn('h-4 w-4', !compact && 'mr-2')} />
+				<span className={compact ? 'sr-only' : undefined}>
+					<fbt desc="Button to open timeframe selector">Select Timeframe</fbt>
+				</span>
 			</PopoverTrigger>
 			<PopoverContent align="end" className="w-80">
 				<div className="grid gap-4">

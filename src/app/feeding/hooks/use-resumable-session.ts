@@ -33,11 +33,9 @@ function useWithinResumeWindow<T extends { endTime: string }>(
 		let timer = manageTimeout();
 
 		const handleVisibilityChange = () => {
-			if (document.visibilityState === 'hidden') {
-				if (timer) clearTimeout(timer);
-			} else {
-				timer = manageTimeout();
-			}
+			if (timer) clearTimeout(timer);
+			timer =
+				document.visibilityState === 'hidden' ? undefined : manageTimeout();
 		};
 
 		document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -48,7 +46,9 @@ function useWithinResumeWindow<T extends { endTime: string }>(
 		};
 	}, [manageTimeout]);
 
-	return resumableSession;
+	// On a profile change, don't offer the previous child's session while the
+	// effect resets its timeout.
+	return resumableSession === latestSession ? resumableSession : undefined;
 }
 
 export function useResumableSession(): FeedingSession | undefined {

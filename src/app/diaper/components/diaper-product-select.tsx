@@ -29,7 +29,8 @@ function DiaperProductSelectItem({
 	productId,
 	selectedProductId,
 }: DiaperProductSelectItemProps) {
-	const product = useDiaperProduct(productId);
+	// A change may use a product that was first recorded for a sibling.
+	const product = useDiaperProduct(productId, productId === currentProductId);
 
 	if (!product) {
 		return null;
@@ -62,6 +63,7 @@ export function DiaperProductSelect({
 	const sortedProductIds = useFrecencySortedDiaperProductIds();
 	const selectedProduct = useDiaperProduct(
 		value.length > 0 ? value : undefined,
+		value === currentProductId,
 	);
 
 	return (

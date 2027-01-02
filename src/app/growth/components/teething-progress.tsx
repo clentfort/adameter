@@ -1,8 +1,9 @@
 import type { ToothDraft } from '@/types/teething';
 import { cn } from 'cn';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import { useTeethSnapshot, useUpsertTooth } from '@/hooks/use-teething';
+import { LazyCareTeethingForm } from './lazy-care-growth-forms';
 import TeethingForm from './teething-form';
 
 const UPPER_RIGHT = [55, 54, 53, 52, 51];
@@ -10,11 +11,19 @@ const UPPER_LEFT = [61, 62, 63, 64, 65];
 const LOWER_RIGHT = [85, 84, 83, 82, 81];
 const LOWER_LEFT = [71, 72, 73, 74, 75];
 
-export default function TeethingProgress() {
+export default function TeethingProgress({
+	preview = false,
+}: {
+	preview?: boolean;
+}) {
 	const upsertTooth = useUpsertTooth();
 	const [profileId] = useSelectedProfileId();
 	const teeth = useTeethSnapshot();
-	const [selectedTooth, setSelectedTooth] = useState<ToothDraft | null>(null);
+	const [draft, setDraft] = useState<{
+		initialProfileId?: string;
+		preview: boolean;
+		tooth: ToothDraft;
+	}>();
 
 	const getTooth = (toothId: number): ToothDraft => {
 		return (
@@ -24,6 +33,9 @@ export default function TeethingProgress() {
 			}
 		);
 	};
+
+	const openTooth = (id: number) =>
+		setDraft({ initialProfileId: profileId, preview, tooth: getTooth(id) });
 
 	return (
 		<div className="flex flex-col items-center space-y-8 py-4">
@@ -44,14 +56,14 @@ export default function TeethingProgress() {
 					{UPPER_RIGHT.map((id) => (
 						<ToothIcon
 							key={id}
-							onClick={() => setSelectedTooth(getTooth(id))}
+							onClick={() => openTooth(id)}
 							tooth={getTooth(id)}
 						/>
 					))}
 					{UPPER_LEFT.map((id) => (
 						<ToothIcon
 							key={id}
-							onClick={() => setSelectedTooth(getTooth(id))}
+							onClick={() => openTooth(id)}
 							tooth={getTooth(id)}
 						/>
 					))}
@@ -63,14 +75,14 @@ export default function TeethingProgress() {
 					{LOWER_RIGHT.map((id) => (
 						<ToothIcon
 							key={id}
-							onClick={() => setSelectedTooth(getTooth(id))}
+							onClick={() => openTooth(id)}
 							tooth={getTooth(id)}
 						/>
 					))}
 					{LOWER_LEFT.map((id) => (
 						<ToothIcon
 							key={id}
-							onClick={() => setSelectedTooth(getTooth(id))}
+							onClick={() => openTooth(id)}
 							tooth={getTooth(id)}
 						/>
 					))}
@@ -80,13 +92,22 @@ export default function TeethingProgress() {
 				</h3>
 			</div>
 
-			{selectedTooth && (
-				<TeethingForm
-					onClose={() => setSelectedTooth(null)}
-					onSave={upsertTooth}
-					tooth={selectedTooth}
-				/>
-			)}
+			{draft &&
+				(draft.preview ? (
+					<Suspense fallback={null}>
+						<LazyCareTeethingForm
+							initialProfileId={draft.initialProfileId}
+							onClose={() => setDraft(undefined)}
+							tooth={draft.tooth}
+						/>
+					</Suspense>
+				) : (
+					<TeethingForm
+						onClose={() => setDraft(undefined)}
+						onSave={upsertTooth}
+						tooth={draft.tooth}
+					/>
+				))}
 
 			<div className="w-full max-w-md space-y-2 mt-4">
 				<h4 className="font-semibold px-1">

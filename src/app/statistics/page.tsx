@@ -4,8 +4,9 @@ import type { JSX } from 'react';
 import type { TimeRange } from '@/utils/get-range-dates';
 import { cn } from 'cn';
 import { addDays } from 'date-fns';
-import { useMemo, useState, useTransition } from 'react';
+import { lazy, Suspense, useMemo, useState, useTransition } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useCareLayout } from '@/hooks/use-care-layout';
 import { useDiaperChangesSnapshot } from '@/hooks/use-diaper-changes';
 import { useDiaperProductsSnapshot } from '@/hooks/use-diaper-products';
 import { useDiaperPurchasesSnapshot } from '@/hooks/use-diaper-purchases';
@@ -47,7 +48,23 @@ import { getDisposableChanges } from './utils/diaper-savings';
 import { getDayKey } from './utils/group-by-day';
 import { getRecordExclusions } from './utils/record-exclusions';
 
+const PreviewStatisticsPage = lazy(() =>
+	import('./preview/preview-statistics').catch(() => ({
+		default: LegacyStatisticsPage,
+	})),
+);
+
 export default function StatisticsPage(): JSX.Element {
+	const [preview] = useCareLayout();
+	if (!preview) return <LegacyStatisticsPage />;
+	return (
+		<Suspense fallback={<Skeleton className="h-48 w-full" />}>
+			<PreviewStatisticsPage />
+		</Suspense>
+	);
+}
+
+function LegacyStatisticsPage(): JSX.Element {
 	const diaperChanges = useDiaperChangesSnapshot();
 	const storedDiaperProducts = useDiaperProductsSnapshot();
 	const diaperPurchases = useDiaperPurchasesSnapshot();

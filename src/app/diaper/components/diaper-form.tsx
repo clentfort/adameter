@@ -1,29 +1,13 @@
 import type { ReactNode } from 'react';
-import type {
-	DiaperChange,
-	DiaperFormData,
-	DiaperFormValues,
-} from '@/types/diaper';
+import type { DiaperChange } from '@/types/diaper';
 import type { MatrixField } from './diaper-contents-matrix';
 import { fbs } from 'fbtee';
-import { nanoid } from 'nanoid';
-import { useMemo } from 'react';
 import { DateTimeInputs } from '@/components/form/date-time-inputs';
 import { EntityFormDialog } from '@/components/form/entity-form-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useAutomaticLocation } from '@/hooks/use-automatic-location';
-import { useEntityForm } from '@/hooks/use-entity-form';
-import { useUnitSystem } from '@/hooks/use-unit-system';
-import { diaperFormToDataSchema } from '@/types/diaper';
-import { dateToDateInputValue } from '@/utils/date-to-date-input-value';
-import { dateToTimeInputValue } from '@/utils/date-to-time-input-value';
-import {
-	celsiusToFahrenheit,
-	fahrenheitToCelsius,
-} from '@/utils/unit-conversions';
-import { isAbnormalTemperature } from '../utils/is-abnormal-temperature';
+import { useDiaperForm } from '../hooks/use-diaper-form';
 import { DiaperContentsMatrix } from './diaper-contents-matrix';
 import { DiaperProductSelect } from './diaper-product-select';
 
@@ -44,31 +28,6 @@ export interface EditDiaperProps {
 
 type DiaperFormProps = AddDiaperProps | EditDiaperProps;
 
-function getDefaultValues(
-	change: DiaperChange | undefined,
-	presetDiaperProductId: string | undefined,
-	presetType: 'stool' | 'urine' | undefined,
-): DiaperFormValues {
-	return {
-		containsStool: change?.containsStool ?? presetType === 'stool',
-		containsUrine:
-			change?.containsUrine ??
-			(presetType === undefined ||
-				presetType === 'urine' ||
-				presetType === 'stool'),
-		date: dateToDateInputValue(change?.timestamp ?? new Date()),
-		diaperProductId: change?.diaperProductId ?? presetDiaperProductId ?? '',
-		leakage: change?.leakage ?? false,
-		locationLatitude: change?.locationLatitude?.toString() ?? '',
-		locationLongitude: change?.locationLongitude?.toString() ?? '',
-		notes: change?.notes ?? '',
-		pottyStool: change?.pottyStool ?? false,
-		pottyUrine: change?.pottyUrine ?? false,
-		temperature: change?.temperature?.toString() ?? '',
-		time: dateToTimeInputValue(change?.timestamp ?? new Date()),
-	};
-}
-
 export default function DiaperForm(props: AddDiaperProps): ReactNode;
 export default function DiaperForm(props: EditDiaperProps): ReactNode;
 export default function DiaperForm({
@@ -77,30 +36,12 @@ export default function DiaperForm({
 	title,
 	...props
 }: DiaperFormProps) {
-	const [unitSystem] = useUnitSystem();
-	const isImperial = unitSystem === 'imperial';
-
-	const change = 'change' in props ? props.change : undefined;
-	const { resolveLocation } = useAutomaticLocation({ enabled: !change });
-
-	const presetDiaperProductId =
-		'presetDiaperProductId' in props ? props.presetDiaperProductId : undefined;
-	const presetType = 'presetType' in props ? props.presetType : undefined;
-
-	const defaultValues = useMemo(() => {
-		const values = getDefaultValues(change, presetDiaperProductId, presetType);
-		if (isImperial && values.temperature) {
-			const celsius = Number.parseFloat(values.temperature);
-			if (!Number.isNaN(celsius)) {
-				values.temperature = celsiusToFahrenheit(celsius).toFixed(1);
-			}
-		}
-		return values;
-	}, [change, presetDiaperProductId, presetType, isImperial]);
-
-	const form = useEntityForm<DiaperFormValues, undefined, DiaperFormData>(
-		diaperFormToDataSchema,
-		defaultValues,
+	const { form, handleSave, isImperial, isTemperatureAbnormal } = useDiaperForm(
+		{
+			onClose,
+			onSave,
+			...props,
+		},
 	);
 
 	const { formState, register, setValue, watch } = form;
@@ -111,48 +52,6 @@ export default function DiaperForm({
 	const pottyStool = watch('pottyStool');
 	const hasLeakage = watch('leakage');
 	const diaperProductId = watch('diaperProductId') ?? '';
-	const temperature = watch('temperature');
-
-	const isTemperatureAbnormal = Boolean(
-		temperature &&
-		isAbnormalTemperature(
-			isImperial
-				? fahrenheitToCelsius(Number.parseFloat(temperature))
-				: Number.parseFloat(temperature),
-		),
-	);
-
-	const handleSave = async (parsedValues: DiaperFormData) => {
-		let temperature = parsedValues.temperature;
-		if (isImperial && temperature != null) {
-			temperature = Math.round(fahrenheitToCelsius(temperature) * 10) / 10;
-		}
-
-		const { latitude, longitude } = await resolveLocation(
-			parsedValues.locationLatitude ?? change?.locationLatitude,
-			parsedValues.locationLongitude ?? change?.locationLongitude,
-			parsedValues.timestamp,
-		);
-
-		const updatedChange: DiaperChange = {
-			...change,
-			containsStool: parsedValues.containsStool,
-			containsUrine: parsedValues.containsUrine,
-			diaperProductId: parsedValues.diaperProductId,
-			id: change?.id || nanoid(),
-			leakage: parsedValues.leakage,
-			locationLatitude: latitude,
-			locationLongitude: longitude,
-			notes: parsedValues.notes,
-			pottyStool: parsedValues.pottyStool,
-			pottyUrine: parsedValues.pottyUrine,
-			temperature,
-			timestamp: parsedValues.timestamp,
-		};
-
-		onSave(updatedChange);
-		onClose();
-	};
 
 	return (
 		<>
@@ -193,7 +92,9 @@ export default function DiaperForm({
 					/>
 
 					<DiaperProductSelect
-						currentProductId={change?.diaperProductId}
+						currentProductId={
+							'change' in props ? props.change.diaperProductId : undefined
+						}
 						onChange={(val) => {
 							setValue('diaperProductId', val, { shouldValidate: true });
 						}}

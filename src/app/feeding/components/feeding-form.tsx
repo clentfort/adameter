@@ -1,27 +1,12 @@
 import type { ReactNode } from 'react';
-import type {
-	BottleContents,
-	FeedingFormValues,
-	FeedingSession,
-	FeedingSessionFormData,
-} from '@/types/feeding';
+import type { FeedingSession } from '@/types/feeding';
 import { fbs } from 'fbtee';
-import { nanoid } from 'nanoid';
-import { useMemo } from 'react';
 import { EntityFormDialog } from '@/components/form/entity-form-dialog';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useAutomaticLocation } from '@/hooks/use-automatic-location';
-import { useEntityForm } from '@/hooks/use-entity-form';
-import { useLastBottleContents } from '@/hooks/use-feeding-sessions';
-import { feedingSessionFormToDataSchema } from '@/types/feeding';
-import { useBottleAmount } from '../hooks/use-bottle-amount';
+import { useFeedingForm } from '../hooks/use-feeding-form';
 import BottleFields, { isPickableBottleContents } from './bottle-fields';
-import {
-	sessionDefaults,
-	SessionFields,
-	SessionFooter,
-} from './session-fields';
+import { SessionFields, SessionFooter } from './session-fields';
 
 interface FeedingFormProps {
 	defaultType?: FeedingSession['type']; // For new entries.
@@ -38,96 +23,26 @@ const SAVE_BUTTON_CLASS_NAMES = {
 	right: 'bg-right-breast hover:bg-right-breast-dark',
 } as const;
 
-function getDefaultValues(
-	feeding: FeedingSession | undefined,
-	defaultType: FeedingSession['type'],
-	defaultContents: BottleContents,
-	amountToInput: (ml: number | undefined) => string,
-): FeedingFormValues {
-	const bottle = feeding && feeding.type === 'bottle' ? feeding : undefined;
-
-	return {
-		amount: bottle ? amountToInput(bottle.amount) : '',
-		breast: feeding && feeding.type === 'breast' ? feeding.breast : 'left',
-		contents: bottle ? bottle.contents : defaultContents,
-		...sessionDefaults(feeding),
-		locationLatitude: feeding?.locationLatitude?.toString() ?? '',
-		locationLongitude: feeding?.locationLongitude?.toString() ?? '',
-		type: feeding ? feeding.type : defaultType,
-	};
-}
-
 export default function FeedingForm({
-	defaultType = 'breast',
+	defaultType,
 	feeding,
 	header,
 	onClose,
 	onSave,
 	title,
 }: FeedingFormProps) {
-	const lastBottleContents = useLastBottleContents();
-	const bottleAmount = useBottleAmount();
-	const defaultValues = useMemo(
-		() =>
-			getDefaultValues(
-				feeding,
-				defaultType,
-				lastBottleContents,
-				bottleAmount.toInput,
-			),
-		[bottleAmount, defaultType, feeding, lastBottleContents],
-	);
-	const { resolveLocation } = useAutomaticLocation({ enabled: !feeding });
-
-	const form = useEntityForm<
-		FeedingFormValues,
-		undefined,
-		FeedingSessionFormData
-	>(feedingSessionFormToDataSchema, defaultValues);
-
+	const { form, handleSave } = useFeedingForm({
+		defaultType,
+		feeding,
+		onClose,
+		onSave,
+	});
 	const { formState, register, setValue, watch } = form;
 
 	const breast = watch('breast');
 	const contents = watch('contents');
 	const isBottle = watch('type') === 'bottle';
 	const kind = isBottle ? 'bottle' : breast;
-
-	const handleSave = async (parsedValues: FeedingSessionFormData) => {
-		const { latitude, longitude } = await resolveLocation(
-			parsedValues.locationLatitude ?? feeding?.locationLatitude,
-			parsedValues.locationLongitude ?? feeding?.locationLongitude,
-			parsedValues.startTime,
-		);
-
-		const timing = {
-			endTime: parsedValues.endTime,
-			locationLatitude: latitude,
-			locationLongitude: longitude,
-			notes: parsedValues.notes,
-			startTime: parsedValues.startTime,
-		};
-
-		// The type of a saved entry can't be changed here.
-		if (parsedValues.type === 'bottle') {
-			onSave({
-				...(feeding && feeding.type === 'bottle' ? feeding : undefined),
-				...timing,
-				amount: bottleAmount.fromInput(parsedValues.amount),
-				contents: parsedValues.contents,
-				id: feeding ? feeding.id : nanoid(),
-				type: 'bottle',
-			});
-		} else {
-			onSave({
-				...feeding,
-				...timing,
-				breast: parsedValues.breast,
-				id: feeding?.id ?? nanoid(),
-				type: 'breast',
-			});
-		}
-		onClose();
-	};
 
 	return (
 		<EntityFormDialog

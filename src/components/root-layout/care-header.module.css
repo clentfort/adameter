@@ -1,0 +1,110 @@
+.hero :is(a, button):focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.cardValue {
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.cardDetail {
+	font-size: 0.875rem;
+	line-height: 1.25;
+	margin-block-start: 0.125rem;
+}
+
+.heroButton {
+	background-color: rgb(255 255 255 / 18%);
+}
+
+.heroButton:hover {
+	background-color: rgb(255 255 255 / 32%);
+}
+
+.activityShelf {
+	display: flex;
+	gap: 0.5rem;
+	margin-block-start: 0.5rem;
+	margin-inline: -0.25rem;
+	min-block-size: 3.75rem;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	padding: 0.25rem;
+	position: relative; /* Keep visually hidden recap labels inside the scroller. */
+	scroll-padding-inline: 0.25rem;
+	scroll-snap-type: inline proximity;
+	scrollbar-width: thin;
+}
+
+.activityShelf > * {
+	background-color: rgb(255 255 255 / 27%);
+	border-radius: 0.625rem;
+	display: flex;
+	flex: 0 0 min(82%, clamp(10.5rem, 44%, 12rem));
+	flex-direction: column;
+	justify-content: center;
+	min-block-size: 3.25rem;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	padding: 0.375rem 0.625rem;
+	scroll-snap-align: start;
+}
+
+.activityShelf > .activityLink:hover {
+	background-color: rgb(255 255 255 / 48%);
+}
+
+.activityShelf:focus-visible,
+.hero .activityLink:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+.profileDot {
+	align-self: center;
+	background-color: var(--child);
+	border: 1.5px solid #131820;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px #fff;
+	flex: none;
+	height: 0.75rem;
+	width: 0.75rem;
+}
+
+.nav {
+	background-color: var(--care-page);
+	border-bottom: 1px solid var(--care-line);
+	container-type: inline-size;
+}
+
+.links {
+	display: grid;
+	grid-auto-columns: minmax(0, auto);
+	grid-auto-flow: column;
+}
+
+/* Give longer labels room within a single row. At larger font sizes or on
+   narrow screens, reflow the links in place rather than clipping the labels. */
+@container (inline-size < 22rem) {
+	.links {
+		grid-auto-flow: row;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.tab {
+	border-bottom: 3px solid transparent;
+	color: var(--muted-foreground);
+}
+
+.tab[aria-current='page'] {
+	border-bottom-color: var(--section, var(--foreground));
+	color: var(--section, var(--foreground));
+}
+
+.tab:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: -2px;
+}

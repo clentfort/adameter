@@ -16,7 +16,11 @@ import {
 import { BABY, SEED_CHILDREN } from './children';
 import { buildDiaperTables } from './diapers';
 import { buildEvents } from './events';
-import { buildFeedingSessions, buildPumpingSessions } from './feeding';
+import {
+	buildActiveSessions,
+	buildFeedingSessions,
+	buildPumpingSessions,
+} from './feeding';
 import { buildGrowthMeasurements, buildTeething } from './growth';
 import { localDate } from './time';
 
@@ -56,9 +60,12 @@ export function buildSeedContent(now: Date): [Tables, Values] {
 	};
 
 	return [
-		Object.fromEntries(
-			Object.entries(tables).map(([id, table]) => [id, fromDevice(table)]),
-		),
+		{
+			...Object.fromEntries(
+				Object.entries(tables).map(([id, table]) => [id, fromDevice(table)]),
+			),
+			[TABLE_IDS.ACTIVE_SESSIONS]: buildActiveSessions(now),
+		},
 		{
 			[STORE_VALUE_CURRENCY]: 'EUR',
 			[STORE_VALUE_SELECTED_PROFILE_ID]: BABY.id,

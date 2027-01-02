@@ -1,10 +1,12 @@
 export const STORAGE_KEYS = {
 	BACKUP_REMINDER: 'backup-reminder',
+	CARE_LAYOUT: 'adameter-care-layout',
 	DEVICE_ID: 'deviceId',
 	PREFERRED_LANGUAGE: 'preferredLanguage',
 	ROOM: 'room',
 	ROOM_JOIN_STRATEGY: 'room-join-strategy',
 	SELECTED_PROFILE_ID: 'selectedProfileId-local',
+	SEPARATE_PRODUCTS: 'adameter-separate-products',
 	SHOW_COMPARISON_CHARTS: 'adameter-show-comparison',
 	WRAPPED_OFFER: 'adameter-wrapped-offer',
 } as const;

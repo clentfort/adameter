@@ -6,8 +6,14 @@ import {
 	createTestStore,
 	TinyBaseTestWrapper,
 } from '@/test-utils/tinybase-test-wrapper';
+import { getToothRowId } from '@/types/teething';
 import { useSelectedProfileId } from './use-selected-profile-id';
-import { useTeethSnapshot, useTooth, useUpsertTooth } from './use-teething';
+import {
+	useTeethSnapshot,
+	useTooth,
+	useUpsertTooth,
+	useUpsertToothForProfile,
+} from './use-teething';
 
 vi.mock('@/utils/device-id', () => ({
 	getDeviceId: () => 'test-device-id',
@@ -73,6 +79,57 @@ describe('useTeething', () => {
 				after.getTable(TABLE_IDS.TEETHING),
 			);
 			expect(before.getRowIds(TABLE_IDS.TEETHING)).toEqual(['tooth:child:51']);
+		});
+	});
+
+	describe('useUpsertToothForProfile', () => {
+		it('refuses to write when the destination is missing or the source owner changed', () => {
+			const store = createTestStore();
+			store.setRow(TABLE_IDS.PROFILES, 'mika', { name: 'Mika' });
+			const id = getToothRowId('mika', 51);
+			store.setRow(TABLE_IDS.TEETHING, id, {
+				date: '2024-01-01',
+				profileId: 'mika',
+				toothId: 51,
+			});
+			const { result } = renderHook(useUpsertToothForProfile, {
+				wrapper: ({ children }) => (
+					<TinyBaseTestWrapper store={store}>{children}</TinyBaseTestWrapper>
+				),
+			});
+			const tooth = { date: '2025-01-01', toothId: 51 };
+			expect(result.current(tooth, 'mika', 'ada')).toBe(false);
+			expect(result.current(tooth, 'ada', 'mika')).toBe(false);
+			expect(store.getRow(TABLE_IDS.TEETHING, id)).toMatchObject({
+				date: '2024-01-01',
+				profileId: 'mika',
+			});
+		});
+
+		it('reuses a cleared tooth row, but will not overwrite a live eruption', () => {
+			const store = createTestStore();
+			store.setRow(TABLE_IDS.PROFILES, 'mika', { name: 'Mika' });
+			const id = getToothRowId('mika', 51);
+			store.setRow(TABLE_IDS.TEETHING, id, {
+				profileId: 'mika',
+				toothId: '51',
+			});
+			const { result } = renderHook(useUpsertToothForProfile, {
+				wrapper: ({ children }) => (
+					<TinyBaseTestWrapper store={store}>{children}</TinyBaseTestWrapper>
+				),
+			});
+			const tooth = { date: '2025-01-01', toothId: 51 };
+			expect(result.current(tooth, 'mika')).toBe(true);
+			expect(result.current({ ...tooth, date: '2025-02-01' }, 'mika')).toBe(
+				'already-recorded',
+			);
+			expect(store.getRowIds(TABLE_IDS.TEETHING)).toEqual([id]);
+			expect(store.getRow(TABLE_IDS.TEETHING, id)).toMatchObject({
+				date: '2025-01-01',
+				profileId: 'mika',
+				toothId: 51,
+			});
 		});
 	});
 

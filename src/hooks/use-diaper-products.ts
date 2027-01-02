@@ -46,8 +46,9 @@ export function useSortedDiaperProductIds() {
 
 export function useFrecencySortedDiaperProductIds(
 	changesParam?: DiaperChange[],
+	profileId?: string,
 ) {
-	const snapshotChanges = useDiaperChangesSnapshot();
+	const snapshotChanges = useDiaperChangesSnapshot(profileId);
 	const changes = changesParam ?? snapshotChanges;
 	const store = useStore()!;
 	const table = useTable(TABLE_IDS.DIAPER_PRODUCTS, store);

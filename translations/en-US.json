@@ -5985,6 +5985,2298 @@
           "variations": {}
         }
       ]
+    },
+    "mt4I1hMboPCxksH9IcCrKA==": {
+      "description": "Fallback name in the navigation child picker",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Child",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "TbXEsWB+Os4exUzhyh1vig==": {
+      "description": "Accessible label for the app logo home link in care layout",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "AdaMeter home",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "G+PGl5DRfx97ObzO8VzgsQ==": {
+      "description": "Accessible label for the primary care navigation",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Main navigation",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/ucYHaZmCXmpnTjJBi/NPg==": {
+      "description": "Preview navigation label for tracking breast and bottle feeds",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "eLABwfN2p6T7lxjIUJ9W2Q==": {
+      "description": "Short preview navigation label for the child statistics overview",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Statistics",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "wXUJD0dzTEjPpnTbhxXdeA==": {
+      "description": "Disclosure label for the explanation of estimated diaper usage costs",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "How this is estimated",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Xubf+iXXgeVNAgqrWfNXhQ==": {
+      "description": "Name shown in cost breakdown if records have no named child profile",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Unnamed profile",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Rha3qt7ZjMwxDAHP9Ef+SA==": {
+      "description": "Cost breakdown value with no known price",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Not priced",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "N+iH9Me7qYIKA3uu4inNMw==": {
+      "description": "Link to settings where diaper product costs and purchases are managed",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Manage diaper products and purchases",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "6qWdfn7wsy8sH/dWEl1mUA==": {
+      "description": "Cloth payback cannot be calculated without the comparison price and the relevant cloth costs",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Payback not known yet",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "bWi0qxQDptluAYbjbPmFVA==": {
+      "description": "Estimated remaining cost before cloth diapers pay for themselves",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{amount} to break even",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "jooHJKlsagmXCnrmREO2Zw==": {
+      "description": "Estimated net savings once cloth diapers have paid for themselves",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{amount} saved after costs",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "vk3cAYxltsY/y+ABeoxwYw==": {
+      "description": "Count label for cloth diaper uses over all time",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Logged cloth uses",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "GuXab4+CEv6yFJLtdGOriA==": {
+      "description": "Label for selecting the statistics date period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Period",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "IANPm0Z1Tsz7yg622Jljyg==": {
+      "description": "Start date of statistics period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "From",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "cj6ApJ0Mf2wN+KLETv+pXA==": {
+      "description": "End date of statistics period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "To",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ixkAJteBHR0fzUrT6ae4Ng==": {
+      "description": "Explains that the all-time statistics date range includes today",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Includes today",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "piRs/zNtijGQpAPhDYf0NA==": {
+      "description": "Help when dates are empty or the start date is after the end date",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Choose a start date and an end date on or after it.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "03CGeWEoXB0T1oQfDMn4aw==": {
+      "description": "Empty state when this child has no growth measurements",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No growth measurements recorded.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ikY5r3tMqMG1JGRRyCwxdg==": {
+      "description": "Subtitle of the diaper supplies area in the care layout",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Log purchases and manage products",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "EePvMrjThfIAlhAgT8IDVw==": {
+      "description": "Settings link to the diaper purchase and product management page",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Diaper supplies",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "BHhpI/mEn6t5ZIVJa1jPtQ==": {
+      "description": "Accessible label for the button that opens the purchases of a diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Purchases",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "nYB82imMvuuoKm/yHHsakw==": {
+      "description": "Title for logging a new diaper purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Log purchase",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ZaQL7QMZIwWBMKYyy2aelA==": {
+      "description": "Title for editing existing diaper purchase details",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Edit purchase",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XWtSMNCkIICHumCNTF/Q6Q==": {
+      "description": "Title for the form to add a diaper product without logging a purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Add product",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Wx22ipzXc8pSWZYEfl1r8w==": {
+      "description": "Title for the form to edit a diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Edit product",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QOKo8CtMBfIqGV1CCoTatg==": {
+      "description": "Status after archiving a diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Product archived. Purchases and diaper changes were kept.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "fokikG20uJcAxsTDFiyoNA==": {
+      "description": "Status after restoring a diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Product restored.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "aYwWHeK9pHT8QQkM/3VYPg==": {
+      "description": "Error when trying to archive a product that was removed",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "This product is no longer available.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "IstH7KEAmMiEWG/oS8DIJw==": {
+      "description": "Heading of the diaper purchase and product settings page",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Diaper supplies",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "pzvDctE0xpT+Ma402kmwQw==": {
+      "description": "Heading for the household diaper purchases list",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Purchases",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PgDNhg5oeCoTBlkwbub9Ig==": {
+      "description": "Primary button to enter a purchase of disposable diapers",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Log purchase",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kuHdxOpduGRwYbkVBPmAbQ==": {
+      "description": "Empty state on the diaper purchases page",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Log a purchase to see what you pay per diaper.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ezPLU8D0rLvjGka4e32KQw==": {
+      "description": "Heading for the diaper product settings list",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Products",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "p42fQQUGMKZ/yBILujqyeg==": {
+      "description": "Secondary button to add a diaper product without logging a purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Add product",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "snrszkHFCTJaJHc4R/Q8qA==": {
+      "description": "Empty state when there are no active products to manage",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Add a reusable diaper to track its costs, or create a disposable product while logging a purchase.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "e3zXDb4LFpY7uaQ4M6Q4kg==": {
+      "description": "Badge for a diaper purchase estimated from a former manual cost",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Estimated",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qePnHIMwXmHeLLlNIbQicw==": {
+      "description": "Accessible label for the delete diaper purchase button",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Delete purchase",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "MyhHjUBCvLEkxmQivuJ25Q==": {
+      "description": "Blocked change to a reusable product type because purchases reference this diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "This product has purchases. Move those purchases to another disposable product before making this product reusable.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "2fYEu76rrm1fonMQO2RwPw==": {
+      "description": "Notice for a purchase whose original diaper product has been deleted",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "The original product is missing. Choose a replacement to keep this purchase.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "u02GnIrO1sU2qHaply9kBA==": {
+      "description": "Title for a diaper purchase with a missing product reference",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Unknown product",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Tlx96uJtoGIlxyuQNl4tUQ==": {
+      "description": "Text marking a diaper purchase estimated from former manual cost",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Estimated",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Y2cE4Et017vScOfuZ0oK+A==": {
+      "description": "Number of diapers in a logged purchase",
+      "status": "translated",
+      "tokens": [
+        "number"
+      ],
+      "translations": [
+        {
+          "translation": "{number} diapers",
+          "variations": {}
+        }
+      ],
+      "types": [
+        28
+      ]
+    },
+    "vMN9Bj+jROmRdGaSZbP9wA==": {
+      "description": "Number of diapers in a logged purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "1 diaper",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "mZkJVfOUkV2lGiTZ1eb3sQ==": {
+      "description": "Label for the product search in the diaper purchase editor",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Product",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "CsOCDXm9OguNs/cQzwddrw==": {
+      "description": "Placeholder in the diaper purchase product lookup",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Search diaper products",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "w7KRQLFs1ziYJLkBsCRe7g==": {
+      "description": "Accessible label for expanding the diaper product lookup",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Show products",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "vY0/JJMP4piOQvdrSfouMA==": {
+      "description": "Empty results in the disposable diaper product lookup",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No matching disposable products.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "i8KXWtb6h9RLCj0UvWY6TQ==": {
+      "description": "An archived product is unavailable to new purchases until restored",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Archived. Restore it in Products to use it again.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ppHeRuKzEiGBpFlZ7KUr9w==": {
+      "description": "Reusable products have cost fields rather than purchase entries",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Reusable. Set costs in Products instead.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Ulg+T5tiEgABseVrdH43gQ==": {
+      "description": "Option to create a named disposable diaper product along with a new purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Create {product}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ajuXpR6aRLi0TZaU/G9ssw==": {
+      "description": "Clarifies that a new disposable product is only created on saving the purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "This disposable product will be created when you save.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "vUn2gJm9NO4SJ8Tm7y6mDw==": {
+      "description": "Description of the device-local care layout preview switch",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Try the new navigation, statistics and diaper purchases on this device. Your data stays the same.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Cy7R6+Yog91ugTt3H28buw==": {
+      "description": "Label for the opt-in care layout redesign switch",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "New layout preview",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "C/Dr5AZaQH5W1EOcQEPusA==": {
+      "description": "Notice on the feeding page when the browsed child does not track feeds",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding tracking is off for {child}.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "gcQdglbuYs7jdfzfeLav0w==": {
+      "description": "Notice when there is no child profile to track feeding for",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No child selected for feeding tracking.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NVR1o2zLIRkq/6Xi1a9sPQ==": {
+      "description": "Heading above the household’s pumping sessions when feeding is off",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Pumping history",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "FtGKfLfqQGH5w+V0d44eTA==": {
+      "description": "Title of the dialog to add a past pumping session",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Add Pumping Entry",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "xl/2xm/pKqDv7YR3vLTIIg==": {
+      "description": "Tab in the dialog to add an entry, to add a feeding",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "b9GS5GHOU5iYwyq0kNw4ag==": {
+      "description": "Title of the dialog to enter a pumping session by hand",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Add Pumping Entry",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Vw+uRkdnw68FVcrpXytLxw==": {
+      "description": "Notice on the diaper page when the browsed child does not track diapers",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Diaper tracking is off for {child}.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qN71aDaYRoY/5DY1LS0BFQ==": {
+      "description": "Notice when there is no child profile to track diapers for",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No child selected for diaper tracking.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "A4v+PD6H7fms2EnkuOhRHg==": {
+      "description": "Name shown when an older child profile has no name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Unnamed child",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "x2WaCTqx6rH6Djb4eoQizQ==": {
+      "description": "A child profile no longer exists",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Unavailable",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "zYG4B0wuw+7m3dlw19QNCQ==": {
+      "description": "Label for the child who gets the care entry being edited",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Child",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "4QBfpsUdsNxzsbaEwUbIJQ==": {
+      "description": "Save button that names the child receiving the care entry",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Save for {child}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "pdsdQLIZ48tQoCh3XxVX2Q==": {
+      "description": "Error shown when a child or an existing care entry has changed or is no longer available for saving",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "This entry or child is no longer available for this change. Check the child and try again.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/BL2EqMBXJkyjTIu2LSojQ==": {
+      "description": "Action to open a care entry form with a named eligible child selected",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Add entry for {child}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RGzpT9l5cOJarI6zmIeNtw==": {
+      "description": "Help shown on a care page when no child tracks that kind of entry",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Turn on tracking in a child’s profile to add entries here.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "e2cYDukx/zgeinKf0hZLvA==": {
+      "description": "Accessible label for the button that opens the log diaper purchase dialog",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Log purchase",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "92QEiIr1hzbwrxrmtmPvaQ==": {
+      "description": "Tab to add either a breast or bottle feeding in the preview",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Gv7nAg2QoXts4uVHOLA37A==": {
+      "description": "Time since an entry that is less than a minute old",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Just now",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "pP1+n/GZoe2FvgWFBuA1ZQ==": {
+      "description": "Shown in the header when no feeding was logged for this child yet",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No feeding yet",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "BTZSbILTTDd+Sv2uzc6reg==": {
+      "description": "Clock time of the last feeding, below how long ago it was",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fed at {time}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "M/g+Vegcyn3IBlLEZFCgzA==": {
+      "description": "Date of the last feeding, below how long ago it was",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fed on {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "YFLN1lHW599wOSki+U7CKg==": {
+      "description": "Shown in the header when no diaper change was logged for this child yet",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No diaper yet",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "SVFC5jGTiNCohN37IAjtIA==": {
+      "description": "Clock time of the last diaper change, below how long ago it was",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Changed at {time}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "D2RcEcRhb0V6WbWIWciYlw==": {
+      "description": "Date of the last diaper change, below how long ago it was",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Changed on {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "li/2irBZUczKWaIKMsGtmQ==": {
+      "description": "Button label to hide location map",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Hide Map",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "sw9zTI2uSpcInXL+Zrlb4A==": {
+      "description": "Button label to show location map",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Show Map",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+jZBnXMGcN5iPtMHs5wD+g==": {
+      "description": "Accessible label of an entry map",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Location",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5/arHGnOvJ+oX1E0VhfGqQ==": {
+      "description": "Title of the amount paid for diapers in the chosen period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Paid",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uqyVBvLRTnTUk7cHHlvbng==": {
+      "description": "Number of diaper purchases in the chosen period",
+      "status": "translated",
+      "tokens": [
+        "number"
+      ],
+      "translations": [
+        {
+          "translation": "{number} purchases",
+          "variations": {}
+        }
+      ],
+      "types": [
+        28
+      ]
+    },
+    "Kxo2FoZ892lWNMtbaRVJDQ==": {
+      "description": "Number of diaper purchases in the chosen period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "1 purchase",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "6PYpUXuMbgTBqf3QkYReTw==": {
+      "description": "Title of the estimated value of the diapers used in the chosen period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Used (estimated)",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "aN9uuraTwV+KxdOedRf8ZA==": {
+      "description": "Number of diapers used in the chosen period",
+      "status": "translated",
+      "tokens": [
+        "number"
+      ],
+      "translations": [
+        {
+          "translation": "{number} diapers",
+          "variations": {}
+        }
+      ],
+      "types": [
+        28
+      ]
+    },
+    "aEhOMOpf0oh+zqGayfbEqQ==": {
+      "description": "Number of diapers used in the chosen period",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "1 diaper",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "L3TMp5c78GxNmy7S7Pxh1g==": {
+      "description": "Cost breakdown row for diapers logged without a product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No product chosen",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+uIHhkcqhGvPnmir12LQaA==": {
+      "description": "Explains how the cost of used diapers is estimated",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "A disposable costs the average of what you paid for that product. A cloth diaper costs what you entered per use. Prices that are missing are left out, not counted as zero.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "fYwqUpDkkmQoOQ88Nn9sEA==": {
+      "description": "Explains what a cloth diaper use is compared with",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Each cloth use replaces one disposable at {price}, your average across all purchases.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Tu1O0hxb83klnHbpZz6xtQ==": {
+      "description": "Heading of the panel that shows whether cloth diapers have paid for themselves",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Cloth diapers since the start",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "MSf6TDNHEmYe2jRqRKyy8A==": {
+      "description": "What to enter so that the cloth payback can be calculated",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Enter what the cloth diapers cost, per use and up front, and log a purchase of disposables to compare with.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "7tGRcjy2WB3LWaSkwJdlNA==": {
+      "description": "Month in which cloth diapers reached their estimated break-even point",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Paid for themselves in {month}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "wVF+iCB3NHzepXZkBMIZog==": {
+      "description": "Projected month of the cloth break-even if recent use continues",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Around {month} if you keep going like the last 30 days",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "llG3ZhO+dQUKl1k7/3yj2g==": {
+      "description": "Estimated amount that disposable diapers would have cost instead of cloth",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Disposables saved",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PVQdYCu/OsG6+gdvX8KueA==": {
+      "description": "Sum of known cloth running costs",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Washing and use",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "y8IhPcUdyxU4wrrWdr+bsg==": {
+      "description": "Sum of known upfront amounts for cloth diapers",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Bought for",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UHcIXJ5NMi5KNZMjQMJD4w==": {
+      "description": "Statistics period covering the most recent whole days",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{count} days",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RpCg9fdzdlpHFwW0Mi27Qw==": {
+      "description": "Statistics period without a start date",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "All",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "C+nQkwlzidCPx5xMWAkEfQ==": {
+      "description": "Statistics period with a start and end date you choose",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Dates",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NVuTTHAsPqesitbqJfrrmQ==": {
+      "description": "Dates of the statistics period and of the earlier period its changes are measured against",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{period}, compared with {earlier}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "WtuCG7FNrInfzb5sKoo+TA==": {
+      "description": "Heading and jump link of the diaper statistics",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Diapers",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "TaH5E34jF/majM8UVdFwrg==": {
+      "description": "Heading and jump link of the feeding statistics",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5XUHN4KOLV67PkVqxIQMJg==": {
+      "description": "Heading and jump link of the growth statistics",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Growth",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "X4XqBUbCudxmMHgnBw4Ddg==": {
+      "description": "Heading and jump link of the household diaper costs",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Costs",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "IUlMElV5TyzIUhfP02+H0g==": {
+      "description": "Accessible name of the jump links at the top of the statistics page",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Statistics sections",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "vvoEvNmjdAp78vUtno10Nw==": {
+      "description": "Notes that the diaper costs cover the whole household",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "All children together",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "9mnOpEv8x9vQdpC+IQTIMA==": {
+      "description": "Heading for the best and lowest days, over all time",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Records since the start",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "jWTWYa9tktEHObQGri8/8w==": {
+      "description": "Subtext for children settings",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Manage child profiles",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Jgj7jibZeTtdonyQnBaDgg==": {
+      "description": "Label for children settings",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Children",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Z2XNbIOkHjeRYATql9yAEw==": {
+      "description": "Button to undo the last change",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Undo",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/QAa9WbQFmWiEqWz5mrZpA==": {
+      "description": "Confirmation after merging two entries of the same diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Everything is under {product} now.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QpaRt7RaOFJ973+7+d/qYw==": {
+      "description": "Status after deleting an unused product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Product deleted.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "oonBOrS2weZL61DWLPyl4g==": {
+      "description": "Status after deleting a purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Purchase deleted.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "62AmAzk5u4EU/WVL1jRVqA==": {
+      "description": "Question about a diaper product that was entered twice with the same name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{product} exists twice. Is it the same?",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PsstwfoAYf+0kEswzsCcBA==": {
+      "description": "Question whether a diaper product is a misspelled entry of another one",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Is {typo} the same as {product}?",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "GcBX6yW1Nu6+frWaBLkHsw==": {
+      "description": "Button to keep two similar diaper products apart",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "FCGEhC0nQzT5CmMvfbOL6g==": {
+      "description": "Button to merge two entries of the same diaper product after being asked whether they are the same",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Yes, merge",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "jySMkem/Ef1uCeB5JjEUgg==": {
+      "description": "Button to list all diaper purchases instead of the latest ones",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Show all {count}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "0uE4NAPqvsGk2HD2zi5tig==": {
+      "description": "Expandable section of diaper products that are used up",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No longer in use ({count})",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NQFKEV5jNUoRAqQ8ebiqbw==": {
+      "description": "Duplicate household diaper product name validation error",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "A product with that name already exists. Use the existing product or choose a different name.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "0oLT7LFH+SBa0UI/4w+05Q==": {
+      "description": "Error shown when a household diaper product or purchase is no longer available for saving or deletion",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "This record or its product is no longer available. Close the editor and try again.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "f1biwR4jIdpzz82K5CkoIQ==": {
+      "description": "Price per diaper of the purchase being entered",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{price} per diaper",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "2Xv3xtV0x476uQCwjmk9/Q==": {
+      "description": "Button to delete one diaper purchase",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Delete purchase",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uDqQ36yfd5jg96kPI4wUZA==": {
+      "description": "Offer to merge when a diaper product is renamed to a name that exists",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "This product exists already.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "DUJ7KrNkVFqDx+xlppFGig==": {
+      "description": "Button to merge two entries of the same diaper product",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Merge",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "wyG8M40DnpSuc/i3rbckkw==": {
+      "description": "Label of the choice between disposable and cloth diapers",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kind",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "0hw2cBTabFNRqupEB0fekw==": {
+      "description": "Type of a disposable diaper product in the household product list",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Disposable",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XeaZU6eqlgCKsuZ58KWufQ==": {
+      "description": "Type of a reusable diaper product in the household product list",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Reusable",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "hILxuJXWLbW5ezvME9dy8g==": {
+      "description": "Label for what using a cloth diaper once costs, such as washing",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Cost per use",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "t1/R5FdQVJ8PhzcnVCTaCA==": {
+      "description": "Button to delete a diaper product that was never used",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Delete product",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5iB1divOAusM+dQ5xg220A==": {
+      "description": "Button to offer an archived diaper product again",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Use again",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qS9F4Tc/XDzEY4h2kAsFcQ==": {
+      "description": "Button to archive a diaper product that is used up; its history stays",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No longer in use",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ggiNl7ftPIzRK/XTfVk1pg==": {
+      "description": "Below the cost of a cloth diaper",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "per use",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "8nOc9PfHQY0HZahqhk8v1w==": {
+      "description": "Below the average price of a disposable diaper",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "per diaper",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "rSj0tJtOKqtZR60xcLe5wg==": {
+      "description": "Tells apart diaper products with the same name by their latest purchase date",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Last bought {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "s7w9fxr9VbujIX26pDWI0g==": {
+      "description": "Tells apart diaper products with the same name when one has no purchases",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No purchases yet",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "l31KUJpW+uPmLp7x2Hwbsw==": {
+      "description": "Description of the household diaper product that will be created on purchase save",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "New disposable product",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NnVq+yzrDG2qcHH6IQJp0A==": {
+      "description": "Title of the dialog to edit a feeding, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Edit feeding for",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UsS145M/jCRzZSmWSs5niw==": {
+      "description": "Title of the dialog to add a feeding, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding for",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "t/S9Vnuw8P6ycwOP3XDJaw==": {
+      "description": "Accessible label of the choice between adding a feeding or a pumping session",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Kind of entry",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "J8/MLNyi8UM35622V1STsw==": {
+      "description": "Title of the dialog shown after a bottle was stopped, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Bottle for",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/z6t1hyWBP375QRV6JcPzA==": {
+      "description": "One letter for the left breast on a history tile",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "L",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "SE1YIioyHlFHgKiQilu8Jw==": {
+      "description": "One letter for the right breast on a history tile",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "R",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "t52L7HuVR/+MnE33/8Eteg==": {
+      "description": "Title of a history entry for pumping the left breast",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Pumped left",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "EU9VDuihNwW94t7iTjyAfg==": {
+      "description": "Title of a history entry for pumping the right breast",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Pumped right",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "xKtf9HqL8GAxjKKQsgqqIA==": {
+      "description": "Title of the dialog to edit a diaper entry, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Edit diaper for",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "etQhGBPwaOJCRGqXJPMI3w==": {
+      "description": "Title of the dialog to add a diaper entry, followed by the child's name",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Diaper for",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XFG/RdahUR3qfsguAbH6rg==": {
+      "description": "Short label of the body temperature input in degree Fahrenheit",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Temp. (°F)",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NtE5XfgmeMOqkschJpFDcQ==": {
+      "description": "Short label of the body temperature input in degree Celsius",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Temp. (°C)",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "CsVGumDa8ibYVrMvgeK/VA==": {
+      "description": "Detail of a diaper entry where something also went into the potty",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Potty: {contents}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "mm3FTp3qVHfJEhnJBSQeeg==": {
+      "description": "Detail of an entry that went into the potty",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "In the potty",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Bku/2VIwbB0yj6yAaF4zHA==": {
+      "description": "Button that opens all household diaper products while logging a diaper change",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Other",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "xh4fReDOSIMjQjSSGqLPKg==": {
+      "description": "Accessible label of the search field for all household diaper products",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Search diaper products",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Qf9HHIi+ote9fkznvjSnVg==": {
+      "description": "Placeholder of the search field for all household diaper products",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Search",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kFv2dr8OSNiKrxft9/22Fw==": {
+      "description": "Empty results when searching household diaper products while logging a diaper change",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No matching products. Add new products in Diaper supplies.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Z8o9RdllWt3bhIFdtB4jGw==": {
+      "description": "Why a breast can't be used right now: another child is drinking from it",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{child} is feeding",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "lZhbPMa3qHkYjLx6FT9pOQ==": {
+      "description": "Error message when geolocation is not supported",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Geolocation is not supported by your device or browser.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5KpkDaVR9v7CZChGhTf7Ng==": {
+      "description": "Generic error message for failed geolocation request",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Unable to retrieve your location.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "JufZv+rrQ36ijeq5Ax8lRw==": {
+      "description": "Error message when geolocation permission is denied",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Location access was denied.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UnZHkC5GUS5zHkUBQHfPFg==": {
+      "description": "Error message when location position is unavailable",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Location information is unavailable.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "N9boTI65DXiaHdfq02wjMg==": {
+      "description": "Error message when location request times out",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Location request timed out.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "GogbcC5D/zhQNn47EJiYzA==": {
+      "description": "Label for location section in forms",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Location",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "K4WclVzpa/brEVd0JQlxXA==": {
+      "description": "Button label to clear location",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Clear",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "3frfUL8YkI2csi3DiBloug==": {
+      "description": "Loading state while acquiring location",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Acquiring location...",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uONzs4vFYhxbfjltX/Lu1A==": {
+      "description": "Button label to update current location",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Update Current Location",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "b5p9cxIZTuC65MNxoGBjNA==": {
+      "description": "Button label to get device location",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Use Current Location",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "cui+3xxODETjZmEPlYE0kQ==": {
+      "description": "Button to switch the browsed child to a profile that tracks feeding",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Switch to {child}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "J8ipBjdxg1v+ZU+yCiwrZg==": {
+      "description": "Label for the children receiving copies of the event",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Children",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XesTFip39vu+ePhlhrNHGg==": {
+      "description": "Shown when there are no child profiles to add an event for",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "No children are available.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "W3z2Xp2iKaysTlohtI7V2w==": {
+      "description": "Shown when a child selected for a new event was removed",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "A selected child is no longer available. Update your selection.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "7yThYla2V/ySgqq/ruHjsQ==": {
+      "description": "Error shown when a new event could not be saved",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Couldn't save the event. Try again.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qLWPnd4F64XPu3ldEFHteA==": {
+      "description": "Save button for a new event copied to more than one child",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Save for {count} children",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "1xmj6odIz2bPljX83f4ACg==": {
+      "description": "Diaper contents when an entry also has potty contents",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Diaper: {contents}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ITbYChcKM2Ji8fKKBPB9iQ==": {
+      "description": "Accessible label for the tabs within the feeding and pumping page",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding and pumping",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uhdjXLmCxQWtLSb1moXSug==": {
+      "description": "Tab for feeding timers and the selected child's feeding history",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "lYoxn5xrF1ZOnARTHnHSkw==": {
+      "description": "Tab for the household's pumping timers and history",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Pumping",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qE5HwGl/p329uVSCuPt9uQ==": {
+      "description": "Heading above the pumping sessions shared by the household, independent of the selected child",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Household pumping history",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "koyI6Y1NSmP2tXnTdWMEzQ==": {
+      "description": "Explanation in the pumping entry form that it is not saved for any one child",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Pumping entries are shared by the household, not linked to any child.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "aMeXLGTp7qVzM5U32upAeA==": {
+      "description": "Label that shows that a breast is being pumped",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Pumping",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Xpu5JlBubTaqcn7XdfqyJQ==": {
+      "description": "Button to stop the running bottle feeding timer",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "End bottle",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qQkrquyLiEIS/pyc3L+oyw==": {
+      "description": "Shown when adding or moving a tooth eruption to a child who already has a record for that tooth",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "This child already has a record for this tooth.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "OQh0ZwoVJvj2FLZJ/Sw3SQ==": {
+      "description": "Link to child settings from the feeding overview with no children to show",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Set up feeding tracking",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "TvdlzuusczMSiYUrK8mt3Q==": {
+      "description": "Heading of the overview of other children's current or last feedings",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Feeding overview",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ZMSO4U0v0sluaJ95ikJqVg==": {
+      "description": "Status of a running bottle feed in the feeding overview",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Bottle in progress",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "okbrLCfvBKcJRzAtXyDeTQ==": {
+      "description": "Status of a running breastfeed in the feeding overview",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nursing now",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "aEoC92vJsy8gwoZuNqCFuQ==": {
+      "description": "Last feeding of another child, recorded today",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Last fed at {time}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kjLosiaPpevr8yoxtLA7sQ==": {
+      "description": "Last feeding of another child, recorded before today",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Last fed on {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "rxwi5qiTxu8/xgNjqxYyow==": {
+      "description": "Accessible label for the swipeable row of live timers and recent care",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Care overview",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RjzWEWLe9gyOHXhV9B9ghw==": {
+      "description": "Screen reader summary of today's urine and stool counts",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{urine} with urine, {stool} with stool",
+          "variations": {}
+        }
+      ],
+      "types": []
     }
   }
 }

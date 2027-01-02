@@ -34,6 +34,7 @@ describe('transitionFeedingTimer', () => {
 		expect(
 			transitionFeedingTimer(RUNNING, {
 				endTime: '2026-12-08T07:10:00.000Z',
+				sessionId: BREASTFEED.sessionId,
 				type: 'stop',
 			}),
 		).toEqual({
@@ -52,6 +53,7 @@ describe('transitionFeedingTimer', () => {
 		expect(
 			transitionFeedingTimer(RUNNING_BOTTLE, {
 				endTime: '2026-12-08T07:10:00.000Z',
+				sessionId: BOTTLE.sessionId,
 				type: 'stop',
 			}).save,
 		).toEqual({
@@ -94,9 +96,20 @@ describe('transitionFeedingTimer', () => {
 		).toEqual(RUNNING_BOTTLE);
 	});
 
+	it('leaves a replacement timer alone when a stop targets the previous feed', () => {
+		expect(
+			transitionFeedingTimer(RUNNING, {
+				endTime: '2026-12-08T07:10:00.000Z',
+				sessionId: 'old-feed',
+				type: 'stop',
+			}),
+		).toEqual({ save: null, state: RUNNING });
+	});
+
 	it('ignores events that do not apply', () => {
 		const stopWhileIdle = transitionFeedingTimer(IDLE, {
 			endTime: '2026-12-08T07:10:00.000Z',
+			sessionId: BREASTFEED.sessionId,
 			type: 'stop',
 		});
 		const startWhileRunning = transitionFeedingTimer(RUNNING, {

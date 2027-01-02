@@ -1,6 +1,7 @@
 import type { FeedingSession } from '@/types/feeding';
 import { act, renderHook } from '@testing-library/react';
 import { subMinutes } from 'date-fns';
+import { useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
 import { useResumableSession } from './use-resumable-session';
@@ -35,6 +36,33 @@ describe('useResumableSession', () => {
 		mockUseLatestFeedingSession.mockReturnValue(session);
 		const { result } = renderHook(() => useResumableSession());
 		expect(result.current).toEqual(session);
+	});
+
+	it('does not expose the previous child’s session even before effect cleanup', () => {
+		const time = subMinutes(new Date(), 1).toISOString();
+		const session: FeedingSession = {
+			breast: 'left',
+			endTime: time,
+			id: 'ada-feed',
+			profileId: 'ada',
+			startTime: time,
+			type: 'breast',
+		};
+		const seen = vi.fn();
+		mockUseLatestFeedingSession.mockReturnValue(session);
+		const { rerender, result } = renderHook(() => {
+			const currentSession = useResumableSession();
+			useLayoutEffect(() => {
+				seen(currentSession);
+			});
+			return currentSession;
+		});
+		expect(result.current).toEqual(session);
+
+		seen.mockClear();
+		mockUseLatestFeedingSession.mockReturnValue(undefined);
+		rerender();
+		expect(seen).toHaveBeenNthCalledWith(1, undefined);
 	});
 
 	it('should return a bottle without a duration that was given less than 5 minutes ago', () => {

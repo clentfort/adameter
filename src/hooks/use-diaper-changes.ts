@@ -13,15 +13,29 @@ const diaperChangeHooks = createEntityHooks<DiaperChange>({
 });
 
 export const useUpsertDiaperChange = diaperChangeHooks.useUpsert;
+export function useUpsertDiaperChangeForProfile() {
+	return diaperChangeHooks.useUpsertForProfile('trackDiapers');
+}
 export const useRemoveDiaperChange = diaperChangeHooks.useRemove;
 export const useDiaperChange = diaperChangeHooks.useOne;
 export const useDiaperChangesSnapshot = diaperChangeHooks.useSnapshot;
 export const useDiaperChangeIds = diaperChangeHooks.useIds;
 
+export function useGetLatestDiaperChangeForProfile() {
+	return diaperChangeHooks.useGetLatestForProfile('timestamp');
+}
+
 export function useDiaperChangesTotal() {
 	return useDiaperChangeIds().length;
 }
 
-export function useLatestDiaperChangeRecord(): DiaperChange | undefined {
-	return diaperChangeHooks.useLatest('timestamp');
+export function useLatestDiaperChangeRecord(
+	profileId?: string | null,
+): DiaperChange | undefined {
+	return diaperChangeHooks.useLatest(
+		'timestamp',
+		undefined,
+		undefined,
+		profileId,
+	);
 }

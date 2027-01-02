@@ -36,7 +36,7 @@ import PumpingForm from './pumping-form';
 import PumpingHistoryEntry from './pumping-history-entry';
 
 // Pumping sessions share the list with feeds; their row ids get this prefix.
-const PUMPING_ROW_PREFIX = 'pumping:';
+export const PUMPING_ROW_PREFIX = 'pumping:';
 
 function getStartTimestamp(
 	store: ReturnType<typeof useStore>,
@@ -52,7 +52,10 @@ function getStartTimestamp(
  * The feeds of the selected child and the household's pumping sessions of one
  * day, newest first.
  */
-function useFeedingHistoryRowIds(indexId: string, dateKey: string): string[] {
+export function useFeedingHistoryRowIds(
+	indexId: string,
+	dateKey: string,
+): string[] {
 	const store = useStore();
 	const feedingIds = useDateSliceRowIds(indexId, dateKey);
 	const pumpingIds = usePumpingSessionRowIds(dateKey);

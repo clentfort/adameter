@@ -1,0 +1,56 @@
+/*
+  Look of the care layout preview. Rendered only while it is enabled, so the
+  classic layout never downloads it. A tinted page with plain white surfaces
+  leaves saturated color free to mean something: the child, or the kind of entry.
+*/
+.theme {
+	display: none;
+}
+
+:global(body):has(.theme) {
+	--care-page: #edf1ed;
+	--care-surface: #fff;
+	--care-line: rgb(24 44 38 / 10%);
+	--care-press: rgb(24 44 38 / 6%);
+	--muted-foreground: #58635e;
+
+	--care-urine: #ffd84d;
+	--care-on-urine: #3d2e00;
+	--care-stool: #84461a;
+	--care-on-stool: #fff;
+	--care-stool-soft: #ecc69e;
+	--care-potty: #b9dcff;
+	--care-left: #4f46e5;
+	--care-right: #cf2a77;
+	--care-bottle: #0f766e;
+
+	--care-feeding: #6b4285;
+	--care-diapers: #8a5200;
+	--care-growth: #13675a;
+	--care-money: #3a4a94;
+
+	background-color: var(--care-page);
+}
+
+:global(.dark) :global(body):has(.theme) {
+	--care-page: #10171a;
+	--care-surface: #1b2427;
+	--care-line: rgb(255 255 255 / 10%);
+	--care-press: rgb(255 255 255 / 7%);
+	--card: #1b2427;
+	--popover: #1f292d;
+	--muted-foreground: #a3b2ad;
+
+	--care-urine: #f5cb3c;
+	--care-stool: #96572a;
+	--care-stool-soft: #c99a6c;
+	--care-potty: #9cc8f2;
+	--care-left: #5f58ea;
+	--care-right: #cc3c80;
+	--care-bottle: #138076;
+
+	--care-feeding: #d5b5e8;
+	--care-diapers: #efc26a;
+	--care-growth: #86d6c4;
+	--care-money: #b4bef4;
+}

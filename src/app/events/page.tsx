@@ -2,12 +2,10 @@
 
 import { useState } from 'react';
 import HistoryHeader from '@/components/history-header';
-import { useUpsertEvent } from '@/hooks/use-events';
-import EventForm from './components/event-form';
+import EventEntryDialog from './components/event-entry-dialog';
 import EventsList from './components/events-list';
 
 export default function EventsPage() {
-	const upsertEvent = useUpsertEvent();
 	const [isAddEntryDialogOpen, setIsAddEntryDialogOpen] = useState(false);
 	return (
 		<>
@@ -16,14 +14,12 @@ export default function EventsPage() {
 					onAddEntry={() => setIsAddEntryDialogOpen(true)}
 					title={<fbt desc="Title of the events page">Events</fbt>}
 				/>
-
 				<EventsList />
 			</div>
 
 			{isAddEntryDialogOpen && (
-				<EventForm
+				<EventEntryDialog
 					onClose={() => setIsAddEntryDialogOpen(false)}
-					onSave={upsertEvent}
 					title={
 						<fbt desc="Title of the dialog to add an event">
 							Add Event Entry

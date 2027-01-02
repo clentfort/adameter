@@ -1,16 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useCareLayout } from '@/hooks/use-care-layout';
 import { useUpsertGrowthMeasurement } from '@/hooks/use-growth-measurements';
+import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import MeasurementForm from './components/growth-form';
 import IndexedGrowthHistoryList from './components/indexed-growth-history-list';
+import { LazyCareGrowthForm } from './components/lazy-care-growth-forms';
 import TeethingDialog from './components/teething-dialog';
 
 export default function GrowthPage() {
-	const [isAddEntryDialogOpen, setIsAddEntryDialogOpen] = useState(false);
+	const [preview] = useCareLayout();
+	const [profileId] = useSelectedProfileId();
+	const [addEntry, setAddEntry] = useState<{
+		initialProfileId?: string;
+		preview: boolean;
+	}>();
 	const [isTeethingDialogOpen, setIsTeethingDialogOpen] = useState(false);
 	const upsertGrowthMeasurement = useUpsertGrowthMeasurement();
+	const addTitle = (
+		<fbt desc="Title of the dialog to manually add a growth measurement">
+			Add Growth Entry
+		</fbt>
+	);
 
 	return (
 		<>
@@ -28,7 +41,9 @@ export default function GrowthPage() {
 					<Button
 						className="h-24 text-lg w-full bg-emerald-600 hover:bg-emerald-700 text-white"
 						data-testid="growth-button"
-						onClick={() => setIsAddEntryDialogOpen(true)}
+						onClick={() =>
+							setAddEntry({ initialProfileId: profileId, preview })
+						}
 						size="lg"
 					>
 						<span className="text-2xl mr-2">📏</span>{' '}
@@ -43,25 +58,33 @@ export default function GrowthPage() {
 						</h2>
 					</div>
 
-					<IndexedGrowthHistoryList />
+					<IndexedGrowthHistoryList preview={preview} />
 				</div>
 			</div>
 
 			{isTeethingDialogOpen && (
-				<TeethingDialog onClose={() => setIsTeethingDialogOpen(false)} />
-			)}
-
-			{isAddEntryDialogOpen && (
-				<MeasurementForm
-					onClose={() => setIsAddEntryDialogOpen(false)}
-					onSave={upsertGrowthMeasurement}
-					title={
-						<fbt desc="Title of the dialog to manually add a growth measurement">
-							Add Growth Entry
-						</fbt>
-					}
+				<TeethingDialog
+					onClose={() => setIsTeethingDialogOpen(false)}
+					preview={preview}
 				/>
 			)}
+
+			{addEntry &&
+				(addEntry.preview ? (
+					<Suspense fallback={null}>
+						<LazyCareGrowthForm
+							initialProfileId={addEntry.initialProfileId}
+							onClose={() => setAddEntry(undefined)}
+							title={addTitle}
+						/>
+					</Suspense>
+				) : (
+					<MeasurementForm
+						onClose={() => setAddEntry(undefined)}
+						onSave={upsertGrowthMeasurement}
+						title={addTitle}
+					/>
+				))}
 		</>
 	);
 }

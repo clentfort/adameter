@@ -22,6 +22,7 @@ describe('transitionPumpTimer', () => {
 		expect(
 			transitionPumpTimer(RUNNING, {
 				endTime: '2026-12-09T07:15:00.000Z',
+				sessionId: PUMP.sessionId,
 				type: 'stop',
 			}),
 		).toEqual({
@@ -47,6 +48,20 @@ describe('transitionPumpTimer', () => {
 		expect(transitionPumpTimer(RUNNING, { session, type: 'finish' })).toEqual({
 			save: session,
 			state: PUMP_IDLE,
+		});
+	});
+
+	it('keeps a replacement pump running when an older session is finished by hand', () => {
+		const session = {
+			endTime: '2026-12-09T06:55:00.000Z',
+			id: 'old-pump',
+			side: 'left' as const,
+			startTime: '2026-12-09T06:45:00.000Z',
+		};
+
+		expect(transitionPumpTimer(RUNNING, { session, type: 'finish' })).toEqual({
+			save: session,
+			state: RUNNING,
 		});
 	});
 
@@ -77,6 +92,7 @@ describe('transitionPumpTimer', () => {
 		expect(
 			transitionPumpTimer(PUMP_IDLE, {
 				endTime: '2026-12-09T07:15:00.000Z',
+				sessionId: PUMP.sessionId,
 				type: 'stop',
 			}),
 		).toEqual({ save: null, state: PUMP_IDLE });

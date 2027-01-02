@@ -7,7 +7,7 @@ export type FeedingTimerState =
 export type FeedingTimerEvent =
 	| { feeding: RunningFeeding; type: 'start' }
 	| { session: FeedingSession; type: 'resume' }
-	| { endTime: string; type: 'stop' }
+	| { endTime: string; sessionId: string; type: 'stop' }
 	| { session: FeedingSession; type: 'finish' };
 
 export interface FeedingTimerTransition {
@@ -61,7 +61,7 @@ export function transitionFeedingTimer(
 			state: event.session.id === state.feeding.sessionId ? IDLE : state,
 		};
 	}
-	if (event.type === 'stop') {
+	if (event.type === 'stop' && event.sessionId === state.feeding.sessionId) {
 		return {
 			save: toFeedingSession(state.feeding, event.endTime),
 			state: IDLE,

@@ -23,8 +23,11 @@ function DateSection({
 	const rowIds = useRowIds(indexId, dateKey);
 
 	return (
-		<div className="space-y-2">
-			<div className="bg-muted/50 px-4 py-2 rounded-md text-sm font-medium">
+		<div className="space-y-2" data-slot="history-day">
+			<div
+				className="bg-muted/50 px-4 py-2 rounded-md text-sm font-medium"
+				data-slot="history-day-title"
+			>
 				{formatSectionDate(dateKey)}
 			</div>
 			{rowIds.map((rowId) => (

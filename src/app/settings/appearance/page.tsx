@@ -8,11 +8,13 @@ import {
 	LayoutGrid,
 	MapPin,
 	Moon,
+	PanelsTopLeft,
 	Ruler,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLanguage } from '@/contexts/i18n-context';
+import { useCareLayout } from '@/hooks/use-care-layout';
 import { Currency, useCurrency } from '@/hooks/use-currency';
 import { useDevMode } from '@/hooks/use-dev-mode';
 import { useLocationTracking } from '@/hooks/use-location-tracking';
@@ -31,6 +33,7 @@ export default function AppearanceSettingsPage() {
 	const [timeFormat, setTimeFormat] = useTimeFormat();
 	const [currency, setCurrency] = useCurrency();
 	const [devMode, setDevMode] = useDevMode();
+	const [careLayout, setCareLayout] = useCareLayout();
 	const [showComparisonCharts, setShowComparisonCharts] =
 		useShowComparisonCharts();
 	const [locationTracking, setLocationTracking] = useLocationTracking();
@@ -127,6 +130,23 @@ export default function AppearanceSettingsPage() {
 						/>
 
 						<div className="space-y-4 border-t pt-4">
+							<SettingsSwitchRow
+								checked={careLayout}
+								description={
+									<fbt desc="Description of the device-local care layout preview switch">
+										Try the new navigation, statistics and diaper purchases on
+										this device. Your data stays the same.
+									</fbt>
+								}
+								icon={<PanelsTopLeft className="h-4 w-4" />}
+								id="care-layout"
+								label={
+									<fbt desc="Label for the opt-in care layout redesign switch">
+										New layout preview
+									</fbt>
+								}
+								onCheckedChange={setCareLayout}
+							/>
 							<SettingsSwitchRow
 								checked={showComparisonCharts}
 								description={
