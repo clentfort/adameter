@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
 	env: {
 		NEXT_PUBLIC_BUILD_ID: buildId,
 		NEXT_PUBLIC_PARTYKIT_HOST: partykitHost,
+		// Always defined, so that production builds can drop the seed data.
+		NEXT_PUBLIC_SEED_DATA: process.env.NEXT_PUBLIC_SEED_DATA ?? 'false',
 	},
 	async headers() {
 		return [

@@ -26,15 +26,14 @@ import {
 	pruneMigrationBackups,
 } from '@/lib/migrations/app-migrator';
 import { addLegacyMigrationMarkers } from '@/lib/migrations/legacy-migration-markers';
-import { resolvePartykitHost } from '@/lib/partykit-host';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
-import { cloneRoomData } from '@/lib/tinybase-sync/cloning';
 import {
 	STORE_VALUE_SELECTED_PROFILE_ID,
 	TINYBASE_LOCAL_DB_NAME,
 } from '@/lib/tinybase-sync/constants';
 import { startRoomSync } from '@/lib/tinybase-sync/room-sync';
 import { isStoreDataEmpty } from '@/lib/tinybase-sync/store-utils';
+import { ROOM_INVITE_PARAM } from '@/utils/room-invite';
 import { DataSynchronizationContext } from './data-synchronization-context';
 import { RoomSyncStatusContext } from './room-sync-status-context';
 
@@ -65,26 +64,37 @@ async function migrateOrThrow(
 	addLegacyMigrationMarkers(store);
 }
 
-async function clonePreviewDataIfEmpty(
+// A device that is in a room, or is about to join one, gets that room's data.
+function usesRoom(): boolean {
+	return (
+		getItem(STORAGE_KEYS.ROOM) !== null ||
+		new URLSearchParams(window.location.search).has(ROOM_INVITE_PARAM)
+	);
+}
+
+// Previews are public, so they get invented data instead of a copy of a real
+// room. `NEXT_PUBLIC_SEED_DATA=true` does the same for local development.
+async function seedDemoDataIfEmpty(
 	store: MergeableStore,
 	persister: Persister,
 ): Promise<void> {
+	// Tested inline, so the bundler removes the import below from production.
 	if (
-		process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' &&
-		process.env.NEXT_PUBLIC_MAIN_ROOM_NAME &&
-		isStoreDataEmpty(store)
+		process.env.NEXT_PUBLIC_VERCEL_ENV !== 'preview' &&
+		process.env.NEXT_PUBLIC_SEED_DATA !== 'true'
 	) {
-		try {
-			await cloneRoomData(
-				process.env.NEXT_PUBLIC_MAIN_ROOM_NAME,
-				resolvePartykitHost({ vercelEnv: 'production' }),
-				store,
-			);
-			await persister.save();
-			logger.log('Auto-cloned data from production in preview environment');
-		} catch (error) {
-			logger.error('Failed to auto-clone data from production:', error);
-		}
+		return;
+	}
+	if (!isStoreDataEmpty(store) || usesRoom()) {
+		return;
+	}
+
+	try {
+		const { seedStore } = await import('@/lib/seed-data');
+		seedStore(store);
+		await persister.save();
+	} catch (error) {
+		logger.error('Failed to seed demo data:', error);
 	}
 }
 
@@ -126,7 +136,7 @@ export function TinybaseProvider({
 				`[PERF] Local IndexedDB load took ${(performance.now() - startLoad).toFixed(2)}ms`,
 			);
 
-			await clonePreviewDataIfEmpty(store, localPersister);
+			await seedDemoDataIfEmpty(store, localPersister);
 
 			// Data may be in the shape of any older app version. Never run the
 			// app or save anything before it is migrated.
