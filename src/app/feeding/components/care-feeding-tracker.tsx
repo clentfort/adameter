@@ -105,7 +105,7 @@ export default function CareFeedingTracker({
 				: getBreastBadge(kind, nextBreast, resumableKind);
 		return (
 			<button
-				className={cn(styles.action, styles[kind])}
+				className={cn(styles.action, styles[kind], 'relative')}
 				disabled={!!busy}
 				key={kind}
 				onClick={() => startOrResume(kind)}
@@ -113,17 +113,18 @@ export default function CareFeedingTracker({
 			>
 				<span>{KIND_LABELS[kind]()}</span>
 				{busy}
-				{hint && !busy && (
+				{hint === 'next' && !busy && (
+					<span className={layout.nextBadge}>
+						<fbt desc="Badge on a button that tells the user that they should use this breast for the next feeding session">
+							Next
+						</fbt>
+					</span>
+				)}
+				{hint === 'resume' && !busy && (
 					<small>
-						{hint === 'next' ? (
-							<fbt desc="Badge on a button that tells the user that they should use this breast for the next feeding session">
-								Next
-							</fbt>
-						) : (
-							<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
-								Resume
-							</fbt>
-						)}
+						<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
+							Resume
+						</fbt>
 					</small>
 				)}
 			</button>

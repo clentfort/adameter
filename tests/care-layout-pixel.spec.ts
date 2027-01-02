@@ -251,6 +251,27 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			);
 		});
 
+		test('the Next badge sticks out above the recommended breast', async ({
+			page,
+		}) => {
+			await page.goto('/feeding');
+			const left = page.getByRole('button', { name: 'Linke Brust Nächste' });
+			const badge = left.getByText('Nächste', { exact: true });
+			await expect(badge).toBeInViewport({ ratio: 1 });
+			await expect(
+				page.getByRole('button', { exact: true, name: 'Rechte Brust' }),
+			).toBeVisible();
+			const buttonBounds = (await left.boundingBox())!;
+			const badgeBounds = (await badge.boundingBox())!;
+			expect(badgeBounds.y).toBeLessThan(buttonBounds.y);
+			expect(badgeBounds.y + badgeBounds.height).toBeGreaterThan(
+				buttonBounds.y,
+			);
+			expect(badgeBounds.x).toBeGreaterThan(
+				buttonBounds.x + buttonBounds.width / 2,
+			);
+		});
+
 		test('puts the bottle timer below the two pumping timers', async ({
 			page,
 		}) => {
