@@ -5,11 +5,11 @@
 
 /* Bounded by the screen: how long ago it was must fit, never be cut off. */
 .since {
-	font-size: min(1.5rem, 5.6vw);
+	font-size: var(--recap-value-size, min(1.5rem, 5.6vw));
 }
 
 .at {
-	font-size: min(0.875rem, 4.1vw);
+	font-size: var(--recap-note-size, min(0.875rem, 4.1vw));
 }
 
 .heroButton {
@@ -20,22 +20,59 @@
 	background-color: rgb(255 255 255 / 32%);
 }
 
-.activityLink {
-	background-color: rgb(255 255 255 / 28%);
+.activityShelf {
+	--recap-value-size: 1.0625rem;
+	--recap-note-size: 0.875rem;
+
+	display: flex;
+	gap: 0.5rem;
+	margin-block-start: 0.5rem;
+	margin-inline: -0.25rem;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	padding: 0.25rem;
+	scroll-padding-inline: 0.25rem;
+	scroll-snap-type: inline proximity;
+	scrollbar-width: thin;
 }
 
-.activityLink:hover {
-	background-color: rgb(255 255 255 / 44%);
+.activityShelf > * {
+	background-color: rgb(255 255 255 / 15%);
+	border-radius: 0.625rem;
+	display: flex;
+	flex: 0 0 clamp(9rem, 42%, 11rem);
+	flex-direction: column;
+	justify-content: center;
+	min-block-size: 3rem;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	padding: 0.375rem 0.625rem;
+	scroll-snap-align: start;
 }
 
-.activityOverflow:not([hidden]) {
-	display: grid;
-	gap: 0.375rem;
-	margin-block-start: 0.25rem;
-	max-block-size: min(14rem, 40dvh);
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	padding: 0.25rem; /* Room for the links' focus outline. */
+.activityShelf > .activityLink {
+	background-color: rgb(255 255 255 / 33%);
+}
+
+.activityShelf > .activityLink:hover {
+	background-color: rgb(255 255 255 / 48%);
+}
+
+.activityShelf:focus-visible,
+.hero .activityLink:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+.profileDot {
+	align-self: center;
+	background-color: var(--child);
+	border: 1.5px solid #131820;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px #fff;
+	flex: none;
+	height: 0.75rem;
+	width: 0.75rem;
 }
 
 .nav {

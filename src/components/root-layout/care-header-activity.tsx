@@ -1,20 +1,18 @@
 import type { ReactNode } from 'react';
 import type { useCareActivity } from '@/hooks/use-care-activity';
 import type { RunningFeeding } from '@/types/active-session';
-import { cn } from 'cn';
 import { fbs } from 'fbtee';
-import { ChevronDown } from 'lucide-react';
+import { Droplet } from 'lucide-react';
 import Link from 'next/link';
-import { Fragment, useEffect, useId, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useStore } from 'tinybase/ui-react';
 import { careFeedingHref } from '@/app/feeding/care-feeding-view';
 import PumpingSideLabel from '@/app/feeding/components/pumping-side-label';
+import { childColor } from '@/components/care/child-color';
 import { TABLE_IDS } from '@/lib/tinybase-sync/constants';
 import { profileSchema } from '@/types/profile';
 import { formatDurationShort } from '@/utils/format-duration-short';
 import styles from './care-header.module.css';
-
-const COMPACT_SLOTS = 4;
 
 function FeedingKind({ session }: { session: RunningFeeding }) {
 	if (session.type === 'bottle') {
@@ -49,23 +47,25 @@ function Elapsed({ now, startTime }: { now?: number; startTime: string }) {
 }
 
 type ActivityLink = {
+	color?: string;
 	detail: ReactNode;
 	name: ReactNode;
 	profileId?: string;
 };
 
 export default function CareHeaderActivity({
+	children,
 	feedings,
 	onSelectProfile,
 	pumps,
 	selectedProfileId,
 }: ReturnType<typeof useCareActivity> & {
+	children: ReactNode;
 	onSelectProfile: (id: string) => void;
 	selectedProfileId?: string;
 }) {
 	const store = useStore();
-	const overflowId = useId();
-	const [open, setOpen] = useState(false);
+	const shelf = useRef<HTMLDivElement>(null);
 	const [now, setNow] = useState<number>();
 	useEffect(() => {
 		const tick = () => setNow(Date.now());
@@ -80,6 +80,7 @@ export default function CareHeaderActivity({
 			Number(a.profile.id === selectedProfileId),
 	);
 	const items: ActivityLink[] = ordered.map(({ profile, session }) => ({
+		color: profile.color,
 		detail: (
 			<>
 				<span>
@@ -109,16 +110,9 @@ export default function CareHeaderActivity({
 		});
 	}
 
-	// The disclosure takes one slot, leaving at most two rows of compact links.
-	const compactCount =
-		items.length > COMPACT_SLOTS ? COMPACT_SLOTS - 1 : COMPACT_SLOTS;
-	const hidden = items.slice(compactCount);
-	const renderLink = ({ detail, name, profileId }: ActivityLink) => (
+	const renderLink = ({ color, detail, name, profileId }: ActivityLink) => (
 		<Link
-			className={cn(
-				styles.activityLink,
-				'block min-h-11 min-w-0 rounded-lg px-2.5 py-1.5 wrap-anywhere',
-			)}
+			className={styles.activityLink}
 			href={careFeedingHref(profileId === undefined ? 'pumping' : 'feeding')}
 			key={profileId === undefined ? 'pumping' : `feeding:${profileId}`}
 			onNavigate={(event) => {
@@ -134,17 +128,27 @@ export default function CareHeaderActivity({
 						event.preventDefault();
 						return;
 					}
-					if (profileId !== selectedProfileId) onSelectProfile(profileId);
+					if (profileId !== selectedProfileId) {
+						onSelectProfile(profileId);
+						if (shelf.current) shelf.current.scrollLeft = 0;
+					}
 				}
-				setOpen(false);
 			}}
 			prefetch={false}
 		>
 			<span className="flex min-w-0 items-baseline gap-1.5 text-sm leading-tight font-bold">
-				<span
-					aria-hidden="true"
-					className="size-1.5 shrink-0 self-center rounded-full bg-current"
-				/>
+				{profileId ? (
+					<span
+						aria-hidden="true"
+						className={styles.profileDot}
+						style={childColor(color)}
+					/>
+				) : (
+					<Droplet
+						aria-hidden="true"
+						className="size-3.5 shrink-0 self-center"
+					/>
+				)}
 				<span className="min-w-0">{name}</span>
 			</span>{' '}
 			<span className="flex flex-wrap gap-x-2 pt-0.5 text-sm leading-tight">
@@ -154,42 +158,19 @@ export default function CareHeaderActivity({
 	);
 
 	return (
-		<div className="mt-3" data-testid="care-activity">
-			<div
-				className={cn(
-					'grid gap-1.5',
-					items.length > 1 ? 'grid-cols-2' : 'grid-cols-1',
-				)}
-			>
-				{items.slice(0, compactCount).map(renderLink)}
-				{hidden.length > 0 && (
-					<button
-						aria-controls={overflowId}
-						aria-expanded={open}
-						className={cn(
-							styles.activityLink,
-							'flex min-h-11 min-w-0 items-center justify-between gap-1 rounded-lg px-2.5 py-1.5 text-left text-sm font-bold wrap-anywhere',
-						)}
-						onClick={() => setOpen(!open)}
-						type="button"
-					>
-						<span>
-							<fbt desc="Disclosure button showing how many more active care items are not in the compact header">
-								+<fbt:param name="count">{hidden.length}</fbt:param> active
-							</fbt>
-						</span>
-						<ChevronDown
-							aria-hidden="true"
-							className={cn('size-4 shrink-0', open && 'rotate-180')}
-						/>
-					</button>
-				)}
-			</div>
-			{hidden.length > 0 && (
-				<div className={styles.activityOverflow} hidden={!open} id={overflowId}>
-					{open && hidden.map(renderLink)}
-				</div>
+		<div
+			aria-label={fbs(
+				'Care overview',
+				'Accessible label for the swipeable row of live timers and recent care',
 			)}
+			className={styles.activityShelf}
+			data-testid="care-activity"
+			ref={shelf}
+			role="region"
+			tabIndex={0}
+		>
+			{items.map(renderLink)}
+			{children}
 		</div>
 	);
 }

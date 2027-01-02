@@ -30,6 +30,7 @@ import { useLatestFeedingSessionRecord } from '@/hooks/use-feeding-sessions';
 import { useProfilesSnapshot } from '@/hooks/use-profile';
 import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import { useTimeFormat } from '@/hooks/use-time-format';
+import { useTodayDiaperStats } from '@/hooks/use-today-diaper-stats';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import CareHeaderActivity from './care-header-activity';
 import styles from './care-header.module.css';
@@ -239,6 +240,33 @@ function LastDiaper() {
 	);
 }
 
+function DiapersToday() {
+	const { stoolCount, urineCount } = useTodayDiaperStats();
+	return (
+		<div>
+			<p
+				aria-hidden="true"
+				className={cn(
+					styles.since,
+					'flex flex-wrap items-baseline gap-x-2.5 leading-tight font-bold tabular-nums',
+				)}
+			>
+				<span>💧 {urineCount}</span>
+				<span>💩 {stoolCount}</span>
+			</p>
+			<p className="sr-only">
+				<fbt desc="Screen reader summary of today's urine and stool counts">
+					<fbt:param name="urine">{urineCount}</fbt:param> with urine,{' '}
+					<fbt:param name="stool">{stoolCount}</fbt:param> with stool
+				</fbt>
+			</p>
+			<p className={cn(styles.at, 'leading-snug')}>
+				<fbt desc="Label for today's diaper stats">Diapers Today</fbt>
+			</p>
+		</div>
+	);
+}
+
 function CareNavigation() {
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -324,6 +352,13 @@ export default function CareHeader() {
 	const profile = profiles.find(({ id }) => id === profileId);
 	const activity = useCareActivity();
 	const hasActivity = activity.feedings.length > 0 || activity.pumps.length > 0;
+	const recap = [
+		profile?.trackFeeding && <LastFeeding key="last-feed" />,
+		profile?.trackDiapers && <LastDiaper key="last-diaper" />,
+		profile?.trackDiapers && !profile.trackFeeding && (
+			<DiapersToday key="diapers-today" />
+		),
+	].filter(Boolean);
 
 	return (
 		<>
@@ -378,14 +413,15 @@ export default function CareHeader() {
 						{...activity}
 						onSelectProfile={setProfileId}
 						selectedProfileId={profileId}
-					/>
+					>
+						{recap}
+					</CareHeaderActivity>
 				) : (
 					<div
-						className="mt-3 grid min-h-13 auto-cols-fr grid-flow-col gap-x-2"
+						className="mt-3 flex min-h-13 flex-wrap justify-between gap-x-4 gap-y-2"
 						data-testid="care-last-entries"
 					>
-						{profile?.trackFeeding && <LastFeeding />}
-						{profile?.trackDiapers && <LastDiaper />}
+						{recap}
 					</div>
 				)}
 			</header>

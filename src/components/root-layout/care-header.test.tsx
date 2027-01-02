@@ -103,11 +103,26 @@ afterEach(() => {
 });
 
 describe('CareHeader', () => {
-	it('renders two last-event signals when both kinds are tracked and only one when feeding is off', () => {
-		renderHeader();
+	it('shows only last events when both kinds are tracked, or the last change and counts without feeding', () => {
+		const store = renderHeader();
+		act(() => {
+			store.setRow(TABLE_IDS.DIAPER_CHANGES, 'one', {
+				containsStool: true,
+				containsUrine: true,
+				profileId: 'mika',
+				timestamp: new Date().toISOString(),
+			});
+			store.setRow(TABLE_IDS.DIAPER_CHANGES, 'two', {
+				containsStool: false,
+				containsUrine: true,
+				profileId: 'mika',
+				timestamp: new Date().toISOString(),
+			});
+		});
 		const signals = within(screen.getByTestId('care-last-entries'));
 		expect(signals.getByText('No feeding yet')).toBeVisible();
 		expect(signals.getByText('No diaper yet')).toBeVisible();
+		expect(signals.queryByText('Diapers Today')).not.toBeInTheDocument();
 		act(() => {
 			localStorage.setItem(STORAGE_KEYS.SELECTED_PROFILE_ID, 'mika');
 			window.dispatchEvent(
@@ -115,17 +130,20 @@ describe('CareHeader', () => {
 			);
 		});
 		expect(signals.queryByText('No feeding yet')).not.toBeInTheDocument();
-		expect(signals.getByText('No diaper yet')).toBeVisible();
-		expect(signals.queryByText('Diapers Today')).not.toBeInTheDocument();
+		expect(signals.queryByText('No diaper yet')).not.toBeInTheDocument();
+		expect(signals.getByText('Diapers Today')).toBeVisible();
+		expect(signals.getByText('2 with urine, 1 with stool')).toBeInTheDocument();
 	});
 
-	it('replaces passive signals with a live timer and switches to its child before navigating', () => {
+	it('keeps the recap after the live timer and switches to its child before navigating', () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-01-01T10:02:09Z'));
 		const store = renderHeader('mika');
 		act(() => startBottle(store, 'ada'));
 		expect(screen.queryByTestId('care-last-entries')).not.toBeInTheDocument();
 		const link = active().getByRole('link', { name: 'Ada Bottle 02:09' });
+		expect(active().getByText('No diaper yet')).toBeInTheDocument();
+		expect(active().getByText('Diapers Today')).toBeInTheDocument();
 		expect(link).toHaveAttribute('href', '/feeding');
 		act(() => vi.advanceTimersByTime(1000));
 		expect(link).toHaveAccessibleName('Ada Bottle 02:10');
@@ -181,7 +199,7 @@ describe('CareHeader', () => {
 		expect(localStorage.getItem(STORAGE_KEYS.SELECTED_PROFILE_ID)).toBe('mika');
 	});
 
-	it('reserves one compact slot for an exact, expandable count and keeps direct child links', () => {
+	it('keeps all five timers in the shelf and puts the selected child first', () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-01-01T10:02:09Z'));
 		const store = renderHeader('mika');
@@ -207,22 +225,17 @@ describe('CareHeader', () => {
 			activity.getByRole('link', { name: /^Mika Right Breast/ }),
 			activity.getByRole('link', { name: /^Ada Bottle/ }),
 			activity.getByRole('link', { name: /^Bea Bottle/ }),
+			activity.getByRole('link', { name: /^Cora Bottle/ }),
+			activity.getByRole('link', { name: /^Eli Bottle/ }),
 		]);
-		const disclosure = activity.getByRole('button', { name: '+2 active' });
-		expect(disclosure).toHaveAttribute('aria-expanded', 'false');
-		fireEvent.click(disclosure);
-		expect(disclosure).toHaveAttribute('aria-expanded', 'true');
-		expect(activity.getAllByRole('link')).toHaveLength(5);
 		fireEvent.click(activity.getByRole('link', { name: /^Eli Bottle/ }));
 		expect(navigation.go).toHaveBeenCalledWith('/feeding');
 		expect(screen.getByRole('button', { name: 'Eli' })).toBeVisible();
 		expect(activity.getAllByRole('link')[0]).toHaveAccessibleName(
 			/^Eli Bottle/,
 		);
-		expect(disclosure).toHaveAttribute('aria-expanded', 'false');
 
 		act(() => store.delRow(TABLE_IDS.PROFILES, 'cora'));
-		expect(disclosure).not.toBeInTheDocument();
 		expect(activity.getAllByRole('link')).toHaveLength(4);
 		expect(
 			activity.queryByRole('link', { name: /^Cora Bottle/ }),

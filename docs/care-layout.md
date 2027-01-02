@@ -32,10 +32,12 @@ which child a purchase was for. All three are reversed above.
   Potty-only entries use a blue tile without a redundant visible “Potty” label
   or the diaper product; the accessible label still names the potty.
 - The profile header preserves yellow in both themes. Running household timers
-  take the place of the last-entry recap. Tap a feed to go straight to that
-  child, or a pump to open Pumping. More than four activities use a compact
-  disclosure. When nothing is running, only the last entries that apply to the
-  child appear. Costs come after growth because they're household-wide.
+  come first in a horizontal strip, followed by the selected child's usual
+  recap. Tap a feed to go straight to that child, or a pump to open Pumping. The
+  child's profile color identifies the timer. When nothing is running, the recap
+  is shown directly, including today's urine and stool counts for children who
+  track diapers but not feeding. Costs come after growth because they're
+  household-wide.
 - New events let you select several children directly, with the browsed child
   already selected. Each child gets an ordinary independent event. Editing an
   event, growth measurement or tooth entry uses the same quick child switch as

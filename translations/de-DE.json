@@ -8690,18 +8690,6 @@
       ],
       "types": []
     },
-    "tWELA2+uqTxDOIwYp1VHYw==": {
-      "description": "Disclosure button showing how many more active care items are not in the compact header",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "+{count} aktiv",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "OQh0ZwoVJvj2FLZJ/Sw3SQ==": {
       "description": "Link to child settings from the feeding overview with no children to show",
       "status": "translated",
@@ -8769,6 +8757,30 @@
       "translations": [
         {
           "translation": "Zuletzt gefüttert am {date}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "rxwi5qiTxu8/xgNjqxYyow==": {
+      "description": "Accessible label for the swipeable row of live timers and recent care",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Betreuung im Überblick",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RjzWEWLe9gyOHXhV9B9ghw==": {
+      "description": "Screen reader summary of today's urine and stool counts",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "{urine} mit Urin, {stool} mit Stuhl",
           "variations": {}
         }
       ],

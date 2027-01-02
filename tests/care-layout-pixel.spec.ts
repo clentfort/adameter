@@ -165,8 +165,7 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			await page.getByRole('menuitemradio', { name: 'Mika' }).tap();
 			await expect(page.getByRole('menu')).toBeHidden();
 			const lastEntries = page.getByTestId('care-last-entries');
-			await expect(lastEntries.locator(':scope > *')).toHaveCount(1);
-			await expect(lastEntries).not.toContainText('Windeln heute');
+			await expect(lastEntries.getByText('Windeln heute')).toBeInViewport();
 
 			await page.evaluate(() => {
 				const { tinybaseStore: store } = window as unknown as {
@@ -181,7 +180,11 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 						'Elli',
 					].entries()) {
 						const id = `activity-${index}`;
-						store.setRow('profiles', id, { name, trackFeeding: true });
+						store.setRow('profiles', id, {
+							color: index === 0 ? 'bg-blue-500' : 'bg-yellow-500',
+							name,
+							trackFeeding: true,
+						});
 						store.setRow('activeSessions', `feeding:${id}`, {
 							contents: 'formula',
 							profileId: id,
@@ -194,14 +197,31 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			});
 			const activity = page.getByTestId('care-activity');
 			await expect(lastEntries).toHaveCount(0);
-			await expect(activity.getByRole('link')).toHaveCount(3);
+			const timers = activity.getByRole('link');
+			await expect(timers).toHaveCount(5);
+			const dots = activity.locator('a span[style*="--child"]');
+			const [blue, yellow] = await dots.evaluateAll((elements) =>
+				elements.slice(0, 2).map((element) => {
+					const { backgroundColor, borderTopStyle, boxShadow } =
+						getComputedStyle(element);
+					return { backgroundColor, borderTopStyle, boxShadow };
+				}),
+			);
+			expect(blue?.backgroundColor).not.toBe(yellow?.backgroundColor);
+			expect(yellow?.borderTopStyle).toBe('solid');
+			expect(yellow?.boxShadow).not.toBe('none');
+			expect((await timers.first().boundingBox())!.width).toBeLessThan(
+				(await activity.boundingBox())!.width / 2,
+			);
+			await expect(activity.getByText('Windeln heute')).not.toBeInViewport();
 			await page.setViewportSize({ height: 680, width: 320 });
 			await page.evaluate(
 				() => (document.documentElement.style.fontSize = '130%'),
 			);
-			const more = activity.getByRole('button', { name: '+2 aktiv' });
-			await more.tap();
-			await expect(activity.getByRole('link')).toHaveCount(5);
+			await activity.evaluate(
+				(shelf) => (shelf.scrollLeft = shelf.scrollWidth),
+			);
+			await expect(activity.getByText('Windeln heute')).toBeInViewport();
 			expect(
 				await page.evaluate(
 					() => document.documentElement.scrollWidth - window.innerWidth,
@@ -211,7 +231,9 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			await expect(page).toHaveURL(/\/feeding$/);
 			await expect(page.getByRole('button', { name: 'Elli' })).toBeVisible();
 			await expect(page.getByTestId('feeding-timer')).toBeVisible();
-			await expect(more).toHaveAttribute('aria-expanded', 'false');
+			await expect(activity.getByRole('link').first()).toHaveAccessibleName(
+				/Elli/,
+			);
 		});
 
 		test('puts the bottle timer below the two pumping timers', async ({
