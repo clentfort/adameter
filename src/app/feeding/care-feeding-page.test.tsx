@@ -7,9 +7,9 @@ import {
 	waitFor,
 	within,
 } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createMergeableStore } from 'tinybase';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import CareHeader from '@/components/root-layout/care-header';
 import { DataSynchronizationContext } from '@/contexts/data-synchronization-context';
 import { TinybaseIndexesProvider } from '@/contexts/tinybase-indexes-context';
 import { STORAGE_KEYS } from '@/lib/storage';
@@ -30,6 +30,7 @@ const navigation = vi.hoisted(() => ({
 	searchParams: new URLSearchParams(),
 }));
 vi.mock('next/navigation', () => ({
+	usePathname: () => '/feeding',
 	useRouter: () => ({ replace: navigation.replace }),
 	useSearchParams: () => navigation.searchParams,
 }));
@@ -47,7 +48,7 @@ function household() {
 }
 
 function renderPage(store: ReturnType<typeof household>) {
-	return render(
+	const app = () => (
 		<DataSynchronizationContext.Provider
 			value={{
 				isHydrated: true,
@@ -60,11 +61,19 @@ function renderPage(store: ReturnType<typeof household>) {
 		>
 			<TinyBaseTestWrapper store={store}>
 				<TinybaseIndexesProvider>
+					<CareHeader />
 					<CareFeedingPage />
 				</TinybaseIndexesProvider>
 			</TinyBaseTestWrapper>
-		</DataSynchronizationContext.Provider>,
+		</DataSynchronizationContext.Provider>
 	);
+	const { rerender } = render(app());
+
+	// Simulate arrival at a URL from a Next Link or browser history.
+	return (href: string) => {
+		navigation.searchParams = new URL(href, window.location.href).searchParams;
+		rerender(app());
+	};
 }
 
 function browse(profileId: string) {
@@ -76,9 +85,10 @@ function browse(profileId: string) {
 	});
 }
 
-function openTab(name: 'Feeding' | 'Pumping') {
-	fireEvent.click(screen.getByRole('tab', { name }));
-	return within(screen.getByRole('tabpanel', { name }));
+function primaryLink(name: 'Feeding' | 'Pumping') {
+	return within(
+		screen.getByRole('navigation', { name: 'Main navigation' }),
+	).getByRole('link', { name });
 }
 
 const timestamp = '2026-01-01T10:00:00.000Z';
@@ -138,37 +148,74 @@ describe('Feeding preview', () => {
 		expect(navigation.replace).not.toHaveBeenCalled();
 	});
 
-	it('has a keyboard-accessible household tab that shows the date range but not a child event', async () => {
+	it('keeps timing starts, history and the current destination in sync with the URL', () => {
 		const store = household();
 		seedHistory(store);
-		navigation.searchParams = new URLSearchParams({
-			color: 'red',
-			event: 'Appointment for Ada',
-			from: '2026-01-01',
-			to: '2026-01-01',
-		});
-		renderPage(store);
-		expect(screen.getByText(/Appointment for Ada/)).toBeVisible();
+		const visit = renderPage(store);
+		expect(primaryLink('Feeding')).toHaveAttribute('aria-current', 'page');
+		expect(primaryLink('Pumping')).toHaveAttribute(
+			'href',
+			'/feeding?view=pumping',
+		);
+		expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+		expect(screen.queryByTestId('start-pump-left')).not.toBeInTheDocument();
+		expect(screen.queryByTestId('start-pump-right')).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Left Breast' })).toBeVisible();
+		expect(screen.getByRole('button', { name: /^Right Breast/ })).toBeVisible();
+		expect(screen.getByRole('button', { name: 'Bottle' })).toBeVisible();
 
-		const user = userEvent.setup();
-		act(() => screen.getByRole('tab', { name: 'Feeding' }).focus());
-		await user.keyboard('{ArrowRight}{Enter}');
-		const pumping = within(screen.getByRole('tabpanel', { name: 'Pumping' }));
+		visit(primaryLink('Pumping').getAttribute('href')!);
+		expect(primaryLink('Pumping')).toHaveAttribute('aria-current', 'page');
+		expect(primaryLink('Feeding')).not.toHaveAttribute('aria-current');
+		expect(screen.getByTestId('start-pump-left')).toBeVisible();
+		expect(screen.getByTestId('start-pump-right')).toBeVisible();
 		expect(
-			pumping.getByRole('heading', { name: 'Household pumping history' }),
-		).toBeVisible();
-		expect(pumping.getByText('Viewing filtered timeframe')).toBeVisible();
-		expect(pumping.queryByText(/Appointment for Ada/)).not.toBeInTheDocument();
-		expect(pumping.getByTestId('pumping-history-entry')).toBeVisible();
+			screen.queryByRole('button', { name: 'Bottle' }),
+		).not.toBeInTheDocument();
+		expect(screen.getByTestId('pumping-history-entry')).toBeVisible();
 		expect(
-			pumping.queryByTestId('feeding-history-entry'),
+			screen.queryByTestId('feeding-history-entry'),
 		).not.toBeInTheDocument();
 
 		browse('mika');
-		expect(pumping.getByTestId('pumping-history-entry')).toBeVisible();
+		expect(primaryLink('Pumping')).toHaveAttribute('aria-current', 'page');
+		expect(screen.getByTestId('pumping-history-entry')).toBeVisible();
+		visit('/feeding');
+		expect(primaryLink('Feeding')).toHaveAttribute('aria-current', 'page');
+		expect(primaryLink('Pumping')).not.toHaveAttribute('aria-current');
+		expect(screen.getByText('Feeding tracking is off for Mika.')).toBeVisible();
+	});
+
+	it('preserves the date range between destinations but never shows a child event on Pumping', () => {
+		const store = household();
+		seedHistory(store);
+		const visit = renderPage(store);
+		const filtered =
+			'/feeding?color=red&event=Appointment+for+Ada&from=2026-01-01&to=2026-01-01';
+		visit(filtered);
+		expect(screen.getByText(/Appointment for Ada/)).toBeVisible();
+
+		const pumpHref = primaryLink('Pumping').getAttribute('href');
+		expect(pumpHref).toBe(`${filtered}&view=pumping`);
+		visit(pumpHref!);
 		expect(
-			screen.getByRole('tab', { name: 'Pumping', selected: true }),
+			screen.getByRole('heading', { name: 'Household pumping history' }),
 		).toBeVisible();
+		expect(screen.getByText('Viewing filtered timeframe')).toBeVisible();
+		expect(screen.queryByText(/Appointment for Ada/)).not.toBeInTheDocument();
+		expect(screen.getByTestId('pumping-history-entry')).toBeVisible();
+		expect(primaryLink('Feeding')).toHaveAttribute('href', filtered);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Select Timeframe' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+		const [href] = navigation.replace.mock.lastCall ?? [];
+		expect(new URL(href, window.location.href).searchParams.get('view')).toBe(
+			'pumping',
+		);
+		expect(screen.getByRole('link', { name: 'Clear Filter' })).toHaveAttribute(
+			'href',
+			'/feeding?view=pumping',
+		);
 	});
 
 	it('adds household pumping without a child picker or feeding-based side default', async () => {
@@ -181,12 +228,9 @@ describe('Feeding preview', () => {
 			startTime: timestamp,
 			type: 'breast',
 		});
+		navigation.searchParams = new URLSearchParams({ view: 'pumping' });
 		renderPage(store);
-		expect(
-			screen.getByRole('button', { name: /^Right Breast\s*Next$/ }),
-		).toBeVisible();
-		const pumping = openTab('Pumping');
-		fireEvent.click(pumping.getByRole('button', { name: 'Add Entry' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Add Entry' }));
 		const dialog = within(
 			screen.getByRole('dialog', { name: 'Add Pumping Entry' }),
 		);
@@ -216,40 +260,78 @@ describe('Feeding preview', () => {
 		const row = store.getRow(TABLE_IDS.PUMPING_SESSIONS, id);
 		expect(row).toMatchObject({ amount: 75, side: 'right' });
 		expect(row).not.toHaveProperty('profileId');
-		expect(pumping.getByTestId('pumping-history-entry')).toBeVisible();
+		expect(screen.getByTestId('pumping-history-entry')).toBeVisible();
 	});
 
-	it('starts pumping from Feeding and keeps pump and selected-child feeding timers controllable on both tabs', () => {
+	it('keeps pump and selected-child feeding timers controllable on both destinations', () => {
 		const store = household();
-		renderPage(store);
+		const visit = renderPage(store);
+		visit('/feeding?view=pumping');
 		fireEvent.click(screen.getByTestId('start-pump-left'));
+		visit('/feeding');
+		expect(screen.getByTestId('pump-timer-left')).toBeVisible();
+		expect(screen.getByTestId('start-pump-right')).toBeVisible();
 		expect(
 			screen.queryByRole('button', { name: /^Left Breast/ }),
 		).not.toBeInTheDocument();
 		fireEvent.click(screen.getByRole('button', { name: /^Right Breast/ }));
-		const pumping = openTab('Pumping');
-		expect(pumping.getByTestId('pump-timer-left')).toBeVisible();
-		expect(pumping.queryByTestId('start-pump-right')).not.toBeInTheDocument();
-		expect(pumping.getByTestId('feeding-timer')).toBeVisible();
+		visit('/feeding?view=pumping');
+		expect(screen.getByTestId('pump-timer-left')).toBeVisible();
+		expect(screen.queryByTestId('start-pump-right')).not.toBeInTheDocument();
+		expect(screen.getByTestId('feeding-timer')).toBeVisible();
 
 		// The selected child's timer stays controllable if tracking is turned off mid-feed.
 		act(() => store.setCell(TABLE_IDS.PROFILES, 'ada', 'trackFeeding', false));
-		const feeding = openTab('Feeding');
-		fireEvent.click(feeding.getByRole('button', { name: 'End Feeding' }));
+		visit('/feeding');
+		fireEvent.click(screen.getByRole('button', { name: 'End Feeding' }));
 		expect(
 			store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, getFeedingTimerRowId('ada')),
 		).toBe(false);
 		expect(
-			feeding.queryByRole('button', { name: 'Bottle' }),
+			screen.queryByRole('button', { name: 'Bottle' }),
 		).not.toBeInTheDocument();
 
 		browse('mika');
-		fireEvent.click(feeding.getByRole('button', { name: 'End Pumping' }));
+		fireEvent.click(screen.getByRole('button', { name: 'End Pumping' }));
 		expect(
 			store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, getPumpTimerRowId('left')),
 		).toBe(false);
 		const dialog = within(screen.getByRole('dialog', { name: 'Pumping done' }));
 		expect(dialog.getByRole('button', { name: 'Save' })).toBeVisible();
 		expect(dialog.queryByText(/Ada|Mika/)).not.toBeInTheDocument();
+	});
+
+	it('keeps both pumps and a running bottle on Feeding after returning from Pumping', () => {
+		const visit = renderPage(household());
+		visit('/feeding?view=pumping');
+		fireEvent.click(screen.getByTestId('start-pump-left'));
+		fireEvent.click(screen.getByTestId('start-pump-right'));
+		visit('/feeding');
+		fireEvent.click(screen.getByRole('button', { name: 'Bottle' }));
+		expect(
+			screen
+				.getAllByRole('group')
+				.map((group) =>
+					group.querySelector('[data-testid]')?.getAttribute('data-testid'),
+				),
+		).toEqual(['pump-timer-left', 'pump-timer-right', 'feeding-timer']);
+	});
+
+	it('does not offer the breast another child is feeding from', () => {
+		const store = household();
+		store.setRow(TABLE_IDS.ACTIVE_SESSIONS, getFeedingTimerRowId('mika'), {
+			breast: 'left',
+			profileId: 'mika',
+			sessionId: 'mika-feed',
+			startTime: timestamp,
+			type: 'breast',
+		});
+		const visit = renderPage(store);
+		expect(
+			screen.getByRole('button', { name: /Left Breast\s*Mika is feeding/ }),
+		).toBeDisabled();
+		visit('/feeding?view=pumping');
+		expect(screen.getByTestId('start-pump-left')).toBeDisabled();
+		expect(screen.getByTestId('start-pump-right')).toBeEnabled();
 	});
 });

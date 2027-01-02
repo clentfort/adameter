@@ -85,7 +85,7 @@ export function createEntityHooks<T extends { id: string }>(
 	// Unlike the default browse-scoped write, a draft supplies a fixed owner.
 	// Recheck the live rows after any asynchronous form work, without falling
 	// back to the currently browsed child or recreating a removed edit target.
-	function useUpsertForProfile(trackingCell: TrackingCell) {
+	function useUpsertForProfile(trackingCell?: TrackingCell) {
 		const store = useStore();
 		return (
 			entity: T,
@@ -109,6 +109,7 @@ export function createEntityHooks<T extends { id: string }>(
 
 			if (previousOwner !== profileId) {
 				if (
+					trackingCell &&
 					store.getCell(TABLE_IDS.PROFILES, profileId, trackingCell) === false
 				)
 					return false;

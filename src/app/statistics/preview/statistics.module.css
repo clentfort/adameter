@@ -94,7 +94,7 @@
 }
 
 .section {
-	scroll-margin-top: 7.75rem;
+	scroll-margin-top: calc(var(--care-nav-height, 3.75rem) + 4rem);
 }
 
 .heading {
@@ -104,7 +104,7 @@
 .index {
 	background-color: var(--care-page);
 	border-bottom: 1px solid var(--care-line);
-	inset-block-start: 3.75rem;
+	inset-block-start: var(--care-nav-height, 3.75rem);
 	position: sticky;
 	z-index: 20;
 }

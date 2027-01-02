@@ -8026,18 +8026,6 @@
       ],
       "types": []
     },
-    "DkpOIQRxj+CDUG/cqfonqg==": {
-      "description": "Toggle multiple-child selection when adding an event",
-      "status": "translated",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Select multiple children",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "XesTFip39vu+ePhlhrNHGg==": {
       "description": "Shown when there are no child profiles to add an event for",
       "status": "translated",
@@ -8177,6 +8165,18 @@
       "translations": [
         {
           "translation": "End bottle",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qQkrquyLiEIS/pyc3L+oyw==": {
+      "description": "Shown when adding or moving a tooth eruption to a child who already has a record for that tooth",
+      "status": "translated",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "This child already has a record for this tooth.",
           "variations": {}
         }
       ],

@@ -16,6 +16,7 @@ const eventHooks = createEntityHooks<Event>({
 });
 
 export const useUpsertEvent = eventHooks.useUpsert;
+export const useUpsertEventForProfile = eventHooks.useUpsertForProfile;
 export const useRemoveEvent = eventHooks.useRemove;
 export const useEvent = eventHooks.useOne;
 export const useEventsSnapshot = eventHooks.useSnapshot;

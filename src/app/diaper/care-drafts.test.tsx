@@ -34,9 +34,10 @@ import DiaperForm from './components/diaper-form';
 import DiaperPage from './page';
 
 const replace = vi.hoisted(() => vi.fn());
+let search = '';
 vi.mock('next/navigation', () => ({
 	useRouter: () => ({ replace }),
-	useSearchParams: () => new URLSearchParams(),
+	useSearchParams: () => new URLSearchParams(search),
 }));
 
 // The pages load these on demand, which can take a while on a busy machine.
@@ -54,23 +55,26 @@ function createHousehold() {
 	return store;
 }
 
-function renderInRoom(store: MergeableStore, children: ReactNode) {
-	render(
-		<DataSynchronizationContext.Provider
-			value={{
-				isHydrated: true,
-				joinRoom() {},
-				joinStrategy: 'merge',
-				leaveRoom() {},
-				resetJoinStrategy() {},
-				room: 'synthetic-household',
-			}}
-		>
-			<TinyBaseTestWrapper store={store}>
-				<TinybaseIndexesProvider>{children}</TinybaseIndexesProvider>
-			</TinyBaseTestWrapper>
-		</DataSynchronizationContext.Provider>,
-	);
+function renderInRoom(store: MergeableStore, page: ReactNode) {
+	function Room({ children }: { children: ReactNode }) {
+		return (
+			<DataSynchronizationContext.Provider
+				value={{
+					isHydrated: true,
+					joinRoom() {},
+					joinStrategy: 'merge',
+					leaveRoom() {},
+					resetJoinStrategy() {},
+					room: 'synthetic-household',
+				}}
+			>
+				<TinyBaseTestWrapper store={store}>
+					<TinybaseIndexesProvider>{children}</TinybaseIndexesProvider>
+				</TinyBaseTestWrapper>
+			</DataSynchronizationContext.Provider>
+		);
+	}
+	return render(page, { wrapper: Room });
 }
 
 function browse(profileId: string) {
@@ -155,6 +159,7 @@ describe('Preview care drafts with two children in a room', () => {
 		localStorage.setItem(STORAGE_KEYS.CARE_LAYOUT, 'true');
 		localStorage.setItem(STORAGE_KEYS.SELECTED_PROFILE_ID, 'ada');
 		replace.mockClear();
+		search = '';
 	});
 
 	afterEach(() => {
@@ -295,6 +300,10 @@ describe('Preview care drafts with two children in a room', () => {
 		expect(mixed.getByText('Potty: Stool')).toBeVisible();
 		expect(mixed.getByText('Ada Disposable')).toBeVisible();
 		const potty = rowWith('Potty: Urine & Stool');
+		expect(potty.getByText('Potty: Urine & Stool')).toHaveClass('sr-only');
+		expect(
+			potty.getByText('Urine & Stool', { selector: '[aria-hidden]' }),
+		).toBeVisible();
 		expect(potty.queryByText('Ada Disposable')).toBeNull();
 		expect(rowWith('Dry').getByText('Ada Disposable')).toBeVisible();
 		// These are display changes only; old room data is left untouched.
@@ -422,9 +431,14 @@ describe('Preview care drafts with two children in a room', () => {
 		expect(store.hasRow(TABLE_IDS.ACTIVE_SESSIONS, 'feeding:mika')).toBe(true);
 	});
 
-	it('uses each breast for one thing at a time', async () => {
+	it('uses each breast for one thing at a time across Feeding and Pumping', async () => {
 		const store = createHousehold();
-		renderInRoom(store, <FeedingPage />);
+		search = 'view=pumping';
+		const { rerender } = renderInRoom(store, <FeedingPage />);
+		const changeView = (view: 'feeding' | 'pumping') => {
+			search = view === 'pumping' ? 'view=pumping' : '';
+			rerender(<FeedingPage />);
+		};
 		const feed = (side: 'Left' | 'Right') =>
 			screen.queryByRole('button', { name: new RegExp(`^${side} Breast`) });
 		const pump = (side: 'left' | 'right') =>
@@ -432,6 +446,7 @@ describe('Preview care drafts with two children in a room', () => {
 
 		// While pumping the left side, only the right one or a bottle can feed.
 		fireEvent.click(await screen.findByTestId('start-pump-left'));
+		changeView('feeding');
 		expect(screen.getByTestId('pump-timer-left')).toBeVisible();
 		expect(feed('Left')).toBeNull();
 		expect(pump('left')).toBeNull();
@@ -450,16 +465,18 @@ describe('Preview care drafts with two children in a room', () => {
 		browse('mika');
 		expect(feed('Right')).toBeDisabled();
 		expect(feed('Right')).toHaveTextContent('Ada is feeding');
-		expect(pump('right')).toBeDisabled();
 		expect(feed('Left')).toBeEnabled();
+		changeView('pumping');
+		expect(pump('right')).toBeDisabled();
 		expect(pump('left')).toBeEnabled();
 
 		// A timer left behind by a removed child doesn't block a side forever.
 		act(() => {
 			store.delRow(TABLE_IDS.PROFILES, 'ada');
 		});
-		expect(feed('Right')).toBeEnabled();
 		expect(pump('right')).toBeEnabled();
+		changeView('feeding');
+		expect(feed('Right')).toBeEnabled();
 	});
 
 	it('preserves a stored cross-owner product in the legacy edit form', async () => {

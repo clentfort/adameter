@@ -9,10 +9,10 @@ duplicate, or reset room data.
 
 | Job                                                 | Friction in the classic UI                                                                                                               | Preview decision                                                                                                                                                                                                                                   |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Log care on a phone                                 | The Feeding and Diaper tabs disappear as you switch children, moving the others. A small initial is the only clue about who is selected. | Five tabs that never move. The top of the page is filled with the selected child's color and says how long ago the last feed and diaper were. A tab the child doesn't use offers the siblings who do.                                              |
+| Log care on a phone                                 | The Feeding and Diaper tabs disappear as you switch children, moving the others. A small initial is the only clue about who is selected. | The primary tabs keep their positions across children. The top of the page is filled with the selected child's color and says how long ago the last feed and diaper were. A tab the child doesn't use offers the siblings who do.                  |
 | Log for the other child, or fix a wrong-child entry | The browsed child is also the implicit write target.                                                                                     | The child stands next to the dialog's title, and Save names it in its color. Switching there doesn't change whose history you're browsing. Editing starts from the saved child; running timers stay with theirs. Pumping belongs to the household. |
 | Recognize what happened                             | Entries look alike until read.                                                                                                           | One colored tile per entry: gold for urine, brown for stool, blue for the potty, L and R for the breasts, teal for a bottle. Tap a row to edit it.                                                                                                 |
-| Explore statistics                                  | Everything is easy to find by scrolling, but care, records and money run into each other.                                                | Still one page with the same figures and charts, now in four colored sections. A bar below the tabs jumps to each from anywhere, and one period applies to all of them.                                                                            |
+| Explore statistics                                  | Everything is easy to find by scrolling, but care, records and money run into each other.                                                | Still one page with the same figures and charts, now in four colored sections. A bar below the tabs jumps to each from anywhere, and one period applies to activity and costs.                                                                     |
 | Buy diapers, or fix a typo                          | A purchase needs a product first, and products belong to a child.                                                                        | Purchases and products belong to the household. Search or create the product while logging the purchase. A product that looks like it was entered twice can be merged in one tap, with undo.                                                       |
 
 ### After trying the first version
@@ -23,17 +23,19 @@ which child a purchase was for. All three are reversed above.
 
 ### After testing on an Android phone
 
-- Feeding and Pumping sit within the same main tab. Pumping is shared, with
-  starts still available from Feeding. Left and right timers sit side by side
+- Feeding and Pumping are separate main tabs. Pumping is shared; when nothing is
+  running, its starts stay off Feeding. Left and right timers sit side by side
   where they fit, with the bottle below. A child who doesn't track feeding can
   switch to one who does without opening an entry form.
 - A mixed diaper/potty entry spells out what went where on separate lines.
-  Potty-only history doesn't show a diaper product, but doesn't change past
-  records.
+  Potty-only entries use a blue tile without a redundant visible “Potty” label
+  or the diaper product; the accessible label still names the potty.
 - The profile header preserves yellow in both themes. Costs come after growth,
   because they're household-wide.
-- An event can be logged for one child or several from the same draft. Each
-  child gets their own event, which can later be edited or deleted separately.
+- New events let you select several children directly, with the browsed child
+  already selected. Each child gets an ordinary independent event. Editing an
+  event, growth measurement or tooth entry uses the same quick child switch as
+  feeding and diaper forms, without changing whose history you're browsing.
 
 ### What we took from Monzo
 

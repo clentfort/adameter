@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
+import type { Event } from '@/types/event';
 import { cn } from 'cn';
 import { fbt } from 'fbtee';
-import { UsersRound, XIcon } from 'lucide-react';
+import { Check, XIcon } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { careChildName } from '@/components/care/care-dialog';
 import styles from '@/components/care/care.module.css';
@@ -13,28 +14,34 @@ import {
 	DialogContent,
 	DialogTitle,
 } from '@/components/ui/dialog';
-import { useAddEventForProfiles } from '@/hooks/use-events';
+import {
+	useAddEventForProfiles,
+	useUpsertEventForProfile,
+} from '@/hooks/use-events';
 import { useProfilesSnapshot } from '@/hooks/use-profile';
 import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
 import { EventFormFields, useEventForm } from './event-form';
 
-export default function PreviewAddEventForm({
+export default function PreviewEventForm({
+	event: original,
 	onClose,
 	title,
 }: {
+	event?: Event;
 	onClose: () => void;
 	title: ReactNode;
 }) {
 	const groupName = useId();
 	const profiles = useProfilesSnapshot();
 	const [activeChildId] = useSelectedProfileId();
-	const [selectedIds, setSelectedIds] = useState(() =>
-		activeChildId ? [activeChildId] : [],
-	);
-	const [multi, setMulti] = useState(false);
+	const [selectedIds, setSelectedIds] = useState(() => {
+		const initialId = original ? original.profileId : activeChildId;
+		return initialId ? [initialId] : [];
+	});
 	const [saveFailed, setSaveFailed] = useState(false);
 	const addEventForProfiles = useAddEventForProfiles();
-	const { form, resolveEventData } = useEventForm();
+	const upsertEventForProfile = useUpsertEventForProfile();
+	const { form, resolveEventData } = useEventForm(original);
 	const {
 		formState: { isSubmitting },
 		handleSubmit,
@@ -60,24 +67,12 @@ export default function PreviewAddEventForm({
 
 	const changeSelection = (id: string, checked: boolean) => {
 		setSaveFailed(false);
-		setSelectedIds((ids) =>
-			!multi
-				? [id]
-				: checked
-					? [...ids, id]
-					: ids.filter((selectedId) => selectedId !== id),
-		);
-	};
-
-	const toggleMode = () => {
-		setSaveFailed(false);
-		if (multi) {
-			const firstAvailable =
-				selectedIds.find((id) => !missingIds.includes(id)) ??
-				profiles.find((profile) => profile.id === activeChildId)?.id;
-			setSelectedIds(firstAvailable ? [firstAvailable] : []);
-		}
-		setMulti(!multi);
+		setSelectedIds((ids) => {
+			if (original) return [id];
+			return checked
+				? [...new Set([...ids, id])]
+				: ids.filter((selectedId) => selectedId !== id);
+		});
 	};
 
 	return (
@@ -106,7 +101,14 @@ export default function PreviewAddEventForm({
 						void handleSubmit(async (values) => {
 							const data = await resolveEventData(values);
 							if (!mounted.current) return;
-							if (addEventForProfiles(data, targets)) onClose();
+							const saved = original
+								? upsertEventForProfile(
+										{ ...original, ...data },
+										targets[0],
+										original.profileId,
+									)
+								: addEventForProfiles(data, targets);
+							if (saved) onClose();
 							else setSaveFailed(true);
 						})(event)
 							.catch((error: unknown) => {
@@ -142,13 +144,13 @@ export default function PreviewAddEventForm({
 					<div className={styles.fields} data-testid="care-dialog-fields">
 						<fieldset className="min-w-0 space-y-2" disabled={isSubmitting}>
 							<legend className="font-medium">
-								{multi ? (
-									<fbt desc="Label for the children receiving copies of the event">
-										Children
-									</fbt>
-								) : (
+								{original ? (
 									<fbt desc="Label for the child who gets the care entry being edited">
 										Child
+									</fbt>
+								) : (
+									<fbt desc="Label for the children receiving copies of the event">
+										Children
 									</fbt>
 								)}
 							</legend>
@@ -165,8 +167,11 @@ export default function PreviewAddEventForm({
 											onChange={(event) =>
 												changeSelection(profile.id, event.target.checked)
 											}
-											type={multi ? 'checkbox' : 'radio'}
+											type={original ? 'radio' : 'checkbox'}
 										/>
+										{!original && selectedIds.includes(profile.id) && (
+											<Check aria-hidden="true" className="size-4 shrink-0" />
+										)}
 										{!selectedIds.includes(profile.id) && (
 											<span
 												aria-hidden="true"
@@ -181,7 +186,7 @@ export default function PreviewAddEventForm({
 										</span>
 									</label>
 								))}
-								{multi &&
+								{!original &&
 									missingIds.map((id) => (
 										<label
 											className={cn(styles.choice, styles.child)}
@@ -198,20 +203,6 @@ export default function PreviewAddEventForm({
 										</label>
 									))}
 							</div>
-							{(profiles.length > 1 || multi) && (
-								<Button
-									aria-pressed={multi}
-									className="h-auto whitespace-normal"
-									onClick={toggleMode}
-									type="button"
-									variant={multi ? 'secondary' : 'outline'}
-								>
-									<UsersRound aria-hidden="true" />
-									<fbt desc="Toggle multiple-child selection when adding an event">
-										Select multiple children
-									</fbt>
-								</Button>
-							)}
 						</fieldset>
 						<fieldset className="min-w-0" disabled={isSubmitting}>
 							<EventFormFields form={form} />

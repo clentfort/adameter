@@ -16,6 +16,8 @@ const growthMeasurementHooks = createEntityHooks<GrowthMeasurement>({
 });
 
 export const useUpsertGrowthMeasurement = growthMeasurementHooks.useUpsert;
+export const useUpsertGrowthMeasurementForProfile =
+	growthMeasurementHooks.useUpsertForProfile;
 export const useRemoveGrowthMeasurement = growthMeasurementHooks.useRemove;
 export const useGrowthMeasurement = growthMeasurementHooks.useOne;
 export const useGrowthMeasurementsSnapshot = growthMeasurementHooks.useSnapshot;

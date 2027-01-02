@@ -14,7 +14,7 @@ export type CareFeature = 'trackDiapers' | 'trackFeeding';
 
 /** Who an entry is saved for. Independent of the child being browsed. */
 export interface CareDraftChild {
-	feature: CareFeature;
+	feature?: CareFeature;
 	id: string;
 	onChange?: (id: string) => void;
 	originalId?: string;
@@ -40,8 +40,9 @@ function ChildChoice({
 }) {
 	const name = useId();
 	const child = profiles.find((profile) => profile.id === draft.id);
+	const { feature, originalId } = draft;
 	const options = profiles.filter(
-		(profile) => profile[draft.feature] || profile.id === draft.originalId,
+		(profile) => !feature || profile[feature] || profile.id === originalId,
 	);
 	const selectable =
 		onChange && options.some((profile) => profile.id !== draft.id);

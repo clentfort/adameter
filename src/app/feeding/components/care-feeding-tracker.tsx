@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { FeedingSession } from '@/types/feeding';
+import type { CareFeedingView } from '../care-feeding-view';
 import type { Breast, FeedingKind } from '../hooks/use-feeding-controls';
 import { cn } from 'cn';
 import { format } from 'date-fns';
@@ -57,10 +58,12 @@ export default function CareFeedingTracker({
 	canStartFeeding,
 	nextBreast,
 	resumableSession,
+	view,
 }: {
 	canStartFeeding: boolean;
 	nextBreast: Breast;
 	resumableSession?: FeedingSession;
+	view: CareFeedingView;
 }) {
 	const {
 		closeDialog,
@@ -152,58 +155,68 @@ export default function CareFeedingTracker({
 		);
 
 	const canStart = canStartFeeding && !feedingInProgress;
+	// Use the Pumping destination while idle; keep concurrent actions at hand
+	// once there is a timer to manage here.
+	const showPumpStarts =
+		view === 'pumping' ||
+		!!(feedingInProgress || pumps.left.pump || pumps.right.pump);
+	const showSides = canStart || showPumpStarts;
+	if (!showSides && !dialog) return null;
+
 	return (
 		<section className={cn(layout.tracker, 'w-full space-y-3')}>
-			<div className={layout.breasts}>
-				{BREASTS.map((side) => {
-					// Keep the column for the side fixed and don't offer a new action
-					// that conflicts with a running feed or pump on it.
-					const { pump, resumable } = pumps[side];
-					return (
-						<div className={layout.side} key={side}>
-							{runningKind === side && renderRunningFeed()}
-							{pump && (
-								<Running
-									endLabel={
-										<fbt desc="Label on a button to end pumping one breast">
-											End Pumping
-										</fbt>
-									}
-									kind={side}
-									label={<PumpSideLabel side={side} />}
-									onEnd={() => endPump(pump)}
-									onEnterTime={() => enterPumpTimeManually(pump)}
-									startTime={pump.startTime}
-									testId={`pump-timer-${side}`}
-								/>
-							)}
-							{canStart && !pump && startButton(side)}
-							{!pump && runningKind !== side && (
-								<button
-									className={cn(styles.action, styles.quiet, styles[side])}
-									data-testid={`start-pump-${side}`}
-									disabled={!!siblings[side]}
-									onClick={() => startOrResumePump(side)}
-									type="button"
-								>
-									<span className="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
-										<Droplet aria-hidden="true" className="size-4 shrink-0" />
-										<PumpSideLabel side={side} />
-									</span>
-									{siblingHint(side)}
-									{resumable && !siblings[side] && (
-										<small>
-											<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
-												Resume
+			{showSides && (
+				<div className={layout.breasts}>
+					{BREASTS.map((side) => {
+						// Keep the column for the side fixed and don't offer a new action
+						// that conflicts with a running feed or pump on it.
+						const { pump, resumable } = pumps[side];
+						return (
+							<div className={layout.side} key={side}>
+								{runningKind === side && renderRunningFeed()}
+								{pump && (
+									<Running
+										endLabel={
+											<fbt desc="Label on a button to end pumping one breast">
+												End Pumping
 											</fbt>
-										</small>
-									)}
-								</button>
-							)}
-						</div>
-					);
-				})}
-			</div>
+										}
+										kind={side}
+										label={<PumpSideLabel side={side} />}
+										onEnd={() => endPump(pump)}
+										onEnterTime={() => enterPumpTimeManually(pump)}
+										startTime={pump.startTime}
+										testId={`pump-timer-${side}`}
+									/>
+								)}
+								{canStart && !pump && startButton(side)}
+								{showPumpStarts && !pump && runningKind !== side && (
+									<button
+										className={cn(styles.action, styles.quiet, styles[side])}
+										data-testid={`start-pump-${side}`}
+										disabled={!!siblings[side]}
+										onClick={() => startOrResumePump(side)}
+										type="button"
+									>
+										<span className="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+											<Droplet aria-hidden="true" className="size-4 shrink-0" />
+											<PumpSideLabel side={side} />
+										</span>
+										{siblingHint(side)}
+										{resumable && !siblings[side] && (
+											<small>
+												<fbt desc="Badge on a button that tells the user that they can resume the last feeding session">
+													Resume
+												</fbt>
+											</small>
+										)}
+									</button>
+								)}
+							</div>
+						);
+					})}
+				</div>
+			)}
 			{runningKind === 'bottle' && renderRunningFeed()}
 			{canStart && startButton('bottle')}
 

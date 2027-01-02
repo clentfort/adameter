@@ -23,6 +23,22 @@
 .nav {
 	background-color: var(--care-page);
 	border-bottom: 1px solid var(--care-line);
+	container-type: inline-size;
+}
+
+.links {
+	display: grid;
+	grid-auto-columns: minmax(0, auto);
+	grid-auto-flow: column;
+}
+
+/* Give longer labels room within a single row. At larger font sizes or on
+   narrow screens, reflow the links in place rather than clipping the labels. */
+@container (inline-size < 22rem) {
+	.links {
+		grid-auto-flow: row;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
 }
 
 .tab {
@@ -33,7 +49,6 @@
 .tab[aria-current='page'] {
 	border-bottom-color: var(--section, var(--foreground));
 	color: var(--section, var(--foreground));
-	font-weight: 700;
 }
 
 .tab:focus-visible {

@@ -10,10 +10,11 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { useEvent, useRemoveEvent, useUpsertEvent } from '@/hooks/use-events';
+import { useCareLayout } from '@/hooks/use-care-layout';
+import { useEvent, useRemoveEvent } from '@/hooks/use-events';
 import { useHistoryDialog } from '@/hooks/use-history-dialog';
 import { useEventsByDate } from '@/hooks/use-tinybase-indexes';
-import AddEventDialog from './event-form';
+import EventEntryDialog from './event-entry-dialog';
 
 function buildEventHistoryUrl(
 	basePath: '/feeding' | '/diaper',
@@ -36,7 +37,7 @@ function EventListItem({
 }: {
 	eventId: string;
 	onDelete: (id: string) => void;
-	onEdit: (eventId: string) => void;
+	onEdit: (event: Event) => void;
 }) {
 	const event = useEvent(eventId);
 	const router = useRouter();
@@ -105,7 +106,7 @@ function EventListItem({
 				longitude: event.locationLongitude,
 			}}
 			onDelete={() => onDelete(event.id)}
-			onEdit={() => onEdit(event.id)}
+			onEdit={() => onEdit(event)}
 		>
 			{event.notes && (
 				<Markdown className="text-sm text-muted-foreground">
@@ -124,13 +125,13 @@ function EventListItem({
 }
 
 export default function EventsList() {
-	const { close, confirmDelete, dialog, edit } = useHistoryDialog();
+	const [preview] = useCareLayout();
+	const { close, confirmDelete, dialog, edit } = useHistoryDialog<Event>();
 	const removeEvent = useRemoveEvent();
-	const upsertEvent = useUpsertEvent();
 	const { dateKeys, indexId } = useEventsByDate();
-	const eventToEdit = useEvent(
-		dialog.type === 'edit' ? dialog.entry : undefined,
-	);
+	const draft = dialog.type === 'edit' ? dialog.entry : undefined;
+	const latestEvent = useEvent(preview ? undefined : draft?.id);
+	const eventToEdit = preview ? draft : latestEvent;
 
 	const searchParams = useSearchParams();
 	const from = searchParams.get('from');
@@ -160,10 +161,9 @@ export default function EventsList() {
 				/>
 			)}
 			{eventToEdit && (
-				<AddEventDialog
+				<EventEntryDialog
 					event={eventToEdit}
 					onClose={close}
-					onSave={upsertEvent}
 					title={
 						<fbt desc="Title of the dialog to edit an event">
 							Edit Event Entry

@@ -8,9 +8,13 @@ import TeethingProgress from './teething-progress';
 
 interface TeethingDialogProps {
 	onClose: () => void;
+	preview?: boolean;
 }
 
-export default function TeethingDialog({ onClose }: TeethingDialogProps) {
+export default function TeethingDialog({
+	onClose,
+	preview,
+}: TeethingDialogProps) {
 	return (
 		<Dialog onOpenChange={(open) => !open && onClose()} open={true}>
 			<DialogContent className="sm:max-w-[500px]">
@@ -21,7 +25,7 @@ export default function TeethingDialog({ onClose }: TeethingDialogProps) {
 						</fbt>
 					</DialogTitle>
 				</DialogHeader>
-				<TeethingProgress />
+				<TeethingProgress preview={preview} />
 			</DialogContent>
 		</Dialog>
 	);

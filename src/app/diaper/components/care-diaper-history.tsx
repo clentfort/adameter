@@ -169,7 +169,14 @@ function Entry({
 				) : inDiaper ? (
 					diaperContents
 				) : inPotty ? (
-					<PottyContents change={change} />
+					<>
+						<span className="sr-only">
+							<PottyContents change={change} />
+						</span>
+						<span aria-hidden="true">
+							<Contents stool={change.pottyStool} urine={change.pottyUrine} />
+						</span>
+					</>
 				) : (
 					<fbt desc="Dry diaper">Dry</fbt>
 				)

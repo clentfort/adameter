@@ -5,7 +5,7 @@ import { PRODUCTION_BASE_URL } from './helpers/servers';
 test.use({ viewport: { height: 680, width: 320 } });
 
 const preview = 'New layout preview';
-const nav = ['Feeding', 'Diaper', 'Growth', 'Events', 'Statistics'];
+const nav = ['Feeding', 'Pumping', 'Diaper', 'Growth', 'Events', 'Statistics'];
 
 test('keeps destinations still across children and lets this device switch back', async ({
 	page,
@@ -56,6 +56,20 @@ test('keeps destinations still across children and lets this device switch back'
 	await page.reload();
 	await expect(page.getByRole('button', { name: 'Mika' })).toBeVisible();
 	await expect(page).toHaveURL(/\/feeding$/);
+	await expect(page.getByTestId('start-pump-left')).toHaveCount(0);
+	await expect(page.getByRole('tablist')).toHaveCount(0);
+
+	const pumping = menu.getByRole('link', { exact: true, name: 'Pumping' });
+	await pumping.click();
+	await expect(page).toHaveURL(/\/feeding\?view=pumping$/);
+	await expect(pumping).toHaveAttribute('aria-current', 'page');
+	await expect(
+		menu.getByRole('link', { exact: true, name: 'Feeding' }),
+	).not.toHaveAttribute('aria-current', 'page');
+	await expect(page.getByTestId('start-pump-left')).toBeVisible();
+	await page.goBack();
+	await expect(page).toHaveURL(/\/feeding$/);
+	await expect(page.getByTestId('start-pump-left')).toHaveCount(0);
 
 	await menu.getByRole('link', { exact: true, name: 'Diaper' }).click();
 	await expect(page).toHaveURL(/\/diaper$/);
@@ -66,6 +80,29 @@ test('keeps destinations still across children and lets this device switch back'
 	await page.goto('/diaper');
 	await expect(page.getByTestId('quick-urine-button')).toBeVisible();
 	await expect(menu).toHaveCount(0);
+});
+
+test('keeps statistics jumps below the two-row navigation on narrow screens', async ({
+	page,
+}) => {
+	await page.addInitScript(() =>
+		localStorage.setItem('adameter-care-layout', 'true'),
+	);
+	await page.goto('/statistics');
+	const menu = page.getByTestId('care-navigation');
+	const jumps = page.getByRole('navigation', { name: 'Statistics sections' });
+	await expect(jumps).toBeVisible();
+	const menuHeight = (await menu.boundingBox())!.height;
+	expect(menuHeight).toBeGreaterThan(100);
+	await expect(jumps).toHaveCSS('top', `${Math.ceil(menuHeight)}px`);
+	await page.setViewportSize({ height: 680, width: 420 });
+	await expect
+		.poll(async () => (await menu.boundingBox())!.height)
+		.toBeLessThan(80);
+	await expect(jumps).toHaveCSS(
+		'top',
+		`${Math.ceil((await menu.boundingBox())!.height)}px`,
+	);
 });
 
 test('loads preview scripts only after opt-in and keeps the uncached classic route usable offline', async ({
@@ -101,6 +138,13 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 	await page.getByRole('button', { name: 'Add Entry' }).click();
 	await expect(page.getByRole('dialog')).toBeVisible();
 	await expect(page.getByTestId('care-dialog-fields')).toHaveCount(0);
+	await page.goto(`${PRODUCTION_BASE_URL}/feeding?view=pumping`);
+	await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
+	await expect(page.getByTestId('care-navigation')).toHaveCount(0);
+	await page.goto(`${PRODUCTION_BASE_URL}/growth`);
+	await page.getByTestId('growth-button').click();
+	await expect(page.getByTestId('save-button')).toBeVisible();
+	await expect(page.getByTestId('care-dialog-fields')).toHaveCount(0);
 
 	const previewCode =
 		/care-navigation|care-statistics|care-dialog-fields|diaper-lookalike/;
@@ -133,8 +177,17 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 		.poll(async () => (await downloadedScripts()).includes('care-navigation'))
 		.toBe(true);
 
-	// Opted-in header has been visited, but these two preview screens have not.
+	// Opted-in header has been visited, but these preview screens have not.
 	await context.setOffline(true);
+	await page.goto(`${PRODUCTION_BASE_URL}/feeding?view=pumping`);
+	await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
+	await expect(
+		page.getByRole('heading', { name: 'Household pumping history' }),
+	).toHaveCount(0);
+	await page.goto(`${PRODUCTION_BASE_URL}/growth`);
+	await page.getByTestId('growth-button').click();
+	await expect(page.getByTestId('save-button')).toBeVisible();
+	await expect(page.getByTestId('care-dialog-fields')).toHaveCount(0);
 	await page.goto(`${PRODUCTION_BASE_URL}/events`);
 	await page.getByRole('button', { name: 'Add Entry' }).click();
 	await expect(page.getByRole('dialog')).toBeVisible();
@@ -146,6 +199,9 @@ test('loads preview scripts only after opt-in and keeps the uncached classic rou
 
 	await page.reload();
 	await expect(page.getByTestId('care-statistics')).toBeVisible();
+	await page.goto(`${PRODUCTION_BASE_URL}/growth`);
+	await page.getByTestId('growth-button').click();
+	await expect(page.getByTestId('care-dialog-fields')).toBeVisible();
 	await page.goto(`${PRODUCTION_BASE_URL}/events`);
 	await page.getByRole('button', { name: 'Add Entry' }).click();
 	await expect(page.getByTestId('care-dialog-fields')).toBeVisible();

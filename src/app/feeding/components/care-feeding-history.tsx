@@ -33,6 +33,7 @@ import { getFeedingTimerRowId } from '@/types/active-session';
 import { getFeedingDurationInSeconds } from '@/types/feeding';
 import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import { formatEntryTime } from '@/utils/format-history-date';
+import { careFeedingHref } from '../care-feeding-view';
 import { useBottleAmount } from '../hooks/use-bottle-amount';
 import { CareFeedingForm, CarePumpingForm } from './care-feeding-forms';
 
@@ -261,6 +262,7 @@ export function CarePumpingHistory() {
 		<div className={styles.history}>
 			<HistoryFilterIndicator
 				{...historyFilterIndicatorProps}
+				baseUrl={careFeedingHref('pumping')}
 				color={null}
 				eventTitle={null}
 			/>

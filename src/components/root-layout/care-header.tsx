@@ -8,8 +8,12 @@ import { fbs } from 'fbtee';
 import { ChevronDown, Settings } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+	careFeedingHref,
+	getCareFeedingView,
+} from '@/app/feeding/care-feeding-view';
 import care from '@/components/care/care.module.css';
 import { childColor } from '@/components/care/child-color';
 import {
@@ -30,11 +34,55 @@ import { formatDurationAbbreviated } from '@/utils/format-duration-abbreviated';
 import styles from './care-header.module.css';
 import { pages } from './navigation-pages';
 
+const PUMPING_HREF = careFeedingHref('pumping');
+
 const TAB_TONES: Record<string, string> = {
 	'/diaper': care.diapers,
 	'/feeding': care.feeding,
 	'/growth': care.growth,
+	[PUMPING_HREF]: care.feeding,
 };
+
+const carePages = pages.flatMap<(typeof pages)[number]>(
+	({ icon, label, path }) => {
+		if (path === '/feeding') {
+			return [
+				{
+					icon,
+					label: () => (
+						<fbt desc="Preview navigation label for tracking breast and bottle feeds">
+							Feeding
+						</fbt>
+					),
+					path,
+				},
+				{
+					icon: '💧',
+					label: () => (
+						<fbt desc="Tab for the household's pumping timers and history">
+							Pumping
+						</fbt>
+					),
+					path: PUMPING_HREF,
+				},
+			];
+		}
+		if (path === '/statistics') {
+			return [
+				{
+					icon,
+					label: () => (
+						<fbt desc="Short preview navigation label for the child statistics overview">
+							Statistics
+						</fbt>
+					),
+					path,
+				},
+			];
+		}
+		return [{ icon, label, path }];
+	},
+);
 
 function ChildPicker({
 	onChange,
@@ -198,9 +246,86 @@ function DiapersToday() {
 	);
 }
 
-export default function CareHeader() {
+function CareNavigation() {
 	const pathname = usePathname();
+	const searchParams = useSearchParams();
 	const { locale } = useLanguage();
+	const navRef = useRef<HTMLElement>(null);
+
+	useLayoutEffect(() => {
+		const nav = navRef.current;
+		const main = nav?.closest('main');
+		if (!nav || !main) return;
+
+		// Sticky content below the navigation follows its reflowed height.
+		const updateHeight = () =>
+			main.style.setProperty(
+				'--care-nav-height',
+				`${nav.getBoundingClientRect().height}px`,
+			);
+		updateHeight();
+		const observer =
+			typeof ResizeObserver === 'undefined'
+				? undefined
+				: new ResizeObserver(updateHeight);
+		observer?.observe(nav, { box: 'border-box' });
+		return () => {
+			observer?.disconnect();
+			main.style.removeProperty('--care-nav-height');
+		};
+	}, []);
+
+	const feedingParams = pathname === '/feeding' ? searchParams : undefined;
+	const currentPath = feedingParams
+		? careFeedingHref(getCareFeedingView(feedingParams))
+		: pathname;
+
+	return (
+		<nav
+			aria-label={fbs(
+				'Main navigation',
+				'Accessible label for the primary care navigation',
+			)}
+			className={cn(styles.nav, 'sticky top-0 z-30 w-full px-1')}
+			data-testid="care-navigation"
+			lang={locale}
+			ref={navRef}
+		>
+			<div className={styles.links}>
+				{carePages.map(({ icon, label, path }) => {
+					const href =
+						path === PUMPING_HREF
+							? careFeedingHref('pumping', feedingParams)
+							: path === '/feeding'
+								? careFeedingHref('feeding', feedingParams)
+								: path;
+					return (
+						<Link
+							aria-current={currentPath === path ? 'page' : undefined}
+							className={cn(
+								styles.tab,
+								TAB_TONES[path],
+								'flex min-h-15 min-w-0 flex-col items-center justify-center gap-1 px-0.5 pt-2 pb-1.5 text-center text-xs leading-tight font-semibold',
+							)}
+							href={href}
+							key={path}
+							prefetch={path === PUMPING_HREF ? false : undefined}
+						>
+							<span aria-hidden="true" className="text-xl leading-none">
+								{icon}
+							</span>
+							<span className="max-w-full hyphens-auto wrap-anywhere">
+								{label()}
+							</span>
+						</Link>
+					);
+				})}
+			</div>
+		</nav>
+	);
+}
+
+export default function CareHeader() {
 	const profiles = useProfilesSnapshot();
 	const [profileId, setProfileId] = useSelectedProfileId();
 	const profile = profiles.find(({ id }) => id === profileId);
@@ -263,48 +388,7 @@ export default function CareHeader() {
 					{profile?.trackDiapers && !profile.trackFeeding && <DiapersToday />}
 				</div>
 			</header>
-			<nav
-				aria-label={fbs(
-					'Main navigation',
-					'Accessible label for the primary care navigation',
-				)}
-				className={cn(
-					styles.nav,
-					'sticky top-0 z-30 grid w-full grid-cols-5 px-1',
-				)}
-				data-testid="care-navigation"
-				lang={locale}
-			>
-				{pages.map(({ icon, label, path }) => (
-					<Link
-						aria-current={pathname === path ? 'page' : undefined}
-						className={cn(
-							styles.tab,
-							TAB_TONES[path],
-							'flex min-h-15 min-w-0 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-center text-xs leading-tight font-medium',
-						)}
-						href={path}
-						key={path}
-					>
-						<span aria-hidden="true" className="text-xl leading-none">
-							{icon}
-						</span>
-						<span className="max-w-full hyphens-auto wrap-anywhere">
-							{path === '/feeding' ? (
-								<fbt desc="Preview navigation label for tracking breast and bottle feeds">
-									Feeding
-								</fbt>
-							) : path === '/statistics' ? (
-								<fbt desc="Short preview navigation label for the child statistics overview">
-									Statistics
-								</fbt>
-							) : (
-								label()
-							)}
-						</span>
-					</Link>
-				))}
-			</nav>
+			<CareNavigation />
 		</>
 	);
 }

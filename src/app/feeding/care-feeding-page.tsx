@@ -1,12 +1,12 @@
 import type { Profile } from '@/types/profile';
+import type { CareFeedingView } from './care-feeding-view';
 import { cn } from 'cn';
-import { fbs } from 'fbtee';
-import { useId, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useId, useRef, useState } from 'react';
 import { careChildName } from '@/components/care/care-dialog';
 import { CareHistoryHeader } from '@/components/care/care-sections';
 import styles from '@/components/care/care.module.css';
 import { childColor } from '@/components/care/child-color';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
 	useLatestFeedingSessionRecord,
 	useUpsertFeedingSessionForProfile,
@@ -15,6 +15,7 @@ import { useHistoryRangeParams } from '@/hooks/use-history-range';
 import { useProfile, useProfilesSnapshot } from '@/hooks/use-profile';
 import { useUpsertPumpingSession } from '@/hooks/use-pumping-sessions';
 import { useSelectedProfileId } from '@/hooks/use-selected-profile-id';
+import { getCareFeedingView } from './care-feeding-view';
 import {
 	CareFeedingForm,
 	CarePumpingForm,
@@ -28,6 +29,14 @@ import { useNextBreast } from './hooks/use-next-breast';
 import { useResumableSession } from './hooks/use-resumable-session';
 
 export default function CareFeedingPage() {
+	const view = getCareFeedingView(useSearchParams());
+	// Close local drafts on view changes; the timers themselves stay in TinyBase.
+	return <CareFeedingViewContent key={view} view={view} />;
+}
+
+function CareFeedingViewContent({ view }: { view: CareFeedingView }) {
+	const contentRef = useRef<HTMLDivElement>(null);
+	const isPumping = view === 'pumping';
 	const [child] = useProfile();
 	const [draftId, setDraftId] = useState<string>();
 	const [addingPump, setAddingPump] = useState(false);
@@ -40,87 +49,57 @@ export default function CareFeedingPage() {
 	const enabled = child?.trackFeeding === true;
 
 	return (
-		<>
-			<Tabs className="w-full min-w-0 gap-4" defaultValue="feeding">
-				<TabsList
-					aria-label={String(
-						fbs(
-							'Feeding and pumping',
-							'Accessible label for the tabs within the feeding and pumping page',
-						),
-					)}
-					className="w-full rounded-xl bg-(--care-surface) group-data-horizontal/tabs:h-auto"
-				>
-					<TabsTrigger
-						className="h-auto min-h-11 min-w-0 rounded-lg wrap-anywhere whitespace-normal"
-						value="feeding"
-					>
-						<fbt desc="Tab for feeding timers and the selected child's feeding history">
-							Feeding
-						</fbt>
-					</TabsTrigger>
-					<TabsTrigger
-						className="h-auto min-h-11 min-w-0 rounded-lg wrap-anywhere whitespace-normal"
-						value="pumping"
-					>
-						<fbt desc="Tab for the household's pumping timers and history">
-							Pumping
-						</fbt>
-					</TabsTrigger>
-				</TabsList>
-				<TabsContent
-					className="min-w-0 space-y-7 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-					value="feeding"
-				>
-					<div className="space-y-3">
-						{!enabled && <FeedingUnavailable child={child} />}
-						<CareFeedingTracker
-							canStartFeeding={enabled}
-							nextBreast={nextBreast}
-							resumableSession={resumableSession}
-						/>
-					</div>
-					<CareFeedingHistory enabled={enabled}>
-						{enabled && (
-							<CareHistoryHeader
-								from={from}
-								onAdd={() => setDraftId(child.id)}
-								setRange={setRange}
-								title={
-									<fbt desc="Descedingly ordered history of events (i.e. diaper changes or feeding sessions)">
-										History
-									</fbt>
-								}
-								to={to}
-							/>
-						)}
-					</CareFeedingHistory>
-				</TabsContent>
-				<TabsContent
-					className="min-w-0 space-y-7 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-					value="pumping"
-				>
-					<CareFeedingTracker
-						canStartFeeding={false}
-						nextBreast={nextBreast}
-						resumableSession={resumableSession}
+		<div
+			className="w-full min-w-0 space-y-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+			ref={contentRef}
+			tabIndex={-1}
+		>
+			<div className="space-y-3">
+				{!isPumping && !enabled && (
+					<FeedingUnavailable
+						child={child}
+						onSwitch={() => contentRef.current?.focus()}
 					/>
-					<section className="space-y-1">
+				)}
+				<CareFeedingTracker
+					canStartFeeding={!isPumping && enabled}
+					nextBreast={nextBreast}
+					resumableSession={resumableSession}
+					view={view}
+				/>
+			</div>
+			{isPumping ? (
+				<section className="space-y-1">
+					<CareHistoryHeader
+						from={from}
+						onAdd={() => setAddingPump(true)}
+						setRange={setRange}
+						title={
+							<fbt desc="Heading above the pumping sessions shared by the household, independent of the selected child">
+								Household pumping history
+							</fbt>
+						}
+						to={to}
+					/>
+					<CarePumpingHistory />
+				</section>
+			) : (
+				<CareFeedingHistory enabled={enabled}>
+					{enabled && (
 						<CareHistoryHeader
 							from={from}
-							onAdd={() => setAddingPump(true)}
+							onAdd={() => setDraftId(child.id)}
 							setRange={setRange}
 							title={
-								<fbt desc="Heading above the pumping sessions shared by the household, independent of the selected child">
-									Household pumping history
+								<fbt desc="Descedingly ordered history of events (i.e. diaper changes or feeding sessions)">
+									History
 								</fbt>
 							}
 							to={to}
 						/>
-						<CarePumpingHistory />
-					</section>
-				</TabsContent>
-			</Tabs>
+					)}
+				</CareFeedingHistory>
+			)}
 			{draftId && (
 				<CareFeedingForm
 					defaultType={latestFeeding?.type ?? 'breast'}
@@ -135,11 +114,17 @@ export default function CareFeedingPage() {
 					onSave={upsertPumping}
 				/>
 			)}
-		</>
+		</div>
 	);
 }
 
-function FeedingUnavailable({ child }: { child: Profile | null }) {
+function FeedingUnavailable({
+	child,
+	onSwitch,
+}: {
+	child: Profile | null;
+	onSwitch: () => void;
+}) {
 	const titleId = useId();
 	const profiles = useProfilesSnapshot();
 	const [, selectProfile] = useSelectedProfileId();
@@ -170,12 +155,10 @@ function FeedingUnavailable({ child }: { child: Profile | null }) {
 							'min-h-12 w-full rounded-xl px-4 py-2 font-semibold wrap-anywhere',
 						)}
 						key={profile.id}
-						onClick={(event) => {
-							// This switch button disappears when the new child is selected.
-							const panel =
-								event.currentTarget.closest<HTMLElement>('[role="tabpanel"]');
+						onClick={() => {
 							selectProfile(profile.id);
-							panel?.focus();
+							// The switch button disappears when the new child is selected.
+							onSwitch();
 						}}
 						style={childColor(profile.color)}
 						type="button"

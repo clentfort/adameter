@@ -98,7 +98,7 @@ describe('Add event', () => {
 	it('preserves the Classic dialog and saves for the browsed child', async () => {
 		const { store, user } = await openEventDialog({ preview: false });
 		expect(
-			screen.queryByRole('radio', { name: 'Mika' }),
+			screen.queryByRole('checkbox', { name: 'Mika' }),
 		).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Cancel' })).toBeVisible();
 		await user.type(screen.getByRole('textbox', { name: 'Title' }), 'Teething');
@@ -110,15 +110,19 @@ describe('Add event', () => {
 		);
 	});
 
-	it('defaults to the current child, switches with one click, and keeps the named action outside the scrolling fields', async () => {
+	it('defaults to the current child, allows selecting another, and pins the named Save action', async () => {
 		const { store, user } = await openEventDialog();
-		expect(screen.getByRole('radio', { name: 'Mika' })).toBeChecked();
+		expect(screen.getByRole('checkbox', { name: 'Mika' })).toBeChecked();
 		expect(screen.getByRole('button', { name: 'Save for Mika' })).toBeEnabled();
 		await user.type(
 			screen.getByRole('textbox', { name: 'Title' }),
 			'Vaccination',
 		);
-		await user.click(screen.getByRole('radio', { name: 'Ada' }));
+		await user.click(screen.getByRole('checkbox', { name: 'Ada' }));
+		expect(
+			screen.getByRole('button', { name: 'Save for 2 children' }),
+		).toBeEnabled();
+		await user.click(screen.getByRole('checkbox', { name: 'Mika' }));
 		const save = screen.getByRole('button', { name: 'Save for Ada' });
 		expect(screen.getByTestId('care-dialog-fields')).not.toContainElement(save);
 		await user.click(save);
@@ -134,9 +138,6 @@ describe('Add event', () => {
 		const { store, user } = await openEventDialog();
 		const columns = vi.fn(() => store.getRowIds(TABLE_IDS.EVENTS));
 		store.addTableListener(TABLE_IDS.EVENTS, columns);
-		await user.click(
-			screen.getByRole('button', { name: 'Select multiple children' }),
-		);
 		expect(screen.getByRole('checkbox', { name: 'Mika' })).toBeChecked();
 		await user.click(screen.getByRole('checkbox', { name: 'Mika' }));
 		expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
@@ -187,10 +188,14 @@ describe('Add event', () => {
 		expect(screen.getAllByTestId('event-entry')).toHaveLength(1);
 		fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
 		await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
-		const title = screen.getByRole('textbox', { name: 'Title' });
+		const edit = within(
+			await screen.findByRole('dialog', { name: 'Edit Event Entry' }),
+		);
+		expect(edit.getByRole('radio', { name: 'Mika' })).toBeChecked();
+		const title = edit.getByRole('textbox', { name: 'Title' });
 		await user.clear(title);
 		await user.type(title, 'Edited trip');
-		await user.click(screen.getByRole('button', { name: 'Save' }));
+		await user.click(edit.getByRole('button', { name: 'Save for Mika' }));
 		expect(await screen.findByText('Edited trip')).toBeVisible();
 		expect(store.getRow(TABLE_IDS.EVENTS, adaEvent)).toEqual(original);
 
@@ -203,6 +208,26 @@ describe('Add event', () => {
 		);
 		expect(store.getRowIds(TABLE_IDS.EVENTS)).toEqual([adaEvent]);
 		expect(store.getRow(TABLE_IDS.EVENTS, adaEvent)).toEqual(original);
+	});
+
+	it('corrects the child on an existing event without creating another entry', async () => {
+		const { store, user } = await openEventDialog();
+		await user.type(screen.getByRole('textbox', { name: 'Title' }), 'Teething');
+		await user.click(screen.getByRole('button', { name: 'Save for Mika' }));
+		await screen.findByTestId('event-entry');
+		const [id] = store.getRowIds(TABLE_IDS.EVENTS);
+		fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+		await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
+		const edit = within(
+			await screen.findByRole('dialog', { name: 'Edit Event Entry' }),
+		);
+		await user.click(edit.getByRole('radio', { name: 'Ada' }));
+		await user.click(edit.getByRole('button', { name: 'Save for Ada' }));
+		await waitFor(() =>
+			expect(store.getCell(TABLE_IDS.EVENTS, id, 'profileId')).toBe('ada'),
+		);
+		expect(store.getRowIds(TABLE_IDS.EVENTS)).toEqual([id]);
+		expect(localStorage.getItem(STORAGE_KEYS.SELECTED_PROFILE_ID)).toBe('mika');
 	});
 
 	it('does not retarget, duplicate, or dismiss an event while location is pending', async () => {
@@ -240,9 +265,6 @@ describe('Add event', () => {
 	it('keeps the draft and saves nothing if a selected child disappears during location lookup', async () => {
 		const location = deferLocation();
 		const { store, user } = await openEventDialog({ locationTracking: true });
-		await user.click(
-			screen.getByRole('button', { name: 'Select multiple children' }),
-		);
 		await user.click(screen.getByRole('checkbox', { name: 'Ada' }));
 		await user.type(
 			screen.getByRole('textbox', { name: 'Title' }),

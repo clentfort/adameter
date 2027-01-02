@@ -3,6 +3,7 @@
 import type { GrowthMeasurement } from '@/types/growth';
 import type { Tooth } from '@/types/teething';
 import { fbs, fbt } from 'fbtee';
+import { Suspense } from 'react';
 import DeleteEntryDialog from '@/components/delete-entry-dialog';
 import HistoryEntryCard from '@/components/history-entry-card';
 import Markdown from '@/components/markdown';
@@ -23,6 +24,10 @@ import {
 } from '../hooks/use-growth-timeline';
 import { clearToothEruption, getToothName } from '../utils/teething';
 import MeasurementForm from './growth-form';
+import {
+	LazyCareGrowthForm,
+	LazyCareTeethingForm,
+} from './lazy-care-growth-forms';
 import TeethingForm from './teething-form';
 
 interface GrowthHistoryEntryProps {
@@ -168,7 +173,11 @@ function TeethingHistoryEntry({
 	);
 }
 
-export default function IndexedGrowthHistoryList() {
+export default function IndexedGrowthHistoryList({
+	preview = false,
+}: {
+	preview?: boolean;
+}) {
 	const { close, confirmDelete, dialog, edit } = useHistoryDialog<
 		| { type: 'measurement'; value: GrowthMeasurement }
 		| { type: 'tooth'; value: Tooth }
@@ -179,30 +188,41 @@ export default function IndexedGrowthHistoryList() {
 
 	const allDateKeys = useGrowthTimelineDateKeys();
 
-	if (allDateKeys.length === 0) {
-		return (
-			<p className="text-muted-foreground text-center py-4">
-				<fbt desc="Empty state message when no growth history is recorded">
-					No history recorded yet.
-				</fbt>
-			</p>
-		);
-	}
+	const emptyHistory = (
+		<p className="text-muted-foreground text-center py-4">
+			<fbt desc="Empty state message when no growth history is recorded">
+				No history recorded yet.
+			</fbt>
+		</p>
+	);
+	if (!preview && allDateKeys.length === 0) return emptyHistory;
+
+	const editTitle = (
+		<fbt desc="Title for dialog to edit a growth measurement">
+			Edit Growth Entry
+		</fbt>
+	);
 
 	return (
 		<>
-			<div className="space-y-6">
-				{allDateKeys.map((dateKey) => (
-					<DateSection
-						dateKey={dateKey}
-						key={dateKey}
-						onMeasurementDelete={confirmDelete}
-						onMeasurementEdit={(value) => edit({ type: 'measurement', value })}
-						onToothDelete={(tooth) => upsertTooth(clearToothEruption(tooth))}
-						onToothEdit={(value) => edit({ type: 'tooth', value })}
-					/>
-				))}
-			</div>
+			{allDateKeys.length === 0 ? (
+				emptyHistory
+			) : (
+				<div className="space-y-6">
+					{allDateKeys.map((dateKey) => (
+						<DateSection
+							dateKey={dateKey}
+							key={dateKey}
+							onMeasurementDelete={confirmDelete}
+							onMeasurementEdit={(value) =>
+								edit({ type: 'measurement', value })
+							}
+							onToothDelete={(tooth) => upsertTooth(clearToothEruption(tooth))}
+							onToothEdit={(value) => edit({ type: 'tooth', value })}
+						/>
+					))}
+				</div>
+			)}
 
 			{dialog.type === 'delete' && (
 				<DeleteEntryDialog
@@ -211,25 +231,36 @@ export default function IndexedGrowthHistoryList() {
 					onDelete={removeGrowthMeasurement}
 				/>
 			)}
-			{dialog.type === 'edit' && dialog.entry.type === 'measurement' && (
-				<MeasurementForm
-					measurement={dialog.entry.value}
-					onClose={close}
-					onSave={upsertGrowthMeasurement}
-					title={
-						<fbt desc="Title for dialog to edit a growth measurement">
-							Edit Growth Entry
-						</fbt>
-					}
-				/>
-			)}
-			{dialog.type === 'edit' && dialog.entry.type === 'tooth' && (
-				<TeethingForm
-					onClose={close}
-					onSave={upsertTooth}
-					tooth={dialog.entry.value}
-				/>
-			)}
+			{dialog.type === 'edit' &&
+				(preview ? (
+					<Suspense fallback={null}>
+						{dialog.entry.type === 'measurement' ? (
+							<LazyCareGrowthForm
+								measurement={dialog.entry.value}
+								onClose={close}
+								title={editTitle}
+							/>
+						) : (
+							<LazyCareTeethingForm
+								onClose={close}
+								tooth={dialog.entry.value}
+							/>
+						)}
+					</Suspense>
+				) : dialog.entry.type === 'measurement' ? (
+					<MeasurementForm
+						measurement={dialog.entry.value}
+						onClose={close}
+						onSave={upsertGrowthMeasurement}
+						title={editTitle}
+					/>
+				) : (
+					<TeethingForm
+						onClose={close}
+						onSave={upsertTooth}
+						tooth={dialog.entry.value}
+					/>
+				))}
 		</>
 	);
 }

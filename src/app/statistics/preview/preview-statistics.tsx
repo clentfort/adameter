@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { cn } from 'cn';
 import { fbs } from 'fbtee';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import care from '@/components/care/care.module.css';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDiaperChangesSnapshot } from '@/hooks/use-diaper-changes';
@@ -306,6 +306,7 @@ function sectionTitle(id: SectionId) {
 
 /** Stays below the navigation, so every section is one tap from anywhere. */
 function SectionIndex({ ids }: { ids: SectionId[] }) {
+	const index = useRef<HTMLElement>(null);
 	const [active, setActive] = useState<SectionId | undefined>(ids[0]);
 	const key = ids.join();
 
@@ -314,8 +315,9 @@ function SectionIndex({ ids }: { ids: SectionId[] }) {
 			.split(',')
 			.flatMap((id) => document.getElementById(id) ?? []);
 		const update = () => {
+			const bottom = index.current?.getBoundingClientRect().bottom ?? 124;
 			const current = elements.findLast(
-				(element) => element.getBoundingClientRect().top < 160,
+				(element) => element.getBoundingClientRect().top < bottom + 32,
 			);
 			setActive((current ?? elements[0])?.id as SectionId | undefined);
 		};
@@ -331,6 +333,7 @@ function SectionIndex({ ids }: { ids: SectionId[] }) {
 				'Accessible name of the jump links at the top of the statistics page',
 			)}
 			className={cn(styles.index, '-mx-4 -mt-2.5 overflow-x-auto px-3 py-1.5')}
+			ref={index}
 		>
 			<ul className="flex justify-between gap-1">
 				{ids.map((id) => (

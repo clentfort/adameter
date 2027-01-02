@@ -89,8 +89,24 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 				pottyStool: true,
 				timestamp: new Date().toISOString(),
 			});
+			await setTinyBaseRow(page, 'diaperChanges', 'potty-only', {
+				containsStool: false,
+				containsUrine: false,
+				pottyStool: true,
+				pottyUrine: true,
+				timestamp: new Date().toISOString(),
+			});
 			await page.goto('/diaper');
-			const entry = page.getByTestId('diaper-history-entry');
+			const rows = page.getByTestId('diaper-history-entry');
+			const entry = rows.filter({ hasText: 'Windel: Urin' });
+			const potty = rows.filter({ hasText: 'Töpfchen: Urin & Stuhl' });
+			await expect(
+				potty.getByText('Urin & Stuhl', { exact: true }),
+			).toBeVisible();
+			await expect(potty.getByText('Töpfchen: Urin & Stuhl')).toHaveCSS(
+				'position',
+				'absolute',
+			);
 			await expect(entry.getByText('Windel: Urin')).toBeVisible();
 			await expect(entry.getByText('Töpfchen: Stuhl')).toBeVisible();
 			const tile = entry.getByText('💧', { exact: true });
@@ -144,9 +160,15 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			page,
 		}) => {
 			await page.goto('/feeding');
+			const menu = page.getByTestId('care-navigation');
+			await expect(menu).toBeVisible();
+			await expect(page.getByTestId('start-pump-left')).toHaveCount(0);
 			await page.getByRole('button', { exact: true, name: 'Fläschchen' }).tap();
+			await menu.getByRole('link', { name: 'Abpumpen' }).tap();
 			await page.getByTestId('start-pump-left').tap();
 			await page.getByTestId('start-pump-right').tap();
+			await menu.getByRole('link', { name: 'Füttern' }).tap();
+			await expect(page).toHaveURL(/\/feeding$/);
 			const left = (await page.getByTestId('pump-timer-left').boundingBox())!;
 			const right = (await page.getByTestId('pump-timer-right').boundingBox())!;
 			const bottle = (await page.getByTestId('feeding-timer').boundingBox())!;
@@ -168,9 +190,40 @@ for (const name of ['Pixel 7a', 'Pixel 8a'] as const) {
 			expect(largeLeft.x).toBeCloseTo(largeRight.x);
 		});
 
+		test('changes the child on a measurement without leaving the draft', async ({
+			page,
+		}) => {
+			await page.goto('/growth');
+			await expect(
+				page.getByRole('button', { name: 'E2E Baby' }),
+			).toBeVisible();
+			await page.getByTestId('growth-button').tap();
+			const dialog = page.getByRole('dialog');
+			await expect(
+				dialog.getByRole('radio', { name: 'E2E Baby' }),
+			).toBeChecked();
+			await dialog.locator('#height').fill('63');
+			await dialog.getByRole('radio', { name: 'Mika' }).tap();
+			await expect(dialog.locator('#height')).toHaveValue('63');
+			const save = dialog.getByTestId('save-button');
+			await expect(save).toHaveText('Für Mika speichern');
+			await save.tap();
+			await expect(dialog).toHaveCount(0);
+			await expect(
+				page.getByRole('button', { name: 'E2E Baby' }),
+			).toBeVisible();
+			await expect(page.getByTestId('growth-history-entry')).toHaveCount(0);
+			await page.getByRole('button', { name: 'E2E Baby' }).tap();
+			await page.getByRole('menuitemradio', { name: 'Mika' }).tap();
+			await expect(page.getByTestId('growth-history-entry')).toContainText(
+				'63',
+			);
+		});
+
 		test('nothing is wider than the screen', async ({ page }) => {
 			for (const path of [
 				'/feeding',
+				'/feeding?view=pumping',
 				'/diaper',
 				'/statistics',
 				'/settings/diapers',
