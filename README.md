@@ -65,6 +65,9 @@ feature, or improving translations, your help is appreciated.
   `adameter-party-preview.adameter.workers.dev` (see `party/README.md`).
 - You can override the sync server manually by setting
   `NEXT_PUBLIC_PARTYKIT_HOST`.
+- A preview starts with invented demo data (three children) on a device that has
+  no data and is not in a room. Clear the site data to get it again. For local
+  development run `NEXT_PUBLIC_SEED_DATA=true pnpm dev`.
 
 ### Translations
 

@@ -10,7 +10,7 @@ import { useContext } from 'react';
 import { useStore, useTable, useValue } from 'tinybase/ui-react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '@/lib/logger';
-import { clear, getItem, STORAGE_KEYS } from '@/lib/storage';
+import { clear, getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import {
 	STORE_VALUE_PROFILE,
 	STORE_VALUE_SELECTED_PROFILE_ID,
@@ -23,7 +23,6 @@ import {
 import { TinybaseProvider } from './tinybase-context';
 
 const mocks = vi.hoisted(() => ({
-	cloneRoomData: vi.fn(),
 	createEncryptedPartyKitSynchronizer: vi.fn(),
 	createIndexedDbPersister: vi.fn(),
 	getEncryptionKey: vi.fn(),
@@ -34,6 +33,7 @@ const mocks = vi.hoisted(() => ({
 	partySocketClose: vi.fn(),
 	partySocketRemoveEventListener: vi.fn(),
 	saveServerSnapshot: vi.fn(),
+	seedStore: vi.fn(),
 }));
 
 vi.mock('partysocket', () => ({
@@ -68,8 +68,8 @@ vi.mock('tinybase-synchronizer-partykit-client-encrypted', () => ({
 	saveServerSnapshot: mocks.saveServerSnapshot,
 }));
 
-vi.mock('@/lib/tinybase-sync/cloning', () => ({
-	cloneRoomData: mocks.cloneRoomData,
+vi.mock('@/lib/seed-data', () => ({
+	seedStore: mocks.seedStore,
 }));
 
 function RoomSyncProbe() {
@@ -110,6 +110,7 @@ describe('TinybaseProvider room sync', () => {
 		mocks.hashRoomId.mockReset();
 		mocks.loadServerSnapshot.mockReset();
 		mocks.saveServerSnapshot.mockReset();
+		mocks.seedStore.mockReset();
 
 		mocks.getEncryptionKey.mockResolvedValue({} as CryptoKey);
 		mocks.hashRoomId.mockResolvedValue('hashed-regression-room');
@@ -210,12 +211,10 @@ describe('TinybaseProvider room sync', () => {
 
 	it('covers additional edge cases in TinybaseProvider', async () => {
 		vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'preview');
-		vi.stubEnv('NEXT_PUBLIC_MAIN_ROOM_NAME', 'main-room');
 		vi.stubGlobal('__E2E_TESTS__', true);
 
 		try {
 			mocks.loadServerSnapshot.mockResolvedValue(true);
-			mocks.cloneRoomData.mockResolvedValue(undefined);
 			mocks.createIndexedDbPersister.mockImplementationOnce((store: Store) => ({
 				destroy: vi.fn(async () => {}),
 				load: vi.fn(async () => {
@@ -240,7 +239,7 @@ describe('TinybaseProvider room sync', () => {
 				).toBeInTheDocument();
 			});
 
-			expect(mocks.cloneRoomData).toHaveBeenCalled();
+			expect(mocks.seedStore).toHaveBeenCalled();
 			expect(
 				(window as unknown as { tinybaseStore: Store }).tinybaseStore,
 			).toBeDefined();
@@ -254,6 +253,48 @@ describe('TinybaseProvider room sync', () => {
 		} finally {
 			vi.unstubAllEnvs();
 			vi.unstubAllGlobals();
+		}
+	});
+
+	it.each([
+		['in production', 'production', () => {}],
+		[
+			'on a device in a room',
+			'preview',
+			() => setItem(STORAGE_KEYS.ROOM, 'some-room'),
+		],
+		[
+			'when opening an invite link',
+			'preview',
+			() => window.history.replaceState(null, '', '/?room=some-room'),
+		],
+	])('does not seed demo data %s', async (_case, vercelEnv, arrange) => {
+		vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', vercelEnv);
+		mocks.createIndexedDbPersister.mockImplementationOnce((store: Store) => ({
+			destroy: vi.fn(async () => {}),
+			load: vi.fn(async () => {
+				store.setContent([{}, {}]);
+			}),
+			save: vi.fn(async () => {}),
+			startAutoSave: vi.fn(async () => {}),
+			stopAutoSave: vi.fn(async () => {}),
+		}));
+		arrange();
+
+		try {
+			render(
+				<DataSynchronizationProvider>
+					<TinybaseProvider>
+						<RoomSyncProbe />
+					</TinybaseProvider>
+				</DataSynchronizationProvider>,
+			);
+			await screen.findByRole('button', { name: 'Create room' });
+
+			expect(mocks.seedStore).not.toHaveBeenCalled();
+		} finally {
+			vi.unstubAllEnvs();
+			window.history.replaceState(null, '', '/');
 		}
 	});
 
@@ -459,14 +500,15 @@ describe('TinybaseProvider room sync', () => {
 
 	it('covers additional synchronization and error paths', async () => {
 		vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'preview');
-		vi.stubEnv('NEXT_PUBLIC_MAIN_ROOM_NAME', 'main-room');
 		vi.stubGlobal('__E2E_TESTS__', true);
 
 		const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 		const infoSpy = vi.spyOn(logger, 'info').mockImplementation(() => {});
 		const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
 
-		mocks.cloneRoomData.mockRejectedValue(new Error('Clone failed'));
+		mocks.seedStore.mockImplementation(() => {
+			throw new Error('Seeding failed');
+		});
 		mocks.saveServerSnapshot.mockRejectedValue(new Error('Save failed'));
 
 		// To trigger isStoreDataEmpty(store) as true
@@ -499,10 +541,10 @@ describe('TinybaseProvider room sync', () => {
 			</DataSynchronizationProvider>,
 		);
 
-		// Wait for initial load and auto-clone failure
+		// Wait for initial load and seeding failure
 		await waitFor(() => {
 			expect(errorSpy).toHaveBeenCalledWith(
-				'Failed to auto-clone data from production:',
+				'Failed to seed demo data:',
 				expect.any(Error),
 			);
 		});

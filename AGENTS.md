@@ -68,10 +68,31 @@ Run from repo root: `/Users/lentfortc/Code/adameter`.
 - Mock only hard external boundaries
 - Keep tests deterministic (timezone is set to UTC in Vitest config)
 
+## Seed Data
+
+Previews start with invented data from `src/lib/seed-data` instead of a copy of
+a real room. Reviewers test features with it, so a feature is not done until the
+seed data shows it.
+
+- Every new table, field, option or setting needs seed data in the same change.
+  `src/lib/seed-data/seed-data.test.ts` fails until it has some. Add to its
+  exclusion lists only what no screen writes, with the reason.
+- Also add data for new features that need no new fields, such as a chart that
+  needs a certain history.
+- Cover both the usual case and the edge cases (optional field empty, entry
+  still running, archived).
+- Keep it predictable: derive everything from `now` and `createRandom`, never
+  from `Math.random`. Put nothing in the future.
+- Invent it. Never copy names, notes, locations or room names from real data
+  into the repository.
+- To see it locally: `NEXT_PUBLIC_SEED_DATA=true pnpm dev`, in a browser profile
+  without data. It is not loaded on a device that is in a room.
+
 ## Quick Pre-PR Checklist
 
 - Prettier on touched files
 - Targeted tests for changed behavior
+- Seed data for new or changed features
 - `pnpm exec tsc --noEmit` for TS-impacting changes
 - `pnpm build` for routing/config/build-impacting changes
 
